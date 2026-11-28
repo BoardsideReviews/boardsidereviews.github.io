@@ -1291,7 +1291,7 @@ function showProfile() {
       delBtn.disabled = false; delBtn.textContent = "Delete my account"; return;
     }
     try { Object.keys(localStorage).forEach(function (k) { if (S.uid && k.indexOf(S.uid) >= 0) localStorage.removeItem(k); }); } catch (x) {}
-    sh.close(); await sb.auth.signOut({ scope: "local" }); S = { me: null, ov: null, email: "", uid: null }; FREE.data = {};
+    sh.close(); imgCacheClear(); await sb.auth.signOut({ scope: "local" }); S = { me: null, ov: null, email: "", uid: null }; FREE.data = {};
     toast("Your account has been deleted."); SAMPLE = true; boot();
   };
   var sh = sheet("Profile info", [nameForm, mlRow, h("div", { class: "acct-sec" }, [delOpen, delBox])]);
@@ -1355,7 +1355,7 @@ function screen(nodes, playing, keepScroll) {
   (Array.isArray(nodes) ? nodes : [nodes]).forEach(function (n) { if (n) app.appendChild(n); });
   window.scrollTo(0, keepScroll ? y : 0);
 }
-async function signOut() { stopClock(); await sb.auth.signOut(); S = { me: null, ov: null, email: "", uid: null }; FREE.data = {}; if (SAMPLE) boot(); else showLogin(); }
+async function signOut() { stopClock(); imgCacheClear(); await sb.auth.signOut(); S = { me: null, ov: null, email: "", uid: null }; FREE.data = {}; if (SAMPLE) boot(); else showLogin(); }
 
 // ───────────────────────── sign-in ─────────────────────────
 // ───────────────────────── sign-in, account creation, password reset ─────────────────────────
@@ -2339,13 +2339,58 @@ function imageEl(q) {
   if (P.images[q.id]) show(P.images[q.id]);
   else {
     fig.appendChild(h("div", { class: "ph" }, "Loading image…")); if (credit) fig.appendChild(credit);
-    rpc("qb_image", { p_qid: q.id }).then(function (d) {
-      if (!d) return;
-      P.images[q.id] = "data:" + d.mime + ";base64," + d.data;
-      show(P.images[q.id]);
+    imgCacheGet(q.id).then(function (hit) {
+      if (hit) { P.images[q.id] = hit; show(hit); return; }
+      return rpc("qb_image", { p_qid: q.id }).then(function (d) {
+        if (!d) return;
+        P.images[q.id] = "data:" + d.mime + ";base64," + d.data;
+        imgCachePut(q.id, P.images[q.id]);
+        show(P.images[q.id]);
+      });
     }).catch(function () { fig.firstChild.textContent = "Couldn't load the image. Reload to try again."; });
   }
   return fig;
+}
+
+// Keep question images on this device for 14 days so returning learners don't download them again.
+// Keyed by user, and cleared on sign-out.
+var IMG_TTL = 14 * 864e5, imgDbP = null;
+function imgDb() {
+  if (imgDbP) return imgDbP;
+  imgDbP = new Promise(function (res) {
+    try {
+      var r = indexedDB.open("bs_qb_images", 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore("img"); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { res(null); };
+    } catch (e) { res(null); }
+  });
+  return imgDbP;
+}
+function imgKey(qid) { return (S && S.uid ? S.uid : "anon") + ":" + qid; }
+function imgCacheGet(qid) {
+  return imgDb().then(function (db) {
+    if (!db) return null;
+    return new Promise(function (res) {
+      try {
+        var r = db.transaction("img").objectStore("img").get(imgKey(qid));
+        r.onsuccess = function () { var v = r.result; res(v && Date.now() - v.t < IMG_TTL ? v.src : null); };
+        r.onerror = function () { res(null); };
+      } catch (e) { res(null); }
+    });
+  });
+}
+function imgCachePut(qid, src) {
+  imgDb().then(function (db) {
+    if (!db) return;
+    try { db.transaction("img", "readwrite").objectStore("img").put({ src: src, t: Date.now() }, imgKey(qid)); } catch (e) {}
+  });
+}
+function imgCacheClear() {
+  imgDb().then(function (db) {
+    if (!db) return;
+    try { db.transaction("img", "readwrite").objectStore("img").clear(); } catch (e) {}
+  });
 }
 
 // answer choices: tap anywhere on a choice = choose, ✕ on the right = cross out
