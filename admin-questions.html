@@ -418,7 +418,9 @@ function encodeImg(src){
 async function shrinkAll(btn){
   const ids=index.filter(r=>r.has_image).map(r=>r.id);
   if(!ids.length){toast("No questions have images.");return}
-  if(!confirm(`Re-compress the images on ${ids.length} questions? Each image is only replaced if the new version is at least 15% smaller. This can take a few minutes; keep this tab open.`))return;
+  if(!btn.dataset.armed){btn.dataset.armed="1";btn.textContent=`Click again to shrink ${ids.length} images`;toast(`Click the button again to re-compress the images on ${ids.length} questions. Each is only replaced if it gets at least 15% smaller. Keep this tab open.`);
+    setTimeout(()=>{if(btn.dataset.armed&&!btn.disabled){delete btn.dataset.armed;btn.textContent="Shrink images"}},8000);return}
+  delete btn.dataset.armed;
   btn.disabled=true;let before=0,after=0,changed=0,failed=0;
   for(let i=0;i<ids.length;i++){const id=ids[i];btn.textContent=`Shrinking ${i+1}/${ids.length}…`;
     try{const d=await BLB.rpc("admin_q_image",{p_id:id});if(!d||!d.data)continue;
