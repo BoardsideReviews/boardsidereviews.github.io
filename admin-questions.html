@@ -187,7 +187,7 @@ async function boot(){
   try{index=await BLB.rpc("admin_q_index")||[]}catch(x){app.innerHTML=`<h1>Question editor</h1><div class="card">${esc(BLB.friendly(x))}</div>`;return}
   await loadRCX();
   const subs=[...new Set(index.map(r=>r.subject))].sort();
-  app.innerHTML=`<div class="row"><h1>Question editor</h1><span class="acts"><button class="btn" data-new>+ New question</button><a class="linkbtn" href="admin.html">← Admin</a></span></div>
+  app.innerHTML=`<div class="row"><h1>Question editor</h1><span class="acts"><button class="btn" data-new>+ New question</button><button class="linkbtn" type="button" id="shrinkall" title="Re-compress every question image so it loads faster and uses less bandwidth">Shrink images</button><a class="linkbtn" href="admin.html">← Admin</a></span></div>
   <p class="muted" style="margin:0;max-width:78ch">Go through the audit comments by priority. Write your own comment under any of mine, or add one to any question, then send me the QID and I make the change. Mark each question <b>Good</b> or <b>Bad</b>; tap it again to clear. <b>Edit</b> still lets you change anything yourself.</p>
   <div class="stats" id="stats"></div>
   <div class="filters">
@@ -200,6 +200,7 @@ async function boot(){
   if(![...$("#ft").options].some(o=>o.value===F.tag))F.tag="rc";$("#ft").value=F.tag;$("#fs").value=F.subject;$("#fq").value=F.q;
   $("#ft").onchange=e=>{F.tag=e.target.value;go()};$("#fs").onchange=e=>{F.subject=e.target.value;go()};
   let tm;$("#fq").oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{F.q=e.target.value.trim();go()},250)};
+  $("#shrinkall").onclick=e=>shrinkAll(e.currentTarget);
   stats();go();
 }
 function stats(){
@@ -403,11 +404,29 @@ function wireEdit(){
     try{editing.img=await shrink(file);editing.imgRemove=false;collect();draw();toast("Image ready. It is saved when you press Save.")}catch(x){toast("That image couldn't be read.")}};
 }
 function shrink(file){
-  // resize to at most 1600 px on the long side and re-encode, so images stay small for learners
-  return new Promise((res,rej)=>{const rd=new FileReader();rd.onerror=rej;rd.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
+  // resize to at most 1600 px on the long side and re-encode every upload (PNGs included) as WebP, or JPEG where WebP isn't supported
+  return new Promise((res,rej)=>{const rd=new FileReader();rd.onerror=rej;rd.onload=()=>encodeImg(rd.result).then(o=>{
+    const keep=/^image\/(jpeg|webp)$/.test(file.type)&&file.size<=o.bytes;res(keep?{src:rd.result,mime:file.type,data:rd.result.split(",")[1]}:o)}).catch(rej);rd.readAsDataURL(file)});
+}
+function encodeImg(src){
+  return new Promise((res,rej)=>{const im=new Image();im.onerror=rej;im.onload=()=>{
     const s=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
-    cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);const png=file.type==="image/png"&&file.size<600000;
-    const src=png?rd.result:cv.toDataURL("image/jpeg",0.88);res({src,mime:png?"image/png":"image/jpeg",data:src.split(",")[1]})};im.src=rd.result};rd.readAsDataURL(file)});
+    const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);
+    let out=cv.toDataURL("image/webp",0.85),mime="image/webp";if(!out.startsWith("data:image/webp")){out=cv.toDataURL("image/jpeg",0.85);mime="image/jpeg"}
+    const data=out.split(",")[1];res({src:out,mime,data,bytes:Math.round(data.length*3/4)})};im.src=src});
+}
+async function shrinkAll(btn){
+  const ids=index.filter(r=>r.has_image).map(r=>r.id);
+  if(!ids.length){toast("No questions have images.");return}
+  if(!confirm(`Re-compress the images on ${ids.length} questions? Each image is only replaced if the new version is at least 15% smaller. This can take a few minutes; keep this tab open.`))return;
+  btn.disabled=true;let before=0,after=0,changed=0,failed=0;
+  for(let i=0;i<ids.length;i++){const id=ids[i];btn.textContent=`Shrinking ${i+1}/${ids.length}…`;
+    try{const d=await BLB.rpc("admin_q_image",{p_id:id});if(!d||!d.data)continue;
+      const old=Math.round(d.data.length*3/4);before+=old;const o=await encodeImg("data:"+d.mime+";base64,"+d.data);
+      if(o.bytes<old*0.85){await BLB.rpc("admin_q_set_image",{p_id:id,p_mime:o.mime,p_data:o.data});imgCache[id]=o.src;after+=o.bytes;changed++}else after+=old;
+    }catch(x){failed++}}
+  btn.disabled=false;btn.textContent="Shrink images";const mb=b=>(b/1048576).toFixed(1)+" MB";
+  toast(`Done. ${changed} of ${ids.length} images re-compressed: ${mb(before)} → ${mb(after)}.${failed?` ${failed} couldn't be processed.`:""}`);
 }
 let PREFIXES=null;
 async function startNew(){
