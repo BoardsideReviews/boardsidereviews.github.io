@@ -5,6 +5,9 @@
 --
 -- What a promo code does
 --   • Gives full question bank access until its end date (the end of that day, Pacific time).
+--   • Has a price per person: free, or a set amount. A free code works the moment it's entered. A paid
+--     code shows its price and only lets someone in once they've paid (checkout opens at launch, when
+--     Stripe is connected; it calls qb_promo_grant_paid for each payment).
 --   • Can have a limit on how many people may use it. Once it's full, or after the end date,
 --     or while you've paused it, no one new can sign up with it.
 --   • Everyone who used the same code is one group. Every member (not just chiefs) sees the
@@ -81,6 +84,9 @@ create table if not exists public.qb_promo_redemptions (
   primary key (code, user_id)
 );
 create index if not exists qb_promo_redemptions_user on public.qb_promo_redemptions (user_id);
+-- price per person in cents: 0 = free
+alter table public.qb_promo_codes add column if not exists price_cents integer not null default 0;
+alter table public.qb_promo_redemptions add column if not exists paid_cents integer;   -- what they paid, for paid codes
 
 -- wrong codes typed, to slow down guessing (kept 1 day)
 create table if not exists public.qb_promo_tries (
@@ -207,6 +213,10 @@ begin
   if not c.open then return json_build_object('ok', false, 'error', 'closed'); end if;
   select count(*) into used from public.qb_promo_redemptions where code = k and not banned;
   if c.max_uses is not null and used >= c.max_uses then return json_build_object('ok', false, 'error', 'full'); end if;
+  if c.price_cents > 0 then                         -- paid code: checkout first (qb_promo_grant_paid adds them)
+    return json_build_object('ok', false, 'error', 'needs_payment', 'code', c.code, 'name', c.name,
+                             'price_cents', c.price_cents, 'ends_on', c.ends_on);
+  end if;
   select lower(u.email) into em from auth.users u where u.id = uid;
   insert into public.qb_promo_redemptions (code, user_id, email) values (k, uid, coalesce(em, public.qb_email()));
   return json_build_object('ok', true, 'already', false, 'code', c.code, 'name', c.name,
@@ -270,6 +280,22 @@ begin
 end;
 $$;
 
+-- after a successful payment for a paid code: add the buyer (called by the checkout webhook, never the website)
+create or replace function public.qb_promo_grant_paid(p_code text, p_user uuid, p_paid_cents integer)
+returns json language plpgsql volatile security definer set search_path = public, auth as $$
+declare k text := upper(coalesce(p_code, '')); c public.qb_promo_codes; em text;
+begin
+  select * into c from public.qb_promo_codes where code = k for update;
+  if not found then raise exception 'bad_code'; end if;
+  select lower(u.email) into em from auth.users u where u.id = p_user;
+  if em is null then raise exception 'no_user'; end if;
+  insert into public.qb_promo_redemptions (code, user_id, email, paid_cents) values (k, p_user, em, p_paid_cents)
+  on conflict (code, user_id) do update set paid_cents = excluded.paid_cents, banned = false, banned_at = null;
+  return json_build_object('ok', true, 'code', c.code, 'name', c.name, 'ends_on', c.ends_on);
+end;
+$$;
+revoke execute on function public.qb_promo_grant_paid(text, uuid, integer) from public, anon, authenticated;
+
 revoke execute on function public.qb_promo_redeem(text), public.qb_my_groups() from public, anon;
 grant execute on function public.qb_promo_redeem(text), public.qb_my_groups() to authenticated;
 
@@ -284,7 +310,7 @@ begin
             'code', c.code, 'name', c.name, 'note', c.note, 'max_uses', c.max_uses,
             'ends_on', c.ends_on, 'ends_at', public.qb_promo_end(c.ends_on),
             'ended', now() >= public.qb_promo_end(c.ends_on),
-            'open', c.open, 'averages', c.averages, 'created_at', c.created_at,
+            'open', c.open, 'averages', c.averages, 'created_at', c.created_at, 'price_cents', c.price_cents,
             'used', (select count(*) from public.qb_promo_redemptions r where r.code = c.code and not r.banned),
             'banned', (select count(*) from public.qb_promo_redemptions r where r.code = c.code and r.banned),
             'last_used', (select max(r.redeemed_at) from public.qb_promo_redemptions r where r.code = c.code))
@@ -293,9 +319,11 @@ begin
 end;
 $$;
 
--- create (p_new = true) or edit a code
+-- create (p_new = true) or edit a code. p_price_cents: 0 = free, otherwise the price per person in cents
+drop function if exists public.admin_promo_save(text, text, text, integer, date, boolean, boolean, boolean);
 create or replace function public.admin_promo_save(p_code text, p_name text, p_note text, p_max integer,
-                                                    p_ends_on date, p_open boolean, p_averages boolean, p_new boolean)
+                                                    p_ends_on date, p_open boolean, p_averages boolean, p_new boolean,
+                                                    p_price_cents integer)
 returns json language plpgsql volatile security definer set search_path = public as $$
 declare k text := upper(regexp_replace(coalesce(p_code, ''), '\s', '', 'g'));
 begin
@@ -304,14 +332,16 @@ begin
   if nullif(trim(coalesce(p_name, '')), '') is null then raise exception 'need_name'; end if;
   if p_ends_on is null then raise exception 'need_date'; end if;
   if p_max is not null and p_max < 1 then raise exception 'bad_max'; end if;
+  if coalesce(p_price_cents, 0) < 0 or coalesce(p_price_cents, 0) > 1000000 then raise exception 'bad_price'; end if;
   if p_new then
     if exists (select 1 from public.qb_promo_codes where code = k) then raise exception 'code_taken'; end if;
-    insert into public.qb_promo_codes (code, name, note, max_uses, ends_on, open, averages)
+    insert into public.qb_promo_codes (code, name, note, max_uses, ends_on, open, averages, price_cents)
     values (k, trim(p_name), nullif(trim(coalesce(p_note, '')), ''), p_max, p_ends_on,
-            coalesce(p_open, true), coalesce(p_averages, true));
+            coalesce(p_open, true), coalesce(p_averages, true), coalesce(p_price_cents, 0));
   else
     update public.qb_promo_codes set name = trim(p_name), note = nullif(trim(coalesce(p_note, '')), ''),
-           max_uses = p_max, ends_on = p_ends_on, open = coalesce(p_open, open), averages = coalesce(p_averages, averages)
+           max_uses = p_max, ends_on = p_ends_on, open = coalesce(p_open, open), averages = coalesce(p_averages, averages),
+           price_cents = coalesce(p_price_cents, price_cents)
      where code = k;
     if not found then raise exception 'no_code'; end if;
   end if;
@@ -339,7 +369,7 @@ begin
             'user_id', r.user_id, 'email', r.email,
             'name', trim(coalesce(u.raw_user_meta_data ->> 'first_name', '') || ' ' || coalesce(u.raw_user_meta_data ->> 'last_name', '')),
             'redeemed_at', r.redeemed_at, 'banned', r.banned, 'banned_at', r.banned_at,
-            'answered', (select count(*) from public.qb_status s where s.user_id = r.user_id),
+            'answered', (select count(*) from public.qb_status s where s.user_id = r.user_id), 'paid_cents', r.paid_cents,
             'paid', exists (select 1 from public.qb_access a where a.email = r.email and (a.expires_at is null or a.expires_at > now())))
           order by r.banned, r.redeemed_at desc), '[]'::json)
           from public.qb_promo_redemptions r left join auth.users u on u.id = r.user_id
@@ -359,11 +389,11 @@ end;
 $$;
 
 revoke execute on function public.admin_promo_codes(),
-  public.admin_promo_save(text, text, text, integer, date, boolean, boolean, boolean),
+  public.admin_promo_save(text, text, text, integer, date, boolean, boolean, boolean, integer),
   public.admin_promo_delete(text), public.admin_promo_members(text), public.admin_promo_ban(text, uuid, boolean)
   from public, anon;
 grant execute on function public.admin_promo_codes(),
-  public.admin_promo_save(text, text, text, integer, date, boolean, boolean, boolean),
+  public.admin_promo_save(text, text, text, integer, date, boolean, boolean, boolean, integer),
   public.admin_promo_delete(text), public.admin_promo_members(text), public.admin_promo_ban(text, uuid, boolean)
   to authenticated;
 

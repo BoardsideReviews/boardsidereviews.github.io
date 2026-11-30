@@ -3385,6 +3385,8 @@ async function promoRedeem(code) {
   var r = await sb.rpc("qb_promo_redeem", { p_code: code });
   if (r.error) return { ok: false, msg: /Could not find the function/i.test(r.error.message || "") ? "Promo codes aren't switched on yet. Please try again later." : friendly(r.error) };
   var d = r.data || {};
+  if (d.error === "needs_payment")                    // paid code: checkout (Stripe) opens at launch
+    return { ok: false, msg: d.name + ": this code is $" + (d.price_cents / 100).toFixed(d.price_cents % 100 ? 2 : 0) + " per person and gives full question bank access until " + promoDay(d.ends_on) + ". Checkout opens at launch in January 2027." };
   return d.ok ? { ok: true, data: d } : { ok: false, msg: PROMO_ERR[d.error] || "That code didn't work." };
 }
 function promoDoneText(d) {
