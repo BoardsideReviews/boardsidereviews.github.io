@@ -62,7 +62,8 @@ input[type=search],input[type=text],input[type=email],input[type=number],input[t
 input[type=search]{flex:1 1 160px}
 .card>input[type=search]{flex:none;width:100%}
 .fld{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--ink2);min-width:0}
-.fld input,.fld textarea{width:100%}
+.fld input:not([type=radio]):not([type=checkbox]),.fld textarea{width:100%}
+.fld small{display:block}
 .fld textarea{font:inherit;font-weight:400;font-size:15px;padding:10px 12px;border:1px solid #c9d5e2;border-radius:10px;color:var(--navy);resize:vertical;line-height:1.55;min-height:170px}
 .fld small{font-weight:400;color:var(--muted)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -113,9 +114,14 @@ details>summary::-webkit-details-marker{display:none}
 .code .facts{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
 .code .facts b{color:var(--navy);font-weight:600}
 .code .acts{display:flex;flex-wrap:wrap;gap:6px}
-.fld select{font:inherit;font-weight:400;font-size:15px;padding:9px 11px;border:1px solid #c9d5e2;border-radius:10px;color:var(--navy);background:#fff;width:100%}
+.fld select{font:inherit;font-weight:400;font-size:15px;padding:9px 34px 9px 11px;border:1px solid #c9d5e2;border-radius:10px;color:var(--navy);width:100%;-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2352627a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;line-height:1.25}
 [hidden]{display:none!important}
-.price{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.price label{white-space:nowrap}.price input[type=number]{width:120px}
+.ptype{display:inline-grid;grid-template-columns:1fr 1fr;gap:3px;background:#e6edf4;border-radius:11px;padding:3px;max-width:280px}
+.ptype label{position:relative;display:block;cursor:pointer}
+.ptype input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.ptype span{display:block;text-align:center;padding:8px 14px;border-radius:9px;font-size:14px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.ptype input:checked+span{background:#fff;color:var(--violet);box-shadow:0 1px 3px rgba(11,37,69,.14)}
+.ptype input:focus-visible+span{outline:2px solid var(--violet);outline-offset:1px}
 .form{border:1px dashed #c7bff0;background:#faf9fe;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .howto{font-size:13px;color:var(--muted);margin:0;line-height:1.5}
 .more{display:block}
@@ -366,15 +372,16 @@ function codeForm(c){
   return `<form class="form" data-pform="${c?esc(c.code):""}">
     ${c?"":`<label class="fld">Code<input type="text" name="code" maxlength="30" placeholder="BAYLOR-PGY3" autocapitalize="characters" autocomplete="off" required><small>Letters, numbers and dashes. This is what people type.</small></label>`}
     <label class="fld">Group name<input type="text" name="name" maxlength="80" value="${esc(v.name||"")}" placeholder="Baylor IM PGY-3, Class of 2027" required><small>Members see this name above their class averages.</small></label>
-    <div class="fld">Price per person<div class="price"><label class="chk"><input type="radio" name="ptype" value="free" ${paid?"":"checked"}> Free trial</label><label class="chk"><input type="radio" name="ptype" value="paid" ${paid?"checked":""}> Paid: $</label><input type="number" name="price" min="1" step="0.01" inputmode="decimal" value="${paid?(v.price_cents/100).toFixed(2):""}" placeholder="99.00" aria-label="Price in dollars"></div></div>
+    <div class="fld">Type<div class="ptype" role="radiogroup" aria-label="Free trial or paid"><label><input type="radio" name="ptype" value="free" ${paid?"":"checked"}><span>Free trial</span></label><label><input type="radio" name="ptype" value="paid" ${paid?"checked":""}><span>Paid</span></label></div></div>
+    <div class="two only-paid" ${paid?"":"hidden"}><label class="fld">Price per person ($)<input type="number" name="price" min="1" step="0.01" inputmode="decimal" value="${paid?(v.price_cents/100).toFixed(2):""}" placeholder="99.00"></label>
+      <label class="fld">Access length<select name="months"><option value="12" ${v.months===6?"":"selected"}>12 months</option><option value="6" ${v.months===6?"selected":""}>6 months</option></select><small>From each person's purchase.</small></label></div>
     <div class="two"><label class="fld only-free" ${paid?"hidden":""}>Access ends after<input type="date" name="ends_on" value="${esc(v.ends_on||"")}" min="${c?"":today}"><small>Everyone's trial ends that day.</small></label>
-      <label class="fld only-paid" ${paid?"":"hidden"}>Access length<select name="months"><option value="12" ${v.months===6?"":"selected"}>12 months</option><option value="6" ${v.months===6?"selected":""}>6 months</option></select><small>Counted from each person's purchase.</small></label>
       <label class="fld">Limit (people)<input type="number" name="max" min="1" step="1" value="${v.max_uses??""}" placeholder="No limit"></label></div>
     <label class="chk"><input type="checkbox" name="averages" ${v.averages===false?"":"checked"}> Members see class averages</label>
     ${c?`<label class="chk"><input type="checkbox" name="open" ${v.open===false?"":"checked"}> Accepting new sign-ups</label>`:""}
     <label class="fld">Private note (optional)<input type="text" name="note" maxlength="160" value="${esc(v.note||"")}" placeholder="e.g. PD Dr. Smith, paid invoice #12"></label>
     <div class="row l"><button class="btn" style="background:var(--violet)">${c?"Save changes":"Create code"}</button>${c?`<button class="btn ghost" type="button" data-pedit-cancel>Cancel</button>`:""}</div>
-    <p class="howto"><b>Free trial:</b> works as soon as it's entered; everyone's access ends at midnight Pacific at the end of the date you pick. <b>Paid:</b> people see the price when they enter the code and get 6 or 12 months from their purchase, like the regular plans (no reset with 6 months, one with 12). Checkout connects at launch, so until then no one can join a paid code. ${locked?"People have used this code, so it can't switch between free and paid. ":""}When the limit is reached, a trial has ended, or the code is paused, no one new can use it; people already in keep their access.</p>
+    <p class="howto"><b>Free trial:</b> access ends at midnight Pacific on the date you pick. <b>Paid:</b> each buyer gets 6 or 12 months from purchase (no reset with 6, one with 12); checkout connects at launch. ${locked?"This code has been used, so it can't switch type. ":""}Paused or full codes take no new people.</p>
   </form>`;
 }
 function drawNewForm(){$("#pnew").innerHTML=codeForm(null)}
@@ -467,7 +474,6 @@ async function uploadPrivate(e){
 // ───────── clicks ─────────
 document.addEventListener("change",e=>{if(e.target.name!=="ptype")return;const f=e.target.form,paid=e.target.value==="paid";
   f.querySelector(".only-free").hidden=paid;f.querySelector(".only-paid").hidden=!paid;if(paid)f.querySelector("[name=price]").focus()});
-document.addEventListener("focusin",e=>{if(e.target.name==="price"){const r=e.target.form.querySelector("[name=ptype][value=paid]");if(!r.checked){r.checked=true;r.dispatchEvent(new Event("change",{bubbles:true}))}}});
 document.addEventListener("submit",e=>{const f=e.target.closest("[data-pform]");if(f){e.preventDefault();savePromo(f)}});
 document.addEventListener("click",async e=>{
   const t=e.target.closest("button,[data-tab]");if(!t)return;
