@@ -76,10 +76,15 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:2
 .tile b{font-size:18px;font-weight:700}
 .tile span{font-size:15px;line-height:22px;color:var(--muted)}
 table{width:100%;border-collapse:collapse;font-size:16px;min-width:560px}
-.cmp{min-width:960px;font-size:14.5px}
-.cmp th,.cmp td{vertical-align:top;line-height:21px;padding:14px 16px}
-.cmp tbody th{color:var(--muted);font-weight:600;width:150px}
-.cmp thead th{color:var(--navy);font-size:15px;font-weight:700;background:var(--alt)}
+.cmp{table-layout:fixed;min-width:720px;font-size:15px}
+.cmp th,.cmp td{padding:16px 14px;line-height:21px;vertical-align:middle;text-align:center;border-bottom:1px solid var(--line)}
+.cmp thead th{color:var(--navy);font-weight:700;font-size:15px;background:#fff}
+.cmp tbody th{text-align:left;color:var(--muted);font-weight:600}
+.cmp .bs{background:var(--teal-soft);color:var(--navy);font-weight:600}
+.cmp thead .bs{color:var(--teal)}
+.cmp .ck{vertical-align:-3px;margin-right:6px}
+.sr{position:absolute;left:-9999px}
+.trust{margin:24px auto 0;max-width:760px;text-align:center;font-size:16px;line-height:24px;font-weight:600;color:var(--navy)}
 .cmp .bs{background:var(--teal-soft)}
 th,td{padding:16px 20px;text-align:left;border-bottom:1px solid var(--line)}
 thead th{color:var(--muted);font-size:14px;font-weight:600}
@@ -141,7 +146,7 @@ footer .links a{color:var(--ink2);text-decoration:none}
 <div><div class="amt"><span class="now disp">$89.99</span><s>$99.99</s></div><span class="label" style="color:var(--teal)">Founders price</span></div>
 <button class="btn btn-navy" type="button" data-soon="6-month">Start 6-month access</button>
 <ul class="feats">
-<li class="feat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d7070" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>1,800+ board-style questions, and growing</span></li>
+<li class="feat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d7070" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>1,800+ board-style questions, each built on a teaching pearl and reviewed by a board-certified internist</span></li>
 <li class="feat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d7070" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>Pearl flashcards with spaced repetition</span></li>
 <li class="feat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d7070" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>Learning and exam modes, your own stats</span></li>
 <li class="feat muted"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8fa3bf" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg><span>No question bank reset</span></li>
@@ -169,6 +174,7 @@ footer .links a{color:var(--ink2);text-decoration:none}
 </ul>
 </div>
 </div>
+<p class="trust">Every question is personally written around a teaching pearl and reviewed by a board-certified internal medicine physician.</p>
 <p class="note">After the first 100 buyers: 6 months $99.99 · 12 months $119.99/yr. Plan + book is the two prices added together.</p>
 <div class="guar">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0d7070" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M12 3l7 3v5c0 4.6-3 8.6-7 10-4-1.4-7-5.4-7-10V6z"/><path d="M8.5 12.2l2.4 2.3 4.6-4.8"/></svg>
@@ -182,9 +188,6 @@ footer .links a{color:var(--ink2);text-decoration:none}
 <div class="label" style="color:var(--teal-bright)">Residency programs · 5+ residents</div>
 <h2 class="disp">The lowest price is for programs.</h2>
 <p>Buy for 5 or more residents and every seat gets our best rate. One Stripe invoice to the program, no calls, no contracts.</p>
-<div class="li"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3cc4b4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>Live group sessions: share a room code and answer together at noon conference</span></div>
-<div class="li"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3cc4b4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>Books for the whole class at $79.99 each, free US shipping</span></div>
-<div class="li"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3cc4b4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>20+ residents? Email partners@boardsidereviews.com</span></div>
 </div>
 <div style="display:flex;flex-direction:column;gap:16px">
 <div class="grid2" style="gap:16px">
@@ -196,23 +199,6 @@ footer .links a{color:var(--ink2);text-decoration:none}
 </div>
 </section>
 
-<section class="wrap" style="padding-top:72px;padding-bottom:72px;display:flex;flex-direction:column;gap:32px">
-<div style="display:flex;flex-direction:column;gap:10px;text-align:center;align-items:center">
-<div class="label" style="color:var(--teal)">In every plan</div>
-<h2 class="disp" style="margin:0;font-size:clamp(28px,3.4vw,36px);line-height:1.15;font-weight:800;letter-spacing:-.02em">Built the way an attending teaches</h2>
-</div>
-<div class="grid4">
-<div class="tile"><b class="disp">1,800+ questions</b><span>Weighted to the ABIM IM blueprint, with full exam-length stems.</span></div>
-<div class="tile"><b class="disp">Why not B?</b><span>Every wrong answer gets its own explanation, not just the right one.</span></div>
-<div class="tile"><b class="disp">Verified by a physician</b><span>Each question reviewed by Khaled M. Abdullah, MD, with references you can click.</span></div>
-<div class="tile"><b class="disp">Pearl flashcards</b><span>The teaching pearl from each question, rated Again, Good or Great.</span></div>
-<div class="tile"><b class="disp">Confidence tracking</b><span>Mark Sure, Unsure or Guessing and see where lucky guesses hide.</span></div>
-<div class="tile"><b class="disp">Learning or exam mode</b><span>Sets of 10 to 50, with an optional 90-second timer.</span></div>
-<div class="tile"><b class="disp">Live group sessions</b><span>Run questions together with a room code. Only class averages are shown.</span></div>
-<div class="tile"><b class="disp">Free games</b><span><a href="games.html">ABG Blitz, Rhythm Rush, Vent Lab and more</a>, with leaderboards.</span></div>
-</div>
-</section>
-
 <section style="background:var(--alt)">
 <div class="wrap" style="padding-top:64px;padding-bottom:64px;display:flex;flex-direction:column;gap:24px">
 <div style="display:flex;flex-direction:column;gap:8px">
@@ -221,19 +207,20 @@ footer .links a{color:var(--ink2);text-decoration:none}
 </div>
 <div style="overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff">
 <table class="cmp">
-<thead><tr><th scope="col"><span style="position:absolute;left:-9999px">Feature</span></th><th scope="col" class="bs">Boardside Reviews</th><th scope="col">UWorld ABIM</th><th scope="col">ACP MKSAP</th><th scope="col">Awesome Review</th></tr></thead>
+<colgroup><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"></colgroup>
+<thead><tr><th scope="col"><span class="sr">Feature</span></th><th scope="col" class="bs">Boardside</th><th scope="col">UWorld ABIM</th><th scope="col">ACP MKSAP</th><th scope="col">Awesome Review</th></tr></thead>
 <tbody>
-<tr><th scope="row">Price</th><td class="bs"><b>$89.99</b> for 6 months<br><b>$109.99</b> first year (founders)</td><td>From $499 (90 days)</td><td>$415/yr for ACP resident members</td><td>Not posted online</td></tr>
-<tr><th scope="row">What you get</th><td class="bs">Question bank + printed book</td><td>Question bank</td><td>Digital question bank and text</td><td>Live 6-day course</td></tr>
-<tr><th scope="row">Questions</th><td class="bs">1,800+ for internal medicine</td><td>1,200+</td><td>Nearly 2,000</td><td>Nearly 2,000 in course materials</td></tr>
-<tr><th scope="row">Printed book</th><td class="bs">Yes, $79.99, free US shipping</td><td>No</td><td>No (digital only)</td><td>Course materials</td></tr>
-<tr><th scope="row">Group learning</th><td class="bs">Live group sessions with a room code; only class averages shown</td><td>None listed</td><td>Tracker for educators to follow residents' progress</td><td>Live class, in person or streamed</td></tr>
-<tr><th scope="row">Personalized flashcards</th><td class="bs">Each question's teaching pearl, built from the questions you miss or flag, with spaced repetition</td><td>Flashcards with spaced repetition</td><td>1,000+ adaptive flashcards</td><td>None listed</td></tr>
-<tr><th scope="row">Refund guarantee</th><td class="bs">Full refund of your latest payment if you don't pass the ABIM exam</td><td>No pass guarantee listed; refunds case by case</td><td>Free extra year if you don't pass, after 1,200+ questions</td><td>None listed</td></tr>
+<tr><th scope="row">Price</th><td class="bs"><b>$89.99</b> · 6 months</td><td>From $499 · 90 days</td><td>$415/yr · ACP members</td><td>Not posted</td></tr>
+<tr><th scope="row">Format</th><td class="bs">Question bank + book</td><td>Question bank</td><td>Question bank + text</td><td>Live course</td></tr>
+<tr><th scope="row">Questions</th><td class="bs">1,800+</td><td>1,200+</td><td>About 2,000</td><td>About 2,000</td></tr>
+<tr><th scope="row">Printed book</th><td class="bs"><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d7070" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>$79.99, free shipping</td><td>—</td><td>—</td><td>Course materials</td></tr>
+<tr><th scope="row">Group learning</th><td class="bs"><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d7070" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Live room sessions</td><td>—</td><td>Educator tracker</td><td>Live class</td></tr>
+<tr><th scope="row">Personalized flashcards</th><td class="bs"><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d7070" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Your missed questions</td><td>Spaced repetition</td><td>Adaptive flashcards</td><td>—</td></tr>
+<tr><th scope="row">Refund guarantee</th><td class="bs"><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d7070" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Full refund</td><td>Case by case</td><td>Free extra year</td><td>—</td></tr>
 </tbody>
 </table>
 </div>
-<p style="margin:0;font-size:13px;line-height:19px;color:var(--muted)">Based on each company's website and published coverage, November 2026. Prices and features change; check their sites for current details. All names are trademarks of their owners, who are not affiliated with Boardside Reviews.</p>
+<p style="margin:0;font-size:13px;line-height:19px;color:var(--muted)">— means not listed on their website. Based on each company's website and published coverage, November 2026; prices and features change, so check their sites for current details. All names are trademarks of their owners, who are not affiliated with Boardside Reviews.</p>
 </div>
 </section>
 
