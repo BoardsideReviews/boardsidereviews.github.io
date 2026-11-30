@@ -176,6 +176,13 @@ function toast(m){const t=document.createElement("div");t.className="toast";t.te
 let RC={},RCX={},index=[],rows=[],shown=20,F={tag:"rc",subject:"",status:"",q:""},editing=null,imgCache={};
 try{const s=JSON.parse(localStorage.getItem("bsr-qed-f")||"null");if(s)F=Object.assign(F,s)}catch(e){}
 const saveF=()=>{try{localStorage.setItem("bsr-qed-f",JSON.stringify(F))}catch(e){}};
+// links from the admin page: ?q=Pulm-1-09, ?show=rc-high|change|removed|all, ?subject=Cardiology, ?new=1
+const URLP=new URLSearchParams(location.search),OPEN_NEW=URLP.get("new")==="1";
+if(URLP.has("q")||URLP.has("show")||URLP.has("subject")){
+  F.q=URLP.get("q")||"";F.subject=URLP.get("subject")||"";
+  F.tag=URLP.has("show")?(URLP.get("show")==="all"?"":URLP.get("show")):(F.q||F.subject?"":F.tag);
+}
+if([...URLP.keys()].length){try{history.replaceState(null,"",location.pathname)}catch(e){}}
 
 async function boot(){
   const app=$("#app");
@@ -201,7 +208,8 @@ async function boot(){
   $("#ft").onchange=e=>{F.tag=e.target.value;go()};$("#fs").onchange=e=>{F.subject=e.target.value;go()};
   let tm;$("#fq").oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{F.q=e.target.value.trim();go()},250)};
   $("#shrinkall").onclick=e=>shrinkAll(e.currentTarget);
-  stats();go();
+  stats();await go();
+  if(OPEN_NEW)startNew();
 }
 function stats(){
   const n=f=>index.filter(f).length;

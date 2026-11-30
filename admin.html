@@ -9,68 +9,129 @@
 <title>Admin | Boardside Reviews</title>
 <meta name="robots" content="noindex, nofollow">
 <style>
-:root{--navy:#0b2545;--teal:#0d7070;--teal-bright:#3cc4b4;--teal-soft:#e2f3f1;--coral:#b9432c;--coral-soft:#fdece7;--ink2:#33465f;--muted:#52627a;--line:#dce3ea;--sky:#eef5fc;--sky2:#f5f9fd;--amber:#f0b54a}
+:root{--navy:#0b2545;--teal:#0d7070;--teal-bright:#3cc4b4;--teal-soft:#e2f3f1;--coral:#b9432c;--coral-soft:#fdece7;--ink2:#33465f;--muted:#52627a;--line:#dce3ea;--sky:#eef5fc;--sky2:#f5f9fd;--amber:#f0b54a;--violet:#5b4bb7;--violet-soft:#efedfb}
 *{box-sizing:border-box}
-body{margin:0;background:#fff;color:var(--navy);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:#f6f9fc;color:var(--navy);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 button{font:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-.wrap{max-width:960px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1500px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 header{border-bottom:1px solid #e3ebf3;background:#fff}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:18px}
 .brand svg{width:40px;height:40px;display:block}
-header nav{display:flex;gap:18px;font-size:15px;font-weight:500}
-header nav a{text-decoration:none;color:var(--ink2)}
-header nav a:hover{color:var(--teal)}
-.eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--teal)}
-h1{margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:clamp(40px,7vw,64px);line-height:1;letter-spacing:-.03em}
-.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:11px 16px;font-weight:600;font-size:15px;background:var(--navy);color:#fff;text-decoration:none}
+.who{font-size:14px;color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+h1{margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:clamp(28px,4vw,38px);line-height:1.05;letter-spacing:-.02em}
+h2{margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;letter-spacing:-.01em}
+h3{margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-size:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:10px 15px;font-weight:600;font-size:14px;background:var(--navy);color:#fff;text-decoration:none;white-space:nowrap}
+.btn.teal{background:var(--teal)}
 .btn.ghost{background:#fff;color:var(--teal);border:1px solid #b9d9d6}
 .btn.danger{background:#fff;color:var(--coral);border:1px solid #efc2b7}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.btn.block{width:100%}
 .btn:disabled{opacity:.5;cursor:default}
 .linkbtn{background:none;border:0;padding:0;color:var(--teal);font-weight:600}
-footer{border-top:1px solid #e3ebf3;margin-top:64px}
-footer .wrap{padding-block:24px;font-size:13px;color:var(--muted)}
-@media (max-width:560px){header nav{gap:12px;font-size:14px}.brand span{display:none}}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+footer{border-top:1px solid #e3ebf3;margin-top:40px;background:#fff}
+footer .wrap{padding-block:20px;font-size:13px;color:var(--muted)}
+main .wrap{padding-block:26px 10px;display:flex;flex-direction:column;gap:20px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between}
 
-main .wrap{padding-block:36px;display:flex;flex-direction:column;gap:28px}
-h1{font-size:clamp(32px,5vw,44px)}
-h2{margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-size:22px}
-.card{border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-input[type=search],input[type=text]{font:inherit;font-size:15px;padding:10px 12px;border:1px solid #c9d5e2;border-radius:10px;min-width:0;flex:1 1 220px}
+/* the three columns */
+.tabs{display:none;position:sticky;top:0;z-index:20;background:#f6f9fc;padding:8px 0;margin:-8px 0 -6px}
+.tabs .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#e6edf4;border-radius:12px;padding:4px}
+.tabs button{border:0;background:none;border-radius:9px;padding:9px 6px;font-weight:600;font-size:14px;color:var(--ink2)}
+.tabs button[aria-selected=true]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(11,37,69,.12)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.colhead{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;border-top:5px solid var(--teal)}
+.colhead.c2{border-top-color:var(--navy)}.colhead.c3{border-top-color:var(--violet)}
+.colhead .eyebrow{font-size:11px;font-weight:700;letter-spacing:.09em;color:var(--teal)}
+.colhead.c2 .eyebrow{color:var(--navy)}.colhead.c3 .eyebrow{color:var(--violet)}
+.colhead p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+@media (max-width:1180px){.tabs{display:block}.cols{grid-template-columns:1fr}.col{display:none}.col.on{display:flex}}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.row.l{justify-content:flex-start}
+input[type=search],input[type=text],input[type=email],input[type=number],input[type=date]{font:inherit;font-size:15px;padding:9px 11px;border:1px solid #c9d5e2;border-radius:10px;min-width:0;color:var(--navy);background:#fff}
+input[type=search]{flex:1 1 160px}
+.card>input[type=search]{flex:none;width:100%}
+.fld{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--ink2);min-width:0}
+.fld input,.fld textarea{width:100%}
+.fld textarea{font:inherit;font-weight:400;font-size:15px;padding:10px 12px;border:1px solid #c9d5e2;border-radius:10px;color:var(--navy);resize:vertical;line-height:1.55;min-height:170px}
+.fld small{font-weight:400;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.two{grid-template-columns:1fr}}
+label.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px}
+.stat{background:var(--sky2);border:1px solid #e6eef6;border-radius:12px;padding:10px 10px 9px;display:flex;flex-direction:column;gap:2px}
+.stat b{font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;line-height:1}
+.stat span{font-size:12px;color:var(--muted)}
+.stat.hi b{color:var(--coral)}
+a.stat{text-decoration:none}a.stat:hover{border-color:#b9d9d6}
+.list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 12px;border-bottom:1px solid #eef2f6;font-size:14px;min-width:0}
+.li:last-child{border-bottom:0}
+.li .main{min-width:0;display:flex;flex-direction:column;gap:1px}
+.li .main b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li .main small{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li .side{flex:none;font-size:12px;color:var(--muted);text-align:right;display:flex;gap:6px;align-items:center}
+a.li{text-decoration:none}a.li:hover{background:var(--sky2)}
+.scroll{max-height:420px;overflow:auto}
+.pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.p-on{background:var(--teal-soft);color:var(--teal)}.p-pause{background:#fff4dc;color:#7a5200}.p-off{background:#eef2f6;color:var(--muted)}
+.p-ban{background:var(--coral-soft);color:var(--coral)}.p-noname{background:#fff4dc;color:#7a5200}.p-paid{background:var(--violet-soft);color:var(--violet)}
+.seg2{display:inline-grid;grid-auto-flow:column;gap:2px;background:#eef2f6;border-radius:9px;padding:3px}
+.seg2 button{border:0;background:none;border-radius:7px;padding:6px 10px;font-size:13px;font-weight:600;color:var(--ink2)}
+.seg2 button[aria-pressed=true]{background:#fff;color:var(--navy);box-shadow:0 1px 2px rgba(11,37,69,.1)}
+.confirm{background:var(--coral-soft);border:1px solid #efc2b7;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;max-width:90vw}
+.mlframe{width:100%;height:560px;border:1px solid var(--line);border-radius:12px;background:#eef5fc}
+.warn{background:#fff4dc;border:1px solid #f0d9a6;border-radius:10px;padding:10px 12px;font-size:14px;color:var(--ink2);margin:0}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.live i{width:8px;height:8px;border-radius:50%;background:#1f9a8f;display:inline-block}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar{display:grid;grid-template-columns:minmax(90px,150px) 1fr 34px;gap:8px;align-items:center;font-size:13px}
+.bar .track{height:10px;background:var(--sky);border-radius:6px;overflow:hidden}
+.bar .fill{height:100%;background:var(--teal);border-radius:6px;display:block}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.others{font-size:13px;color:var(--muted);margin:2px 0 0}
+details>summary{cursor:pointer;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+.code{border:1px solid var(--line);border-radius:14px;padding:13px 14px;display:flex;flex-direction:column;gap:9px}
+.code.ended{background:#fafbfc}
+.code .ct{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.code .ck{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;font-size:16px;letter-spacing:.03em}
+.code .cn{font-size:14px;color:var(--ink2);margin-top:1px}
+.meter{height:8px;background:#eef2f6;border-radius:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--violet);border-radius:6px}
+.code .facts{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
+.code .facts b{color:var(--navy);font-weight:600}
+.code .acts{display:flex;flex-wrap:wrap;gap:6px}
+.form{border:1px dashed #c7bff0;background:#faf9fe;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.howto{font-size:13px;color:var(--muted);margin:0;line-height:1.5}
+.more{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:start}
+@media (max-width:1000px){.more{grid-template-columns:1fr}}
 .tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
 table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
-th{text-align:left;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);padding:10px 12px;background:var(--sky2);border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:10px 12px;border-bottom:1px solid #eef2f6;vertical-align:top}
+th{text-align:left;font-size:12px;font-weight:600;letter-spacing:.05em;color:var(--muted);padding:9px 11px;background:var(--sky2);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 11px;border-bottom:1px solid #eef2f6;vertical-align:top}
 tr:last-child td{border-bottom:0}
 td.acts{white-space:nowrap}
-td.acts .btn{padding:7px 10px;font-size:13px;margin:2px 4px 2px 0}
-.pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;padding:3px 8px;border-radius:999px}
-.p-ban{background:var(--coral-soft);color:var(--coral)}.p-noname{background:#fff4dc;color:#7a5200}
-.muted{color:var(--muted)}
+td.acts .btn{margin:2px 4px 2px 0}
 .words{display:flex;flex-wrap:wrap;gap:6px}
-.word{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-size:13px}
+.word{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;background:#fff}
 .word.any{border-color:#efc2b7;background:var(--coral-soft)}
 .word button{border:0;background:none;color:var(--muted);font-size:16px;line-height:1;padding:0 4px}
 .word button:hover{color:var(--coral)}
-.confirm{background:var(--coral-soft);border:1px solid #efc2b7;border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:50}
-label.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2)}
-.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--ink2)}
-.fld input,.fld textarea{font:inherit;font-weight:400;font-size:15px;padding:10px 12px;border:1px solid #c9d5e2;border-radius:10px;color:var(--navy);width:100%;box-sizing:border-box}
-.fld textarea{resize:vertical;line-height:1.55;min-height:180px}
-.mlframe{width:100%;height:640px;border:1px solid var(--line);border-radius:12px;background:#eef5fc}
-.warn{background:#fff4dc;border:1px solid #f0d9a6;border-radius:10px;padding:10px 12px;font-size:14px;color:var(--ink2)}
-.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
-.live i{width:8px;height:8px;border-radius:50%;background:#1f9a8f;display:inline-block}
-.bars{display:flex;flex-direction:column;gap:8px}
-.bar{display:grid;grid-template-columns:minmax(120px,210px) 1fr 44px;gap:10px;align-items:center;font-size:14px}
-.bar .track{height:12px;background:var(--sky);border-radius:6px;overflow:hidden}
-.bar .fill{height:100%;background:var(--teal);border-radius:6px}
-.bar b{text-align:right;font-variant-numeric:tabular-nums}
-.others{font-size:13px;color:var(--muted);margin:4px 0 0}
+.sec{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.games{display:flex;flex-direction:column;gap:8px}
+.game{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.game .gt{min-width:0}.game .gt b{display:block;font-size:14px}.game .gt small{font-size:12px;color:var(--muted)}
+.game .ga{display:flex;gap:6px;flex:none}
+@media (max-width:560px){.brand span{display:none}}
 </style>
 <script src="lb-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
@@ -79,105 +140,132 @@ label.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink
 <body>
 <header><div class="wrap">
 <a class="brand" href="/" aria-label="Boardside Reviews home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Boardside Reviews mark"><circle cx="50" cy="50" r="42" fill="#fff" stroke="#0B2545" stroke-width="7"/><path fill="#0B2545" d="M35.326,27.0 H51.38 A11.5,11.5 0 0 1 51.38,50 H43.008 V73.0 H35.326 Q34.59,73.0 34.59,72.264 V27.736 Q34.59,27.0 35.326,27.0 Z"/><path fill="#0D7070" d="M43.008,50 H53.91 A11.5,11.5 0 0 1 53.91,73.0 H43.008 Z"/></svg><span>Boardside Reviews<sup style="font-size:.5em;font-weight:600;vertical-align:super;line-height:0;margin-left:1px">&trade;</sup></span></a>
-<nav><a href="admin-questions.html">Question editor</a><a href="leaderboard.html">Leaderboard</a></nav>
+<div class="who" id="who"></div>
 </div></header>
 <main><div class="wrap" id="app"><div class="card"><b>Loading…</b></div></div></main>
+<footer><div class="wrap">Admin · only accounts on the admin list can see this page.</div></footer>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const dt=d=>d?new Date(d).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"—";
-let players=[],words=[],accounts=null,q="",mq="",pending=null,mlScrolled=false;
+const dday=d=>d?new Date(d+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"—";
+const OWNER="boardsidereviews@gmail.com";
 const GA_LINK="https://analytics.google.com/analytics/web/";
-function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)}
+const SITE="https://www.boardsidereviews.com";
+let players=[],words=[],accounts=null,q="",mq="",mlView="subs",pending=null,qIndex=null,rcIndex=null,codes=null,openCode=null,members={},editCode=null,me="";
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2800)}
+function needSql(x,file){return /Could not find the function|schema cache/i.test((x&&x.message)||"")?`Run supabase/${file} in Supabase first.`:BLB.friendly(x)}
 
 async function boot(){
   const app=$("#app");
-  if(!BLB.enabled){app.innerHTML=`<h1>Admin</h1><div class="card">The leaderboard isn't connected yet. Add the Supabase details to lb-config.js.</div>`;return}
+  if(!BLB.enabled){app.innerHTML=`<h1>Admin</h1><div class="card">The site isn't connected to the database yet.</div>`;return}
   const u=await BLB.user();
-  if(!u){app.innerHTML=`<h1>Admin</h1><div class="card"><span>Sign in with your admin email.</span><div><button class="btn" data-a="in">Sign in</button></div></div>`;return}
+  if(!u){$("#who").innerHTML="";app.innerHTML=`<h1>Admin</h1><div class="card"><span>Sign in with your admin email.</span><div><button class="btn" data-a="in">Sign in</button></div></div>`;return}
   let ok=false;try{ok=await BLB.rpc("is_admin")}catch(e){}
   if(!ok){app.innerHTML=`<h1>Admin</h1><div class="card"><span>${esc(u.email)} doesn't have admin access.</span><div><button class="btn ghost" data-a="out">Sign out</button></div></div>`;return}
-  app.innerHTML=`<div class="row"><h1>Admin</h1><span class="muted">${esc(u.email)} · <button class="linkbtn" data-a="out">Sign out</button></span></div>
-  <section class="card" id="mygame"><div class="row"><h2>My game</h2><span class="muted" id="gameinfo"></span></div><p class="muted" style="margin:0">The Way I Remember It. Only admin accounts can open it; the game file isn't on the public site or in the code. Saves stay in this browser.</p><div class="row" style="justify-content:flex-start;gap:8px"><button class="btn" data-game="play">Play</button><label class="btn ghost" style="cursor:pointer">Upload a new version<input type="file" id="gamefile" accept=".html,text/html" hidden></label></div></section>
-  ${OWNER===String(u.email||"").toLowerCase()?`<section class="card" id="shower"><div class="row"><h2>Baby Shower Showdown</h2><span class="muted" id="showerinfo"></span></div><p class="muted" style="margin:0">Private true-or-false game for the fellows' baby shower. Only boardsidereviews@gmail.com sees this; the game and photos aren't on the public site or in the code. Best on one big screen, with you tapping the answers.</p><div class="row" style="justify-content:flex-start;gap:8px"><button class="btn" data-shower="play">Play</button><label class="btn ghost" style="cursor:pointer">Upload a new version<input type="file" id="showerfile" accept=".html,text/html" hidden></label></div></section>`:""}
-  <section class="card"><div class="row"><h2>Question bank</h2><a class="btn" href="admin-questions.html">Open the question editor</a></div><p class="muted" style="margin:0">Edit any question, its explanation, teaching pearl, references or image; add new questions; remove or restore questions. Changes go live when you confirm.</p></section>
-  <section class="card" id="hosts"><div class="row"><h2>Group session hosts</h2><span class="muted" id="hostcount"></span></div><p class="muted" style="margin:0">These accounts can host group sessions from the full question bank (for example a program’s chief residents). Anyone with a free account can already host the free sets. Add the email they sign in with; it works even before they create their account.</p><div class="row" style="justify-content:flex-start;align-items:flex-end;gap:10px"><label class="fld" style="flex:1;min-width:220px">Email<input type="email" id="hemail" placeholder="chief@program.edu" autocomplete="off"></label><label class="fld" style="flex:1;min-width:220px">Note (optional)<input type="text" id="hnote" maxlength="120" placeholder="Chief resident, Example IM program" style="flex:none"></label><button class="btn" data-host-add>Add host</button></div><div id="hconfirm"></div><div class="tablebox" id="hosttable"></div></section>
-  <section class="card" id="mailing"><div class="row"><h2>Mailing list</h2><span class="row" style="gap:8px;justify-content:flex-end"><input type="search" id="mq" placeholder="Search name or email" aria-label="Search the mailing list" style="max-width:240px"><button class="btn ghost" data-csv="mailing">Download (CSV)</button></span></div><div id="mlsum" class="muted"></div><div class="tablebox" id="mltable"></div><div id="mlgone"></div></section>
-  <section class="card"><div class="row"><h2>Website traffic</h2><a class="btn ghost" href="${GA_LINK}" target="_blank" rel="noopener">Open Google Analytics ↗</a></div><p class="muted" style="margin:0">Visitors, top pages and where traffic comes from are in Google Analytics (sign in as boardsidereviews@gmail.com).</p></section>
-  <section class="card"><div class="row"><h2>How people heard about us</h2></div><div id="heard"></div></section>
-  <section class="card"><div class="row"><h2>Email your mailing list</h2><span class="muted" id="mlcount"></span></div><p class="muted" style="margin:0">It goes to everyone subscribed at the moment you press Send. Each email opens with “Dear Dr. [last name],” and ends with your signature and an Unsubscribe link, in the same design as the welcome email.</p><label class="fld">Subject<input type="text" id="mlsub" maxlength="150" placeholder="e.g. 3 high-yield ABG pearls"></label><label class="fld">Message<textarea id="mlbody" rows="10" placeholder="Write your message. Leave a blank line between paragraphs. Links become clickable automatically."></textarea></label><div id="mlwarn"></div><div class="row" style="justify-content:flex-start;gap:8px"><button class="btn ghost" data-ml="preview">Preview</button><button class="btn ghost" data-ml="test">Send me a test</button><button class="btn" data-ml="send">Send to mailing list</button></div><div id="mlconfirm"></div><div id="mlpreview"></div><div id="mlhist"></div></section>
-  <section class="card"><div class="row"><h2>Accounts &amp; waitlist</h2><span class="row" style="gap:8px;justify-content:flex-end"><button class="btn ghost" data-csv="waitlist">Download waitlist (CSV)</button><button class="btn ghost" data-csv="mailing">Download mailing list (CSV)</button></span></div><p class="muted" style="margin:0">Everyone with a question bank account is on the launch waitlist. The mailing list is only people who ticked the box. Leaderboard-only sign-ins aren't on either list.</p><div id="acctsum" class="muted"></div><div class="tablebox" id="accounts"></div></section>
-  <section class="card"><div class="row"><h2>Players</h2><input type="search" id="q" placeholder="Search name or email" aria-label="Search players"></div><div id="confirm"></div><div class="tablebox" id="players"></div></section>
-  <section class="card"><h2>Blocked words</h2><p class="muted" style="margin:0">Names containing these are rejected. Adding a word also clears any current names that match. Red words are blocked even inside longer words; the rest only as a whole word, so real names like Hancock or Nazir still work.</p>
-  <form id="wf" class="row" style="justify-content:flex-start"><input type="text" id="w" placeholder="Add a word" aria-label="Word to block" maxlength="30"><label class="chk"><input type="checkbox" id="wany"> Also inside longer words</label><button class="btn">Add</button></form><div class="words" id="words"></div></section>`;
-  ["#hemail","#hnote"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("[data-host-add]").click()}}));
+  me=String(u.email||"").toLowerCase();
+  $("#who").innerHTML=`<span>${esc(u.email)}</span><button class="linkbtn" data-a="out">Sign out</button>`;
+  const tab=localStorage.getItem("bsr-admin-tab")||"q";
+  app.innerHTML=`<div class="top"><h1>Admin</h1><span class="muted small" id="acctline"></span></div>
+  <div class="tabs" role="tablist" aria-label="Admin sections"><div class="seg">
+    <button role="tab" data-tab="q">Questions</button><button role="tab" data-tab="m">Mailing list</button><button role="tab" data-tab="p">Promo codes</button></div></div>
+  <div class="cols">
+    <!-- 1. QUESTION EDITOR -->
+    <section class="col" id="col-q" aria-labelledby="h-q">
+      <div class="colhead"><span class="eyebrow">QUESTION BANK</span><h2 id="h-q">Question editor</h2><p>Edit questions, explanations, pearls, references and images. Changes go live when you confirm.</p></div>
+      <div class="card">
+        <div class="row l"><a class="btn teal" href="admin-questions.html">Open the editor</a><a class="btn ghost" href="admin-questions.html?new=1">+ New question</a></div>
+        <form id="qfind" class="row l" style="flex-wrap:nowrap"><input type="search" id="qq" placeholder="Find an ID (Pulm-1-09) or QID (849)" aria-label="Find a question"><button class="btn">Go</button></form>
+        <div class="stats" id="qstats"><div class="stat"><b>…</b><span>Loading</span></div></div>
+      </div>
+      <div class="card"><div class="row"><h3>By subject</h3><span class="muted small">Tap to open</span></div><div class="list scroll" id="qsubs"></div></div>
+    </section>
+
+    <!-- 2. WAITLIST & MAILING LIST -->
+    <section class="col" id="col-m" aria-labelledby="h-m">
+      <div class="colhead c2"><span class="eyebrow">PEOPLE</span><h2 id="h-m">Waitlist &amp; mailing list</h2><p id="mlsum">Loading…</p></div>
+      <div class="card" id="mailing">
+        <div class="row"><h3>Email your mailing list</h3><span class="muted small" id="mlcount"></span></div>
+        <p class="howto">Uses your email template: it opens with “Dear Dr. [last name],” and ends with your signature and an Unsubscribe link, in the same design as the welcome email. It goes to everyone subscribed at the moment you press Send.</p>
+        <label class="fld">Subject<input type="text" id="mlsub" maxlength="150" placeholder="e.g. 3 high-yield ABG pearls"></label>
+        <label class="fld">Message<textarea id="mlbody" rows="9" placeholder="Write your message. Leave a blank line between paragraphs. Links become clickable automatically."></textarea></label>
+        <div id="mlwarn"></div>
+        <div class="row l"><button class="btn ghost" data-ml="preview">Preview</button><button class="btn ghost" data-ml="test">Send me a test</button><button class="btn" data-ml="send">Send to mailing list</button></div>
+        <div id="mlconfirm"></div><div id="mlpreview"></div><div id="mlhist"></div>
+      </div>
+      <div class="card">
+        <div class="row"><div class="seg2" role="group" aria-label="Which list"><button data-mlv="subs" aria-pressed="true">Mailing list</button><button data-mlv="wait" aria-pressed="false">Waitlist</button></div>
+          <div class="row" style="gap:6px"><button class="btn ghost sm" data-csv="mailing">Mailing CSV</button><button class="btn ghost sm" data-csv="waitlist">Waitlist CSV</button></div></div>
+        <input type="search" id="mq" placeholder="Search name or email" aria-label="Search people">
+        <div id="mllist"></div><div id="mlgone"></div>
+        <p class="howto">Everyone with a question bank account is on the launch waitlist. The mailing list is only people who ticked the box. Leaderboard-only sign-ins aren't on either list.</p>
+      </div>
+      <div class="card"><h3>How people heard about us</h3><div id="heard"></div></div>
+    </section>
+
+    <!-- 3. PROMO CODES & GROUPS -->
+    <section class="col" id="col-p" aria-labelledby="h-p">
+      <div class="colhead c3"><span class="eyebrow">ACCESS</span><h2 id="h-p">Promo codes &amp; groups</h2><p>Each code gives full question bank access until its end date. Everyone who used the same code is one group and can see the group's class averages.</p></div>
+      <div class="card">
+        <div class="row"><h3>New code</h3><button class="linkbtn" type="button" data-pnew-toggle>Show</button></div>
+        <div id="pnew" hidden></div>
+      </div>
+      <div class="card"><div class="row"><h3>Your codes</h3><span class="muted small" id="pcount"></span></div><div id="plist"><p class="muted small" style="margin:0">Loading…</p></div></div>
+    </section>
+  </div>
+
+  <div class="more">
+    <details class="card" id="moretools"><summary class="row"><h2 style="font-size:18px">Leaderboards &amp; site</h2><span class="muted small">Players, blocked words, traffic ▾</span></summary>
+      <div class="sec"><div class="row"><h3>Website traffic</h3><a class="btn ghost sm" href="${GA_LINK}" target="_blank" rel="noopener">Open Google Analytics ↗</a></div><p class="howto">Visitors, top pages and where traffic comes from (sign in as boardsidereviews@gmail.com).</p></div>
+      <div class="sec"><div class="row"><h3>Players</h3><input type="search" id="q" placeholder="Search name or email" aria-label="Search players" style="max-width:260px"></div><div id="confirm"></div><div class="tablebox" id="players"></div></div>
+      <div class="sec"><h3>Blocked words</h3><p class="howto">Names containing these are rejected. Adding a word also clears any current names that match. Red words are blocked even inside longer words; the rest only as a whole word, so real names like Hancock or Nazir still work.</p>
+        <form id="wf" class="row l"><input type="text" id="w" placeholder="Add a word" aria-label="Word to block" maxlength="30"><label class="chk"><input type="checkbox" id="wany"> Also inside longer words</label><button class="btn sm">Add</button></form><div class="words" id="words"></div></div>
+    </details>
+    <section class="card" id="mygames"><div class="row"><h2 style="font-size:18px">Private games</h2><span class="muted small">Only you</span></div>
+      <div class="games">
+        <div class="game"><div class="gt"><b>The Way I Remember It</b><small id="gi-remember-it">…</small></div><div class="ga"><button class="btn sm" data-play="remember-it">Play</button><label class="btn ghost sm" style="cursor:pointer" title="Upload a new version">Upload<input type="file" data-up="remember-it" accept=".html,text/html" hidden></label></div></div>
+        ${me===OWNER?`<div class="game"><div class="gt"><b>Baby Shower Showdown</b><small id="gi-baby-shower">…</small></div><div class="ga"><button class="btn sm" data-play="baby-shower">Play</button><label class="btn ghost sm" style="cursor:pointer" title="Upload a new version">Upload<input type="file" data-up="baby-shower" accept=".html,text/html" hidden></label></div></div>`:""}
+      </div>
+      <p class="howto">The game files live privately in the database, not on the public site or in the code. Saves stay in the browser you play on.</p>
+    </section>
+  </div>`;
+  setTab(location.hash==="#mailing"?"m":location.hash==="#promo"?"p":tab);
   $("#q").addEventListener("input",e=>{q=e.target.value.toLowerCase();drawPlayers()});
   $("#mq").addEventListener("input",e=>{mq=e.target.value.toLowerCase();drawMailing()});
+  $("#qfind").addEventListener("submit",e=>{e.preventDefault();const v=$("#qq").value.trim();location.href="admin-questions.html"+(v?"?q="+encodeURIComponent(v):"")});
   $("#wf").addEventListener("submit",async e=>{e.preventDefault();const v=$("#w").value.trim().toLowerCase();if(!/^[a-z]{2,30}$/.test(v)){toast("Use 2–30 letters, no spaces.");return}
-    try{await BLB.rpc("admin_add_blocked_word",{p_word:v,p_anywhere:$("#wany").checked});$("#w").value="";toast("Blocked “"+v+"”");await load()}catch(x){toast(BLB.friendly(x))}});
-  $("[data-game=play]").addEventListener("click",playGame);
-  $("#gamefile").addEventListener("change",uploadGame);
-  gameInfo();
-  if($("#shower")){$("[data-shower=play]").addEventListener("click",()=>playPrivate("baby-shower","Baby Shower Showdown"));$("#showerfile").addEventListener("change",e=>uploadPrivate(e,"baby-shower",h=>/Baby Shower Showdown/.test(h)&&/QUESTIONS/.test(h),"#showerinfo"));fileInfo("baby-shower","#showerinfo")}
-  await load();
-}
-// ---- My game: stored privately in Supabase (admin_private_files), never in this repo ----
-function gameMsg(x){const m=(x&&x.message)||"";if(/Could not find the function/i.test(m))return "Run supabase/admin-private-game.sql in Supabase first.";if(/too_big/.test(m))return "That file is too big.";return BLB.friendly(x)}
-async function gameInfo(){const el=$("#gameinfo");try{const r=await BLB.rpc("admin_private_file_info",{p_name:"remember-it"});const i=r&&r[0];el.textContent=i?`Uploaded ${dt(i.updated_at)} · ${Math.round(i.bytes/1024)} KB`:"Not uploaded yet"}catch(x){el.textContent=gameMsg(x)}}
-async function playGame(){
-  const w=window.open("","_blank");
-  if(w){w.document.write('<body style="margin:0;background:#0d0a14;color:#b9b4c9;font:20px monospace;display:grid;place-items:center;height:100vh">Loading…</body>')}
-  try{
-    const html=await BLB.rpc("admin_get_private_file",{p_name:"remember-it"});
-    if(!html){if(w)w.close();toast("Upload the game file first.");return}
-    if(w){w.document.open();w.document.write(html);w.document.close()}
-    else{location.href=URL.createObjectURL(new Blob([html],{type:"text/html"}))}
-  }catch(x){if(w)w.close();toast(gameMsg(x))}
-}
-const OWNER="boardsidereviews@gmail.com";
-async function fileInfo(name,sel){const el=$(sel);if(!el)return;try{const r=await BLB.rpc("admin_private_file_info",{p_name:name});const i=r&&r[0];el.textContent=i?`Uploaded ${dt(i.updated_at)} · ${Math.round(i.bytes/1024)} KB`:"Not uploaded yet"}catch(x){el.textContent=gameMsg(x)}}
-async function playPrivate(name,title){
-  const w=window.open("","_blank");
-  if(w){w.document.write('<body style="margin:0;background:#fdf7f2;color:#8a819c;font:20px system-ui;display:grid;place-items:center;height:100vh">Loading '+title+'…</body>')}
-  try{
-    const html=await BLB.rpc("admin_get_private_file",{p_name:name});
-    if(!html){if(w)w.close();toast("Upload the game file first.");return}
-    if(w){w.document.open();w.document.write(html);w.document.close()}
-    else{location.href=URL.createObjectURL(new Blob([html],{type:"text/html"}))}
-  }catch(x){if(w)w.close();toast(gameMsg(x))}
-}
-async function uploadPrivate(e,name,looksRight,sel){
-  const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
-  const html=await f.text();
-  if(!looksRight(html)){toast("That doesn't look like the right game file.");return}
-  try{await BLB.rpc("admin_set_private_file",{p_name:name,p_body:html});toast("Game uploaded.");fileInfo(name,sel)}catch(x){toast(gameMsg(x))}
-}
-async function uploadGame(e){
-  const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
-  const html=await f.text();
-  if(!/<canvas id="c"/.test(html)||!/THE WAY I/.test(html)){toast("That doesn't look like the game file.");return}
-  try{await BLB.rpc("admin_set_private_file",{p_name:"remember-it",p_body:html});toast("Game uploaded.");gameInfo()}catch(x){toast(gameMsg(x))}
-}
-let hosts=null;
-function hostMsg(x){const m=(x&&x.message)||"";if(/bad_email/.test(m))return "Enter a valid email address.";if(/owner_protected/.test(m))return "boardsidereviews@gmail.com is always a host.";if(/Could not find the function/i.test(m))return "Run the latest qbank-group-sessions.sql in Supabase first.";return BLB.friendly(x)}
-async function loadHosts(){try{hosts=await BLB.rpc("admin_room_hosts")}catch(x){hosts=null;$("#hosttable").innerHTML=`<p class="muted" style="padding:12px;margin:0">${esc(hostMsg(x))}</p>`;return}drawHosts()}
-function drawHosts(){
-  if(!hosts)return;
-  const n=hosts.filter(h=>!h.owner).length;$("#hostcount").textContent=n?n+(n===1?" host":" hosts")+" besides you":"Only you so far";
-  $("#hosttable").innerHTML=`<table><thead><tr><th>Email</th><th>Note</th><th>Account</th><th>Sessions hosted</th><th>Added</th><th></th></tr></thead><tbody>${hosts.map(h=>`<tr><td>${esc(h.email)}</td><td>${esc(h.note||"—")}</td><td>${h.has_account?"Yes":"Not yet"}</td><td>${h.sessions}</td><td>${dt(h.added_at)}</td><td class="acts">${h.owner?'<span class="muted">Always a host</span>':`<button class="btn danger" data-host-rm="${esc(h.email)}">Remove</button>`}</td></tr>`).join("")}</tbody></table>`;
-}
-async function load(){
-  loadHosts();
-  try{[players,words]=await Promise.all([BLB.rpc("admin_list_players"),BLB.rpc("admin_list_blocked_words")])}catch(e){toast(BLB.friendly(e));return}
-  drawPlayers();drawWords();
+    try{await BLB.rpc("admin_add_blocked_word",{p_word:v,p_anywhere:$("#wany").checked});$("#w").value="";toast("Blocked “"+v+"”");await loadPlayers()}catch(x){toast(BLB.friendly(x))}});
+  document.querySelectorAll("[data-up]").forEach(i=>i.addEventListener("change",uploadPrivate));
+  drawNewForm();
+  fileInfo("remember-it");if(me===OWNER)fileInfo("baby-shower");
+  loadQuestions();loadCodes();loadPlayers();
   try{accounts=await BLB.rpc("admin_accounts")}catch(e){accounts=null}
   drawAccounts();
 }
-let liveTimer=null;
-async function refreshAccounts(){
-  try{accounts=await BLB.rpc("admin_accounts")}catch(e){return}
-  drawAccounts();
+function setTab(t){
+  if(!["q","m","p"].includes(t))t="q";
+  try{localStorage.setItem("bsr-admin-tab",t)}catch(e){}
+  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===t)));
+  document.querySelectorAll(".col").forEach(c=>c.classList.toggle("on",c.id==="col-"+t));
 }
+
+// ───────── 1. Question editor summary ─────────
+async function loadQuestions(){
+  try{[qIndex,rcIndex]=await Promise.all([BLB.rpc("admin_q_index"),BLB.rpc("admin_rc_index").catch(()=>[])])}
+  catch(x){$("#qstats").innerHTML=`<p class="muted small" style="margin:0">${esc(BLB.friendly(x))}</p>`;return}
+  qIndex=qIndex||[];rcIndex=rcIndex||[];
+  const act=qIndex.filter(r=>r.active!==false),rc=new Map(rcIndex.map(r=>[r.question_id,r]));
+  const n=f=>act.filter(f).length,hi=n(r=>rc.get(r.id)&&+rc.get(r.id).high),open=n(r=>rc.has(r.id));
+  const link=(show,v,l,cls)=>`<a class="stat ${cls||""}" href="admin-questions.html?show=${show}"><b>${v}</b><span>${l}</span></a>`;
+  $("#qstats").innerHTML=`<div class="stat"><b>${act.length.toLocaleString()}</b><span>Live questions</span></div>`+
+    link("rc",open,"With comments")+link("rc-high",hi,"High priority",hi?"hi":"")+link("change",n(r=>r.status==="change"),"Marked Bad")+link("removed",qIndex.length-act.length,"Removed");
+  const subs={};act.forEach(r=>{const s=subs[r.subject]||(subs[r.subject]={n:0,c:0});s.n++;if(rc.has(r.id))s.c++});
+  $("#qsubs").innerHTML=Object.keys(subs).sort().map(s=>`<a class="li" href="admin-questions.html?subject=${encodeURIComponent(s)}&show=all"><span class="main"><b>${esc(s)}</b></span><span class="side">${subs[s].c?`<span class="pill p-pause">${subs[s].c} comment${subs[s].c===1?"":"s"}</span>`:""}${subs[s].n}</span></a>`).join("")||`<p class="muted small" style="padding:12px;margin:0">No questions.</p>`;
+}
+
+// ───────── 2. Waitlist & mailing list ─────────
+let liveTimer=null;
+async function refreshAccounts(){try{accounts=await BLB.rpc("admin_accounts")}catch(e){return}drawAccounts()}
 function startLive(){
   if(liveTimer)return;
   liveTimer=setInterval(()=>{if(!document.hidden)refreshAccounts()},10000);
@@ -186,105 +274,224 @@ function startLive(){
 }
 async function loadHistory(){
   let h=[];try{h=await BLB.rpc("admin_mailing_history")}catch(e){return}
-  $("#mlhist").innerHTML=h.length?`<p class="muted" style="margin:6px 0 0;font-size:13px"><b>Recent sends:</b> ${h.map(x=>`${esc(x.subject)} (${x.test?"test":x.recipients+" people"}, ${dt(x.sent_at)})`).join(" · ")}</p>`:"";
+  $("#mlhist").innerHTML=h.length?`<details><summary class="muted small"><b>Recent sends (${h.length})</b> ▾</summary><div class="list" style="margin-top:8px">${h.map(x=>`<div class="li"><span class="main"><b>${esc(x.subject)}</b><small>${x.test?"Test to you":x.recipients+" people"}</small></span><span class="side">${dt(x.sent_at)}</span></div>`).join("")}</div></details>`:"";
 }
 function mlFields(){return {s:$("#mlsub").value.trim(),b:$("#mlbody").value.trim()}}
 async function mlPreview(){
   const f=mlFields();if(!f.s||!f.b){toast("Add a subject and a message first.");return null}
   let r;try{r=await BLB.rpc("admin_mailing_preview",{p_subject:f.s,p_body:f.b})}catch(x){toast(BLB.friendly(x));return null}
   $("#mlcount").textContent=r.subscribers+" subscribed right now";
-  $("#mlwarn").innerHTML=r.has_address?"":`<p class="warn" style="margin:0">No postal address is set for the email footer yet. US anti-spam law (CAN-SPAM) generally expects one in marketing emails; ask your attorney, then I can add it.</p>`;
+  $("#mlwarn").innerHTML=r.has_address?"":`<p class="warn">No postal address is set for the email footer yet. US anti-spam law (CAN-SPAM) generally expects one in marketing emails; ask your attorney, then I can add it.</p>`;
   const fr=document.createElement("iframe");fr.className="mlframe";fr.title="Email preview";fr.setAttribute("sandbox","");fr.srcdoc=r.html;
   $("#mlpreview").innerHTML="";$("#mlpreview").append(fr);
   return r;
 }
-function drawAccounts(){
-  if(!accounts){$("#acctsum").textContent="Couldn't load the account list.";$("#accounts").innerHTML="";$("#heard").innerHTML="";return}
-  const acc=accounts.filter(a=>a.waitlist),ml=acc.filter(a=>a.mailing_list&&a.verified);
-  if($("#mlcount"))$("#mlcount").textContent=ml.length+" subscribed right now";
-  startLive();
-  $("#acctsum").innerHTML=`<span class="live"><i></i>Live · updated ${new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit",second:"2-digit"})}</span> · <b>${acc.length}</b> on the waitlist · <b>${ml.length}</b> on the mailing list · ${accounts.length-acc.length} leaderboard-only`;
-  $("#accounts").innerHTML=acc.length?`<table><thead><tr><th>Name</th><th>Email</th><th>Heard from</th><th>Mailing list</th><th>Verified</th><th>Joined</th></tr></thead><tbody>${acc.map(a=>`<tr><td>${esc([a.first_name,a.last_name].filter(Boolean).join(" "))}</td><td>${esc(a.email)}</td><td>${esc(heard(a))}</td><td title="${esc(a.mailing_source?("Last change: "+a.mailing_source+(a.mailing_updated_at?", "+dt(a.mailing_updated_at):"")):"")}">${a.mailing_list?"Yes":"No"}${a.mailing_source==="unsubscribe link"&&!a.mailing_list?' <span class="muted" style="font-size:12px">(unsubscribed)</span>':""}</td><td>${a.verified?"Yes":"No"}</td><td>${dt(a.created_at)}</td></tr>`).join("")}</tbody></table>`:`<p class="muted" style="padding:16px;margin:0">No accounts yet.</p>`;
-  drawHeard(acc);
-  drawMailing();
-}
-// Mailing list: only people subscribed right now (verified accounts that ticked the box or turned it on in Profile info).
-// Refreshes every 10 seconds while this tab is open, and right away when you come back to the tab.
-function drawMailing(){
-  if(!$("#mltable"))return;
-  const src=s=>({"sign-up":"At sign-up","settings":"Profile info","unsubscribe link":"Unsubscribe link"})[s]||s||"—";
-  const when=a=>a.mailing_updated_at||a.created_at;
-  const subs=accounts.filter(a=>a.waitlist&&a.mailing_list&&a.verified).sort((x,y)=>new Date(when(y))-new Date(when(x)));
-  const gone=accounts.filter(a=>a.waitlist&&!a.mailing_list&&a.mailing_source&&/unsubscribe|settings/i.test(a.mailing_source)).sort((x,y)=>new Date(when(y))-new Date(when(x)));
-  const shown=subs.filter(a=>!mq||(a.email+" "+(a.first_name||"")+" "+(a.last_name||"")).toLowerCase().includes(mq));
-  $("#mlsum").innerHTML=`<span class="live"><i></i>Live · updated ${new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit",second:"2-digit"})}</span> · <b>${subs.length}</b> subscribed right now${gone.length?` · ${gone.length} opted out`:""}`;
-  $("#mltable").innerHTML=shown.length?`<table><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Subscribed</th><th>How</th></tr></thead><tbody>${shown.map((a,i)=>`<tr><td class="muted">${i+1}</td><td>${esc([a.first_name,a.last_name].filter(Boolean).join(" ")||"—")}</td><td>${esc(a.email)}</td><td>${dt(when(a))}</td><td>${esc(src(a.mailing_source))}</td></tr>`).join("")}</tbody></table>`
-    :`<p class="muted" style="padding:16px;margin:0">${subs.length?"No one matches that search.":"No one is on the mailing list yet."}</p>`;
-  $("#mlgone").innerHTML=gone.length?`<details style="margin-top:4px"><summary class="muted" style="cursor:pointer">Opted out (${gone.length})</summary><div class="tablebox" style="margin-top:8px"><table><thead><tr><th>Name</th><th>Email</th><th>Opted out</th><th>How</th></tr></thead><tbody>${gone.map(a=>`<tr><td>${esc([a.first_name,a.last_name].filter(Boolean).join(" ")||"—")}</td><td>${esc(a.email)}</td><td>${dt(when(a))}</td><td>${esc(src(a.mailing_source))}</td></tr>`).join("")}</tbody></table></div></details>`:"";
-  if(!mlScrolled&&location.hash==="#mailing"){mlScrolled=true;$("#mailing").scrollIntoView({behavior:"smooth",block:"start"})}
-}
+const nm=a=>[a.first_name,a.last_name].filter(Boolean).join(" ");
 function heard(a){return a.heard_from?(a.heard_from==="Other"&&a.heard_from_other?"Other: "+a.heard_from_other:a.heard_from):"—"}
+function drawAccounts(){
+  if(!accounts){$("#mlsum").textContent="Couldn't load the account list.";$("#mllist").innerHTML="";$("#heard").innerHTML="";return}
+  const acc=accounts.filter(a=>a.waitlist),ml=acc.filter(a=>a.mailing_list&&a.verified);
+  $("#mlcount").textContent=ml.length+" subscribed right now";
+  startLive();
+  $("#mlsum").innerHTML=`<span class="live"><i></i>Live</span> · <b>${acc.length}</b> on the waitlist · <b>${ml.length}</b> on the mailing list · ${accounts.length-acc.length} leaderboard-only`;
+  $("#acctline").textContent=`${acc.length} accounts · ${ml.length} subscribed`;
+  drawHeard(acc);drawMailing();
+}
+// Mailing list: only people subscribed right now. Waitlist: every question bank account.
+function drawMailing(){
+  if(!accounts||!$("#mllist"))return;
+  const src=s=>({"sign-up":"At sign-up","settings":"Profile info","unsubscribe link":"Unsubscribe link"})[s]||s||"";
+  const when=a=>a.mailing_updated_at||a.created_at;
+  const match=a=>!mq||(a.email+" "+nm(a)).toLowerCase().includes(mq);
+  document.querySelectorAll("[data-mlv]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mlv===mlView)));
+  let rows,empty;
+  if(mlView==="subs"){
+    rows=accounts.filter(a=>a.waitlist&&a.mailing_list&&a.verified).sort((x,y)=>new Date(when(y))-new Date(when(x)));
+    empty=rows.length?"No one matches that search.":"No one is on the mailing list yet.";
+    const shown=rows.filter(match);
+    $("#mllist").innerHTML=shown.length?`<div class="list scroll">${shown.map(a=>`<div class="li"><span class="main"><b>${esc(nm(a)||a.email)}</b><small>${esc(nm(a)?a.email:"")}${src(a.mailing_source)?(nm(a)?" · ":"")+esc(src(a.mailing_source)):""}</small></span><span class="side">${dt(when(a))}</span></div>`).join("")}</div>`:`<p class="muted small" style="margin:0">${empty}</p>`;
+    const gone=accounts.filter(a=>a.waitlist&&!a.mailing_list&&a.mailing_source&&/unsubscribe|settings/i.test(a.mailing_source)).sort((x,y)=>new Date(when(y))-new Date(when(x)));
+    $("#mlgone").innerHTML=gone.length?`<details><summary class="muted small">Opted out (${gone.length}) ▾</summary><div class="list" style="margin-top:8px">${gone.map(a=>`<div class="li"><span class="main"><b>${esc(nm(a)||a.email)}</b><small>${esc(src(a.mailing_source))}</small></span><span class="side">${dt(when(a))}</span></div>`).join("")}</div></details>`:"";
+  }else{
+    rows=accounts.filter(a=>a.waitlist).sort((x,y)=>new Date(y.created_at)-new Date(x.created_at));
+    const shown=rows.filter(match);
+    $("#mllist").innerHTML=shown.length?`<div class="list scroll">${shown.map(a=>`<div class="li"><span class="main"><b>${esc(nm(a)||a.email)}</b><small>${esc(nm(a)?a.email+" · ":"")}${esc(heard(a))}</small></span><span class="side">${a.mailing_list?'<span class="pill p-on">MAIL</span>':""}${a.verified?"":'<span class="pill p-noname">UNVERIFIED</span>'}${dt(a.created_at)}</span></div>`).join("")}</div>`:`<p class="muted small" style="margin:0">${rows.length?"No one matches that search.":"No accounts yet."}</p>`;
+    $("#mlgone").innerHTML="";
+  }
+}
 function drawHeard(acc){
   const answered=acc.filter(a=>a.heard_from),counts={};
   answered.forEach(a=>counts[a.heard_from]=(counts[a.heard_from]||0)+1);
   const rows=Object.entries(counts).sort((x,y)=>y[1]-x[1]),max=rows.length?rows[0][1]:1;
   const other=answered.filter(a=>a.heard_from==="Other"&&a.heard_from_other).map(a=>a.heard_from_other);
-  $("#heard").innerHTML=answered.length?`<p class="muted" style="margin:0 0 4px">${answered.length} of ${acc.length} accounts answered (asked once, right after sign-up; they can skip).</p><div class="bars">${rows.map(([k,n])=>`<div class="bar"><span>${esc(k)}</span><span class="track"><span class="fill" style="width:${Math.max(4,n/max*100)}%;display:block"></span></span><b>${n}</b></div>`).join("")}</div>${other.length?`<p class="others">“Other” answers: ${other.map(esc).join(" · ")}</p>`:""}`:`<p class="muted" style="margin:0">No answers yet. New accounts are asked “How did you hear about Boardside Reviews?” right after sign-up.</p>`;
+  $("#heard").innerHTML=answered.length?`<p class="muted small" style="margin:0">${answered.length} of ${acc.length} accounts answered (asked once, right after sign-up; they can skip).</p><div class="bars">${rows.map(([k,n])=>`<div class="bar"><span>${esc(k)}</span><span class="track"><span class="fill" style="width:${Math.max(4,n/max*100)}%"></span></span><b>${n}</b></div>`).join("")}</div>${other.length?`<p class="others">“Other” answers: ${other.map(esc).join(" · ")}</p>`:""}`:`<p class="muted small" style="margin:0">No answers yet. New accounts are asked “How did you hear about Boardside Reviews?” right after sign-up.</p>`;
 }
 function csv(kind){
-  if(!accounts)return toast("Account list isn't set up yet.");
+  if(!accounts)return toast("The account list isn't loaded.");
   const rows=accounts.filter(a=>a.waitlist&&(kind!=="mailing"||(a.mailing_list&&a.verified)));
   const cell=v=>{v=String(v??"");return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const out=[["first_name","last_name","email","heard_from","mailing_list","verified","joined"]].concat(rows.map(a=>[a.first_name,a.last_name,a.email,a.heard_from?heard(a):"",a.mailing_list?"yes":"no",a.verified?"yes":"no",a.created_at])).map(r=>r.map(cell).join(",")).join("\n");
   const url=URL.createObjectURL(new Blob([out],{type:"text/csv"})),l=document.createElement("a");
   l.href=url;l.download=(kind==="mailing"?"boardside-mailing-list":"boardside-waitlist")+".csv";document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+
+// ───────── 3. Promo codes & groups ─────────
+const PFILE="qbank-promo-codes.sql";
+function promoMsg(x){const m=(x&&x.message)||"";
+  if(/code_taken/.test(m))return "That code already exists. Pick another.";
+  if(/bad_code/.test(m))return "Codes use 3–30 letters, numbers or dashes, no spaces.";
+  if(/need_name/.test(m))return "Give the group a name.";
+  if(/need_date/.test(m))return "Pick an end date.";
+  if(/bad_max/.test(m))return "The limit has to be at least 1, or left blank for no limit.";
+  if(/in_use/.test(m))return "People have used this code, so it can't be deleted. Pause it or set an earlier end date.";
+  return needSql(x,PFILE)}
+function codeStatus(c){
+  if(c.ended)return ["Ended","p-off"];
+  if(!c.open)return ["Paused","p-pause"];
+  if(c.max_uses&&c.used>=c.max_uses)return ["Full","p-pause"];
+  return ["Active","p-on"];
+}
+function codeForm(c){
+  const v=c||{},today=new Date().toISOString().slice(0,10);
+  return `<form class="form" data-pform="${c?esc(c.code):""}">
+    ${c?"":`<label class="fld">Code<input type="text" name="code" maxlength="30" placeholder="BAYLOR-PGY3" autocapitalize="characters" autocomplete="off" required><small>Letters, numbers and dashes. This is what people type.</small></label>`}
+    <label class="fld">Group name<input type="text" name="name" maxlength="80" value="${esc(v.name||"")}" placeholder="Baylor IM PGY-3, Class of 2027" required><small>Members see this name above their class averages.</small></label>
+    <div class="two"><label class="fld">Access ends after<input type="date" name="ends_on" value="${esc(v.ends_on||"")}" min="${c?"":today}" required></label>
+      <label class="fld">Limit (people)<input type="number" name="max" min="1" step="1" value="${v.max_uses??""}" placeholder="No limit"></label></div>
+    <label class="chk"><input type="checkbox" name="averages" ${v.averages===false?"":"checked"}> Members see class averages</label>
+    ${c?`<label class="chk"><input type="checkbox" name="open" ${v.open===false?"":"checked"}> Accepting new sign-ups</label>`:""}
+    <label class="fld">Private note (optional)<input type="text" name="note" maxlength="160" value="${esc(v.note||"")}" placeholder="e.g. PD Dr. Smith, paid invoice #12"></label>
+    <div class="row l"><button class="btn" style="background:var(--violet)">${c?"Save changes":"Create code"}</button>${c?`<button class="btn ghost" type="button" data-pedit-cancel>Cancel</button>`:""}</div>
+    <p class="howto">Access ends at midnight Pacific time at the end of that day. Once the limit is reached, after the end date, or while it's paused, no one new can use the code; people already in keep access until the end date.</p>
+  </form>`;
+}
+function drawNewForm(){$("#pnew").innerHTML=codeForm(null)}
+async function loadCodes(){try{codes=await BLB.rpc("admin_promo_codes")}catch(x){codes=null;$("#plist").innerHTML=`<p class="warn">${esc(promoMsg(x))}</p>`;return}drawCodes()}
+function drawCodes(){
+  if(!codes)return;
+  const live=codes.filter(c=>!c.ended).length;
+  $("#pcount").textContent=codes.length?`${live} active · ${codes.length-live} ended`:"";
+  if(!codes.length){$("#plist").innerHTML=`<p class="muted small" style="margin:0">No codes yet. Create one above, for example a free trial for PGY-3s until March 31, or a code for a program that bought the residency plan.</p>`;return}
+  $("#plist").innerHTML=`<div style="display:flex;flex-direction:column;gap:10px">${codes.map(c=>{
+    const [st,cls]=codeStatus(c),pctUsed=c.max_uses?Math.min(100,c.used/c.max_uses*100):0;
+    if(editCode===c.code)return `<div class="code"><div class="ct"><span class="ck">${esc(c.code)}</span><span class="pill ${cls}">${st}</span></div>${codeForm(c)}</div>`;
+    return `<div class="code${c.ended?" ended":""}">
+      <div class="ct"><div><div class="ck">${esc(c.code)}</div><div class="cn">${esc(c.name)}</div></div><span class="pill ${cls}">${st.toUpperCase()}</span></div>
+      ${c.max_uses?`<div class="meter" title="${c.used} of ${c.max_uses} used"><i style="width:${pctUsed}%"></i></div>`:""}
+      <div class="facts"><span><b>${c.used}</b>${c.max_uses?" of "+c.max_uses:""} used</span><span>${c.ended?"Ended":"Ends"} <b>${dday(c.ends_on)}</b></span><span>Averages <b>${c.averages?"on":"off"}</b></span>${c.banned?`<span><b>${c.banned}</b> banned</span>`:""}${c.last_used?`<span>Last used ${dt(c.last_used)}</span>`:""}</div>
+      ${c.note?`<div class="muted small">${esc(c.note)}</div>`:""}
+      <div class="acts"><button class="btn ghost sm" data-pmem="${esc(c.code)}">${openCode===c.code?"Hide people":"People ("+(c.used+c.banned)+")"}</button><button class="btn ghost sm" data-pcopy="${esc(c.code)}">Copy link</button><button class="btn ghost sm" data-pedit="${esc(c.code)}">Edit</button>${c.ended?"":`<button class="btn ghost sm" data-ppause="${esc(c.code)}">${c.open?"Pause sign-ups":"Resume sign-ups"}</button>`}${c.used+c.banned?"":`<button class="btn danger sm" data-pdel="${esc(c.code)}">Delete</button>`}</div>
+      <div id="pconf-${esc(c.code)}"></div>
+      ${openCode===c.code?`<div id="pm-${esc(c.code)}">${drawMembers(c.code)}</div>`:""}
+    </div>`}).join("")}</div>`;
+}
+function drawMembers(code){
+  const m=members[code];
+  if(!m)return `<p class="muted small" style="margin:0">Loading…</p>`;
+  if(!m.length)return `<p class="muted small" style="margin:0">No one has used this code yet. Share the code or the link: people type it on the question bank page after making a free account.</p>`;
+  return `<div class="list scroll">${m.map(p=>`<div class="li"><span class="main"><b>${esc(p.name||p.email)}</b><small>${esc(p.name?p.email+" · ":"")}joined ${dt(p.redeemed_at)} · ${p.answered} questions done</small></span><span class="side">${p.paid?'<span class="pill p-paid">PAID</span>':""}${p.banned?`<span class="pill p-ban">BANNED</span><button class="btn ghost sm" data-pban="${esc(code)}" data-u="${p.user_id}" data-v="0">Unban</button>`:`<button class="btn danger sm" data-pban="${esc(code)}" data-u="${p.user_id}" data-v="1" data-e="${esc(p.email)}">Ban</button>`}</span></div>`).join("")}</div>`;
+}
+async function loadMembers(code){
+  try{members[code]=await BLB.rpc("admin_promo_members",{p_code:code})}catch(x){toast(promoMsg(x));members[code]=[]}
+  const box=document.getElementById("pm-"+code);if(box)box.innerHTML=drawMembers(code);
+}
+async function savePromo(form){
+  const f=new FormData(form),isNew=!form.dataset.pform,code=isNew?String(f.get("code")||"").trim().toUpperCase().replace(/\s+/g,""):form.dataset.pform;
+  const max=String(f.get("max")||"").trim();
+  const args={p_code:code,p_name:String(f.get("name")||"").trim(),p_note:String(f.get("note")||"").trim(),p_max:max?parseInt(max,10):null,
+    p_ends_on:f.get("ends_on")||null,p_open:isNew?true:!!f.get("open"),p_averages:!!f.get("averages"),p_new:isNew};
+  if(isNew&&!/^[A-Z0-9-]{3,30}$/.test(code)){toast("Codes use 3–30 letters, numbers or dashes, no spaces.");return}
+  const btn=form.querySelector("button:not([type=button])");btn.disabled=true;
+  try{codes=await BLB.rpc("admin_promo_save",args);if(isNew){drawNewForm();toast(code+" is ready to share.")}else{editCode=null;toast("Saved.")}drawCodes()}
+  catch(x){toast(promoMsg(x));btn.disabled=false}
+}
+
+// ───────── Leaderboards ─────────
+async function loadPlayers(){
+  try{[players,words]=await Promise.all([BLB.rpc("admin_list_players"),BLB.rpc("admin_list_blocked_words")])}catch(e){$("#players").innerHTML=`<p class="muted small" style="padding:12px;margin:0">${esc(BLB.friendly(e))}</p>`;return}
+  drawPlayers();drawWords();
+}
 function drawPlayers(){
   const rows=players.filter(p=>!q||(p.email||"").toLowerCase().includes(q)||(p.display_name||"").toLowerCase().includes(q));
   $("#players").innerHTML=rows.length?`<table><thead><tr><th>Name</th><th>Email</th><th>Plays</th><th>Last played</th><th>Actions</th></tr></thead><tbody>${rows.map(p=>`<tr>
    <td>${p.display_name?esc(p.display_name):`<span class="pill p-noname">NO NAME</span>`} ${p.banned?`<span class="pill p-ban">BANNED</span>`:""}</td>
    <td>${esc(p.email)}</td><td>${p.plays}</td><td>${dt(p.last_played)}</td>
-   <td class="acts">${p.display_name?`<button class="btn ghost" data-act="remove" data-id="${p.user_id}">Remove name</button>`:""}${p.banned?`<button class="btn ghost" data-act="unban" data-id="${p.user_id}">Unban</button>`:`<button class="btn danger" data-act="ban" data-id="${p.user_id}">Ban</button>`}${+p.plays?`<button class="btn danger" data-act="clear" data-id="${p.user_id}">Clear scores</button>`:""}</td></tr>`).join("")}</tbody></table>`
-   :`<p class="muted" style="padding:16px;margin:0">${players.length?"No players match.":"No players yet."}</p>`;
+   <td class="acts">${p.display_name?`<button class="btn ghost sm" data-act="remove" data-id="${p.user_id}">Remove name</button>`:""}${p.banned?`<button class="btn ghost sm" data-act="unban" data-id="${p.user_id}">Unban</button>`:`<button class="btn danger sm" data-act="ban" data-id="${p.user_id}">Ban</button>`}${+p.plays?`<button class="btn danger sm" data-act="clear" data-id="${p.user_id}">Clear scores</button>`:""}</td></tr>`).join("")}</tbody></table>`
+   :`<p class="muted small" style="padding:12px;margin:0">${players.length?"No players match.":"No players yet."}</p>`;
 }
-function drawWords(){
-  $("#words").innerHTML=words.map(w=>`<span class="word ${w.anywhere?"any":""}">${esc(w.word)}<button type="button" data-word="${esc(w.word)}" aria-label="Unblock ${esc(w.word)}">×</button></span>`).join("");
-}
+function drawWords(){$("#words").innerHTML=words.map(w=>`<span class="word ${w.anywhere?"any":""}">${esc(w.word)}<button type="button" data-word="${esc(w.word)}" aria-label="Unblock ${esc(w.word)}">×</button></span>`).join("")}
 const ACTIONS={
   remove:{fn:"admin_remove_name",args:id=>({p_user:id,p_ban:false}),msg:"Remove this name? They'll have to pick a new one before posting again.",done:"Name removed"},
   ban:{fn:"admin_remove_name",args:id=>({p_user:id,p_ban:true}),msg:"Ban this player? Their name is removed, they disappear from every board, and they can't post.",done:"Player banned"},
   unban:{fn:"admin_unban",args:id=>({p_user:id}),msg:"Unban this player? Their past scores show again once they pick a name.",done:"Player unbanned"},
   clear:{fn:"admin_clear_scores",args:id=>({p_user:id}),msg:"Delete all of this player's scores? This can't be undone.",done:"Scores cleared"}
 };
+
+// ───────── Private games: stored privately in Supabase (admin_private_files), never in this repo ─────────
+const GAMES={"remember-it":{title:"The Way I Remember It",ok:h=>/<canvas id="c"/.test(h)&&/THE WAY I/.test(h),bg:"#0d0a14",fg:"#b9b4c9"},
+  "baby-shower":{title:"Baby Shower Showdown",ok:h=>/Baby Shower Showdown/.test(h)&&/QUESTIONS/.test(h),bg:"#fdf7f2",fg:"#8a819c"}};
+function gameMsg(x){const m=(x&&x.message)||"";if(/Could not find the function/i.test(m))return "Run supabase/admin-private-game.sql in Supabase first.";if(/too_big/.test(m))return "That file is too big.";return BLB.friendly(x)}
+async function fileInfo(name){const el=document.getElementById("gi-"+name);if(!el)return;try{const r=await BLB.rpc("admin_private_file_info",{p_name:name});const i=r&&r[0];el.textContent=i?`Updated ${dt(i.updated_at)} · ${Math.round(i.bytes/1024)} KB`:"Not uploaded yet"}catch(x){el.textContent=gameMsg(x)}}
+async function playPrivate(name){
+  const g=GAMES[name],w=window.open("","_blank");
+  if(w){w.document.write(`<body style="margin:0;background:${g.bg};color:${g.fg};font:20px system-ui;display:grid;place-items:center;height:100vh">Loading ${esc(g.title)}…</body>`)}
+  try{
+    const html=await BLB.rpc("admin_get_private_file",{p_name:name});
+    if(!html){if(w)w.close();toast("Upload the game file first.");return}
+    if(w){w.document.open();w.document.write(html);w.document.close()}
+    else{location.href=URL.createObjectURL(new Blob([html],{type:"text/html"}))}
+  }catch(x){if(w)w.close();toast(gameMsg(x))}
+}
+async function uploadPrivate(e){
+  const name=e.target.dataset.up,f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+  const html=await f.text();
+  if(!GAMES[name].ok(html)){toast("That doesn't look like the "+GAMES[name].title+" file.");return}
+  try{await BLB.rpc("admin_set_private_file",{p_name:name,p_body:html});toast(GAMES[name].title+" uploaded.");fileInfo(name)}catch(x){toast(gameMsg(x))}
+}
+
+// ───────── clicks ─────────
+document.addEventListener("submit",e=>{const f=e.target.closest("[data-pform]");if(f){e.preventDefault();savePromo(f)}});
 document.addEventListener("click",async e=>{
-  const hb=e.target.closest("[data-host-add],[data-host-rm],[data-host-go],[data-host-no]");
-  if(hb){
-    if(hb.hasAttribute("data-host-add")){const em=$("#hemail").value.trim();if(!em){toast("Enter the host's email.");return}
-      hb.disabled=true;try{hosts=await BLB.rpc("admin_room_host_add",{p_email:em,p_note:$("#hnote").value.trim()});drawHosts();$("#hemail").value="";$("#hnote").value="";toast(em.toLowerCase()+" can now host full question bank sessions.")}catch(x){toast(hostMsg(x))}hb.disabled=false;return}
-    if(hb.hasAttribute("data-host-rm")){const em=hb.dataset.hostRm;$("#hconfirm").innerHTML=`<div class="card" style="margin:10px 0;border-color:#efc2b7"><span>Remove <b>${esc(em)}</b> as a host? They won't be able to host full question bank sessions, and any session of theirs that's open now ends.</span><div class="row" style="justify-content:flex-start;gap:8px;margin-top:8px"><button class="btn danger" data-host-go="${esc(em)}">Remove host</button><button class="btn ghost" data-host-no>Cancel</button></div></div>`;return}
-    if(hb.hasAttribute("data-host-no")){$("#hconfirm").innerHTML="";return}
-    if(hb.hasAttribute("data-host-go")){const em=hb.dataset.hostGo;hb.disabled=true;try{hosts=await BLB.rpc("admin_room_host_remove",{p_email:em});$("#hconfirm").innerHTML="";drawHosts();toast("Removed "+em+".")}catch(x){toast(hostMsg(x));hb.disabled=false}return}
-  }
-  const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.csv){csv(b.dataset.csv);return}
-  if(b.dataset.ml==="preview"){b.disabled=true;await mlPreview();b.disabled=false;return}
-  if(b.dataset.ml==="test"){const f=mlFields();if(!f.s||!f.b){toast("Add a subject and a message first.");return}
-    b.disabled=true;try{await BLB.rpc("admin_mailing_send",{p_subject:f.s,p_body:f.b,p_test:true});toast("Test sent to your inbox.");loadHistory()}catch(x){toast(BLB.friendly(x))}b.disabled=false;return}
-  if(b.dataset.ml==="send"){const r=await mlPreview();if(!r)return;
+  const t=e.target.closest("button,[data-tab]");if(!t)return;
+  const d=t.dataset;
+  if(d.tab){setTab(d.tab);window.scrollTo({top:0});return}
+  if(t.hasAttribute("data-pnew-toggle")){const box=$("#pnew");box.hidden=!box.hidden;t.textContent=box.hidden?"Show":"Hide";if(!box.hidden)box.querySelector("input").focus();return}
+  if(d.pmem){openCode=openCode===d.pmem?null:d.pmem;drawCodes();if(openCode)loadMembers(openCode);return}
+  if(d.pcopy){const url=SITE+"/qbank.html?code="+encodeURIComponent(d.pcopy);
+    try{await navigator.clipboard.writeText(url);toast("Link copied: "+url)}catch(x){prompt("Copy this link:",url)}return}
+  if(d.pedit){editCode=d.pedit;drawCodes();return}
+  if(t.hasAttribute("data-pedit-cancel")){editCode=null;drawCodes();return}
+  if(d.ppause){const c=codes.find(x=>x.code===d.ppause);t.disabled=true;
+    try{codes=await BLB.rpc("admin_promo_save",{p_code:c.code,p_name:c.name,p_note:c.note||"",p_max:c.max_uses,p_ends_on:c.ends_on,p_open:!c.open,p_averages:c.averages,p_new:false});toast(c.open?c.code+" paused: no new sign-ups.":c.code+" is accepting sign-ups again.");drawCodes()}catch(x){toast(promoMsg(x));t.disabled=false}return}
+  if(d.pdel){document.getElementById("pconf-"+d.pdel).innerHTML=`<div class="confirm"><span>Delete <b>${esc(d.pdel)}</b>? No one has used it yet.</span><div class="row l"><button class="btn danger sm" data-pdelgo="${esc(d.pdel)}">Delete code</button><button class="btn ghost sm" data-pno="${esc(d.pdel)}">Cancel</button></div></div>`;return}
+  if(d.pno){document.getElementById("pconf-"+d.pno).innerHTML="";return}
+  if(d.pdelgo){t.disabled=true;try{codes=await BLB.rpc("admin_promo_delete",{p_code:d.pdelgo});toast("Deleted "+d.pdelgo+".");drawCodes()}catch(x){toast(promoMsg(x));t.disabled=false}return}
+  if(d.pban){
+    if(d.v==="1"&&!d.sure){const box=document.getElementById("pconf-"+d.pban);
+      box.innerHTML=`<div class="confirm"><span>Ban <b>${esc(d.e)}</b> from <b>${esc(d.pban)}</b>? They lose the access this code gives right away and drop out of its class averages. Their seat frees up. You can unban them later.</span><div class="row l"><button class="btn danger sm" data-pban="${esc(d.pban)}" data-u="${d.u}" data-v="1" data-sure="1">Ban</button><button class="btn ghost sm" data-pno="${esc(d.pban)}">Cancel</button></div></div>`;box.scrollIntoView({block:"nearest"});return}
+    t.disabled=true;
+    try{members[d.pban]=await BLB.rpc("admin_promo_ban",{p_code:d.pban,p_user:d.u,p_ban:d.v==="1"});toast(d.v==="1"?"Banned.":"Unbanned.");codes=await BLB.rpc("admin_promo_codes");drawCodes()}catch(x){toast(promoMsg(x));t.disabled=false}return}
+  if(d.mlv){mlView=d.mlv;drawMailing();return}
+  if(d.play){playPrivate(d.play);return}
+  if(d.csv){csv(d.csv);return}
+  if(d.ml==="preview"){t.disabled=true;await mlPreview();t.disabled=false;return}
+  if(d.ml==="test"){const f=mlFields();if(!f.s||!f.b){toast("Add a subject and a message first.");return}
+    t.disabled=true;try{await BLB.rpc("admin_mailing_send",{p_subject:f.s,p_body:f.b,p_test:true});toast("Test sent to your inbox.");loadHistory()}catch(x){toast(BLB.friendly(x))}t.disabled=false;return}
+  if(d.ml==="send"){const r=await mlPreview();if(!r)return;
     if(!r.subscribers){toast("Nobody is subscribed yet.");return}
-    $("#mlconfirm").innerHTML=`<div class="confirm"><span>Send <b>“${esc(mlFields().s)}”</b> to <b>${r.subscribers}</b> ${r.subscribers===1?"person":"people"} now? This can't be undone.</span><span><button class="btn danger" data-mlgo>Send now</button> <button class="btn ghost" data-mlcancel>Cancel</button></span></div>`;
+    $("#mlconfirm").innerHTML=`<div class="confirm"><span>Send <b>“${esc(mlFields().s)}”</b> to <b>${r.subscribers}</b> ${r.subscribers===1?"person":"people"} now? This can't be undone.</span><div class="row l"><button class="btn danger sm" data-mlgo>Send now</button><button class="btn ghost sm" data-mlcancel>Cancel</button></div></div>`;
     $("#mlconfirm").scrollIntoView({block:"nearest"});return}
-  if(b.hasAttribute("data-mlcancel")){$("#mlconfirm").innerHTML="";return}
-  if(b.hasAttribute("data-mlgo")){const f=mlFields();b.disabled=true;
+  if(t.hasAttribute("data-mlcancel")){$("#mlconfirm").innerHTML="";return}
+  if(t.hasAttribute("data-mlgo")){const f=mlFields();t.disabled=true;
     try{const r=await BLB.rpc("admin_mailing_send",{p_subject:f.s,p_body:f.b,p_test:false});$("#mlconfirm").innerHTML="";toast("Sent to "+r.sent+(r.sent===1?" person.":" people."));loadHistory()}
-    catch(x){toast(BLB.friendly(x));b.disabled=false}return}
-  if(b.dataset.a==="in"){await BLB.dialog({title:"Admin sign-in",intro:"Enter your admin email. We'll send a 6-digit code."});boot();return}
-  if(b.dataset.a==="out"){await BLB.signOut();boot();return}
-  if(b.dataset.word){try{await BLB.rpc("admin_remove_blocked_word",{p_word:b.dataset.word});toast("Unblocked “"+b.dataset.word+"”");await load()}catch(x){toast(BLB.friendly(x))}return}
-  if(b.dataset.act){const a=ACTIONS[b.dataset.act],p=players.find(x=>x.user_id===b.dataset.id);pending={a,id:b.dataset.id};
-    $("#confirm").innerHTML=`<div class="confirm"><span><b>${esc(p.display_name||p.email)}</b>: ${esc(a.msg)}</span><span><button class="btn danger" data-go>Confirm</button> <button class="btn ghost" data-cancel>Cancel</button></span></div>`;$("#confirm").scrollIntoView({block:"nearest"});return}
-  if(b.hasAttribute("data-cancel")){pending=null;$("#confirm").innerHTML="";return}
-  if(b.hasAttribute("data-go")&&pending){const {a,id}=pending;pending=null;$("#confirm").innerHTML="";try{await BLB.rpc(a.fn,a.args(id));toast(a.done);await load()}catch(x){toast(BLB.friendly(x))}}
+    catch(x){toast(BLB.friendly(x));t.disabled=false}return}
+  if(d.a==="in"){await BLB.dialog({title:"Admin sign-in",intro:"Enter your admin email. We'll send a 6-digit code."});boot();return}
+  if(d.a==="out"){await BLB.signOut();boot();return}
+  if(d.word){try{await BLB.rpc("admin_remove_blocked_word",{p_word:d.word});toast("Unblocked “"+d.word+"”");await loadPlayers()}catch(x){toast(BLB.friendly(x))}return}
+  if(d.act){const a=ACTIONS[d.act],p=players.find(x=>x.user_id===d.id);pending={a,id:d.id};
+    $("#confirm").innerHTML=`<div class="confirm"><span><b>${esc(p.display_name||p.email)}</b>: ${esc(a.msg)}</span><div class="row l"><button class="btn danger sm" data-go>Confirm</button><button class="btn ghost sm" data-cancel>Cancel</button></div></div>`;$("#confirm").scrollIntoView({block:"nearest"});return}
+  if(t.hasAttribute("data-cancel")){pending=null;$("#confirm").innerHTML="";return}
+  if(t.hasAttribute("data-go")&&pending){const {a,id}=pending;pending=null;$("#confirm").innerHTML="";try{await BLB.rpc(a.fn,a.args(id));toast(a.done);await loadPlayers()}catch(x){toast(BLB.friendly(x))}}
 });
 boot();
 </script>

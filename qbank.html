@@ -204,6 +204,17 @@ main.page{padding:28px 0 60px}
 .subj{width:100%;border-collapse:collapse;font-size:14px}
 .subj td{padding:7px 0;border-bottom:1px solid #eef2f6;vertical-align:middle}
 .subj tr:last-child td{border-bottom:0}
+.cls .cls-big{display:flex;gap:22px;margin:0 0 12px}
+.cls .cls-big div{display:flex;flex-direction:column}
+.cls .cls-big b{font-family:'Plus Jakarta Sans',sans-serif;font-size:26px;line-height:1.05}
+.cls .cls-big span{font-size:12px;color:var(--muted)}
+.cls .cbar{position:relative;height:8px;border-radius:4px;background:#edf1f5;min-width:60px}
+.cls .cbar i{display:block;height:100%;border-radius:4px;background:var(--teal)}
+.cls .cbar u{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;border-radius:2px;background:var(--navy);text-decoration:none}
+.cls .key{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:2px 0 10px}
+.cls .key i{display:inline-block;width:10px;height:8px;border-radius:2px;background:var(--teal);margin-right:5px}
+.cls .key u{display:inline-block;width:3px;height:12px;background:var(--navy);margin-right:6px;vertical-align:-2px}
+.promo-in{font:inherit;font-size:17px;letter-spacing:.06em;text-transform:uppercase;padding:11px 13px;border:1px solid #c9d5e2;border-radius:10px;width:100%;box-sizing:border-box}
 .subj .bar{height:6px;border-radius:3px;background:#edf1f5;overflow:hidden;width:100%;min-width:60px}
 .subj .bar i{display:block;height:100%;background:var(--teal)}
 .subj .num{text-align:right;white-space:nowrap;color:var(--muted);padding-left:10px;font-variant-numeric:tabular-nums}
@@ -606,6 +617,7 @@ body.dark .reasons .tog{color:#5ec4bc}
 body.dark .pearl{background:#0f3330;color:#d6f2ee}
 body.dark .pearl strong{color:#8fe0d6}
 body.dark .subj .bar{background:#24364f}
+body.dark .cls .cbar{background:#24364f}body.dark .cls .cbar u,body.dark .cls .key u{background:#e8eef6}
 body.dark .navgrid button.ans{background:#1d3553}
 body.dark .navgrid button.ok{background:#123426;color:#7fdcb0}
 body.dark .navgrid button.no{background:#3a1c18;color:#f19a88}
@@ -1219,6 +1231,7 @@ function accountMenu() {
   menu.append(
     h("div", { class: "acct-who" }, S.email),
     item("Profile info", "Name, mailing list, delete account", showProfile),
+    item("Promo code", "Enter a code from your program", showPromo),
     item("Change password", null, showChangePassword),
     item("Manage billing", "Purchases, receipts and cards", showPayments),
     item("Sign out", null, signOut, "acct-out"));
@@ -1676,6 +1689,7 @@ async function showHome() {
   var fc = null; try { fc = await rpcQuiet("qb_flashcards", { p_limit: 1 }); } catch (e) { fc = null; }
   var act = await rpcQuiet("qb_activity", { p_tz: userTz() });
   var canHost = !!(await rpcQuiet("qb_room_can_host"));
+  var groups = await rpcQuiet("qb_my_groups");
   var hostSubjects = canHost ? await rpcQuiet("qb_room_subjects") : null;
   var ov = S.ov, subs = ov.subjects;
   var used = 0, correct = 0, done = 0;
@@ -1696,7 +1710,7 @@ async function showHome() {
     stats,
     act ? activityCard(act.days) : null,
     h("div", { class: "grid2" }, [h("div", { class: "stack" }, [builder(), confCard(confRows, "Your confidence"), setsCard(ov.blocks)]),
-      h("div", { class: "stack" }, [groupBankCard(canHost, hostSubjects), fcCard(fc), subjectCard(subs)])]),
+      h("div", { class: "stack" }, (groups || []).map(classCard).concat([groupBankCard(canHost, hostSubjects), fcCard(fc), subjectCard(subs)]))]),
     resetCard()
   ]))]);
   gResumeBanner().then(function (b) { var st = $("main .stack"); if (b && st && !P && !G) st.insertBefore(b, st.firstChild); });
@@ -2892,8 +2906,8 @@ document.addEventListener("keydown", function (e) {
 
 // ───────────────────────── group sessions (live: projector + phones) ─────────────────────────
 // A host puts questions on a shared screen; everyone answers on their phone at boardsidereviews.com/join.
-// Free sets: any verified free account can host or join. Full question bank: only accounts in
-// qb_room_hosts can host (for now boardsidereviews@gmail.com) and only full-access accounts can join.
+// Free sets: any verified free account can host or join. Full question bank: anyone with full access
+// (paid or a promo code) can host and join (supabase/qbank-promo-codes.sql).
 // The server keeps only answer counts per choice, never who picked what (supabase/qbank-group-sessions.sql).
 // Screens ask the server for the room's state about once a second, so it works on Wi-Fi that blocks live sockets.
 var JOIN_URL = "boardsidereviews.com/join";
@@ -3345,6 +3359,114 @@ async function gResumeBanner() {
 }
 
 // ───────────────────────── start ─────────────────────────
+// ───────────────────────── promo codes & class groups ─────────────────────────
+// A code (from Boardside, e.g. for a residency program or a free trial) gives full question bank access until
+// its end date. Everyone who used the same code is one group, and every member sees the group's anonymous
+// class average by subject next to their own. Links like qbank.html?code=BAYLOR-PGY3 apply the code after sign-in.
+var PROMO_KEY = "bsr_promo_code";
+var PROMO_URL = ((location.search.match(/[?&]code=([A-Za-z0-9-]{3,30})(&|$)/) || [])[1] || "").toUpperCase() || null;
+if (PROMO_URL) {
+  try { localStorage.setItem(PROMO_KEY, PROMO_URL); } catch (e) {}
+  try { history.replaceState(null, "", location.pathname + location.search.replace(/([?&])code=[^&]*&?/, "$1").replace(/[?&]$/, "") + location.hash); } catch (e) {}
+}
+function promoPending() { try { return localStorage.getItem(PROMO_KEY); } catch (e) { return null; } }
+function promoClear() { try { localStorage.removeItem(PROMO_KEY); } catch (e) {} }
+var PROMO_ERR = {
+  bad_code: "That code doesn't exist. Check the spelling and try again.",
+  closed: "This code isn't taking new sign-ups right now.",
+  expired: "This code has ended.",
+  full: "This code has reached its limit.",
+  banned: "This code is no longer available on your account.",
+  slow_down: "Too many tries. Please wait an hour and try again.",
+  not_verified: "Verify your email first, then enter the code."
+};
+function promoDay(d) { return new Date(String(d).slice(0, 10) + "T12:00:00").toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }); }
+async function promoRedeem(code) {
+  var r = await sb.rpc("qb_promo_redeem", { p_code: code });
+  if (r.error) return { ok: false, msg: /Could not find the function/i.test(r.error.message || "") ? "Promo codes aren't switched on yet. Please try again later." : friendly(r.error) };
+  var d = r.data || {};
+  return d.ok ? { ok: true, data: d } : { ok: false, msg: PROMO_ERR[d.error] || "That code didn't work." };
+}
+function promoDoneText(d) {
+  return (d.already ? "This code is already on your account. " : "") + "You have full question bank access until " + promoDay(d.ends_on) + ". " +
+    (allowed(S.email) ? "" : "The full question bank opens at launch in January 2027, and your access will be ready. ") +
+    "Everyone who used this code is in one group, so you'll also see your class average by subject next to your own score.";
+}
+async function promoApply(code) {
+  promoClear();
+  var res = await promoRedeem(code);
+  await modal(res.ok ? "You're in: " + res.data.name : "Couldn't use code " + code, res.ok ? promoDoneText(res.data) : res.msg, [{ label: "OK", cls: "teal", value: 1 }]);
+  boot();
+}
+function promoSignupNote() {
+  var h1 = document.querySelector(".auth form h1, .auth .card h1");
+  if (h1 && PROMO_URL) h1.after(h("div", { class: "fnote ok", style: "margin:0 0 12px" }, [h("b", null, "Code " + PROMO_URL + " is saved. "), "It's applied as soon as your free account is ready. Already have an account? Sign in and it's applied then."]));
+}
+function showPromo() {
+  var inp = h("input", { class: "promo-in", type: "text", maxlength: "30", autocomplete: "off", autocapitalize: "characters", spellcheck: "false", placeholder: "e.g. BAYLOR-PGY3", "aria-label": "Promo code" });
+  var err = h("div", { class: "err", "aria-live": "polite" });
+  var btn = h("button", { class: "btn teal", type: "submit" }, "Apply code");
+  var form = h("form", { class: "acct-sec", novalidate: true }, [
+    h("p", { class: "muted", style: "margin:0" }, "Got a code from your residency program or from Boardside Reviews? It gives you full question bank access until the code's end date, and puts you in a group with everyone who used the same code, so you can see your class average."),
+    inp, err, btn]);
+  var sh = sheet("Promo code", [form]);
+  form.onsubmit = async function (e) {
+    e.preventDefault(); err.textContent = "";
+    var v = inp.value.trim().toUpperCase().replace(/\s+/g, "");
+    if (!/^[A-Z0-9-]{3,30}$/.test(v)) { err.textContent = "Enter the code exactly as you got it."; return; }
+    btn.disabled = true; btn.textContent = "Checking…";
+    var res = await promoRedeem(v);
+    if (!res.ok) { err.textContent = res.msg; btn.disabled = false; btn.textContent = "Apply code"; return; }
+    sh.close();
+    await modal("You're in: " + res.data.name, promoDoneText(res.data), [{ label: "OK", cls: "teal", value: 1 }]);
+    boot();
+  };
+}
+// free sample home: enter a code, or see the group you're already in
+function promoSampleCard() {
+  var box = h("section", { class: "card" });
+  function draw(groups) {
+    box.innerHTML = "";
+    var g = (groups || [])[0];
+    box.append(h("div", { class: "fnotes" }, [
+      h("div", null, g
+        ? [h("h2", { style: "margin:0 0 4px" }, g.name), h("p", { class: "small muted", style: "margin:0" }, "Your promo code " + g.code + " gives you full access until " + promoDay(g.ends_on) + "." + (allowed(S.email) ? "" : " The full question bank opens at launch in January 2027."))]
+        : [h("h2", { style: "margin:0 0 4px" }, "Have a promo code?"), h("p", { class: "small muted", style: "margin:0" }, "Residency programs and Boardside Reviews give out codes for full question bank access.")]),
+      h("button", { class: "btn ghost sm", onclick: showPromo }, g ? "Add another code" : "Enter code")]));
+  }
+  draw(null);
+  rpcQuiet("qb_my_groups").then(draw);
+  return box;
+}
+// full question bank home: one card per group, with the anonymous class average next to the member's own
+function classCard(g) {
+  var kids = [h("div", { class: "sec-h", style: "margin-bottom:4px" }, [h("h2", null, "Your class"), h("span", { class: "note" }, g.members + (g.members === 1 ? " member" : " members"))]),
+    h("p", { class: "small muted", style: "margin:0 0 14px" }, g.name + " · access until " + promoDay(g.ends_on))];
+  if (!g.averages) {
+    kids.push(h("p", { class: "small muted", style: "margin:0" }, "Class averages are turned off for this group."));
+    return h("section", { class: "card cls" }, kids);
+  }
+  var o = g.overall || {}, rows = g.subjects || [];
+  kids.push(h("div", { class: "cls-big" }, [
+    h("div", null, [h("b", null, o.my_pct != null ? o.my_pct + "%" : "–"), h("span", null, "You")]),
+    h("div", null, [h("b", { style: "color:var(--muted)" }, o.class_pct != null ? o.class_pct + "%" : "–"), h("span", null, "Class average")])]));
+  if (rows.length) {
+    kids.push(h("div", { class: "key" }, [h("span", null, [h("i"), "You"]), h("span", null, [h("u"), "Class average"])]));
+    var t = h("table", { class: "subj" });
+    rows.forEach(function (r) {
+      t.appendChild(h("tr", null, [
+        h("td", { style: "width:42%;padding-right:10px" }, r.subject),
+        h("td", null, h("div", { class: "cbar", title: (r.my_pct != null ? "You " + r.my_pct + "%" : "You haven't done this subject") + (r.class_pct != null ? " · class " + r.class_pct + "%" : "") }, [
+          h("i", { style: "width:" + (r.my_pct || 0) + "%" }), r.class_pct != null ? h("u", { style: "left:" + r.class_pct + "%" }) : null])),
+        h("td", { class: "num" }, (r.my_pct != null ? r.my_pct + "%" : "–") + " · class " + (r.class_pct != null ? r.class_pct + "%" : "–"))]));
+    });
+    kids.push(t);
+  } else {
+    kids.push(h("p", { class: "small muted", style: "margin:0" }, "Averages show up here once your class starts answering questions."));
+  }
+  kids.push(h("p", { class: "small muted", style: "margin:12px 0 0" }, "Lowest class average first. Every member sees the same anonymous averages; a subject's average appears once 3 members have answered in it. No one, including chief residents, can see anyone else's scores."));
+  return h("section", { class: "card cls" }, kids);
+}
 function showSampleHome() {
   stopClock(); P = null;
   var signed = !!S.uid, used = signed ? 0 : anonUsed(), left = Math.max(0, ANON_LIMIT - used);
@@ -3409,6 +3531,7 @@ function showSampleHome() {
       h("p", { class: "muted", style: "margin:8px 0 0;max-width:720px" }, "Four sets of 20 full-length, ABIM-style questions, every answer choice explained. Highlight, cross out, flag and use the calculator, just like the full bank of 1,800+ questions."),
       notice
     ]),
+    signed ? promoSampleCard() : null,
     activityCard(fActDays(), { weeks: 26, noCards: true }),
     FREE.sets ? h("section", { class: "card" }, [
       h("div", { class: "fmode" }, [h("div", null, [h("h2", { style: "margin:0 0 4px" }, "How do you want to practice?"),
@@ -3456,6 +3579,8 @@ async function boot() {
   if (user && LOGIN_RETURN) { location.replace(LOGIN_BACK); return; }
   if (!user && LOGIN_RETURN) return showLogin();
   if (user) { var m = await sb.rpc("qb_me"); S.me = m.error ? null : m.data; }
+  if (user && promoPending() && !GROUP_JOIN) return promoApply(promoPending());   // a code from a link (boardsidereviews.com/qbank.html?code=...)
+  if (!user && PROMO_URL && !GROUP_JOIN) { showSignup(); return promoSignupNote(); }
   if (GROUP_JOIN) { if (user && GROUP_CODE) return gJoin(GROUP_CODE); return gJoinScreen(GROUP_CODE); }   // boardsidereviews.com/join
   if (GROUP_HOST) {                                    // a refreshed projector goes back to its open session
     GROUP_HOST = false;

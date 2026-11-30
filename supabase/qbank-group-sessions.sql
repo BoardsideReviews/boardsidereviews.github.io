@@ -5,8 +5,8 @@
 -- How it works
 --   • A host creates a room and gets a 6-digit code. People join at boardsidereviews.com/join.
 --   • Free sets: anyone with a verified free account can host or join.
---   • Full question bank: only accounts in qb_room_hosts can host (for now just
---     boardsidereviews@gmail.com). Only accounts with full question bank access can join.
+--   • Full question bank: anyone with full question bank access (paid or a promo code) can host
+--     and join. (Changed by qbank-promo-codes.sql, which replaces the old host list.)
 --   • The host's screen and the phones ask the server for the room's state about once a second,
 --     so it keeps working on hospital Wi-Fi that blocks live connections.
 --
@@ -18,8 +18,8 @@
 --     the moment the session ends, and open rooms close on their own after 4 hours.
 --   • Group answers are never saved to anyone's question bank account or stats.
 --
--- Who can host full question bank sessions: manage it on the admin page (Group session hosts).
--- boardsidereviews@gmail.com is always a host and can't be removed there.
+-- NOTE: run qbank-promo-codes.sql after this file. It redefines qb_gs_can_host_bank() so anyone with
+-- full access can host. If you ever re-run this file alone, run qbank-promo-codes.sql again after it.
 
 -- ─────────────────────────────────────────────────────────────
 -- 1. TABLES
