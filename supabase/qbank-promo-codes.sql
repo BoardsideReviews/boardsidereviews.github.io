@@ -6,10 +6,12 @@
 -- Two kinds of code
 --   • FREE (free trials): full question bank access for everyone who uses it, until the code's end date
 --     (the end of that day, Pacific time). Works the moment it's entered.
---   • PAID (a set price per person): works like the regular plans. Each buyer gets 6 or 12 months
---     (you choose per code) from the moment they pay. Entering the code shows the price; they get in
---     once they've paid (checkout opens at launch, when Stripe is connected; it calls
---     qb_promo_grant_paid for each payment). Resets match the plans: 6 months none, 12 months one.
+--   • PAID: works like the regular plans. A code offers 6 months, 12 months, or both, each with its own
+--     price (e.g. a founders code: $119.99 for 6 months or $159.99 for 12). Each buyer picks a length
+--     and gets it from the moment they pay. Entering the code shows the price(s); they get in once
+--     they've paid (checkout opens at launch, when Stripe is connected; it calls qb_promo_grant_paid
+--     for each payment). The limit counts all buyers together, whichever length they pick.
+--     Resets match the plans: 6 months none, 12 months one.
 --     Free-trial members get one reset.
 --   • Either kind can have a limit on how many people may use it. Once it's full, after a free code's
 --     end date, or while you've paused it, no one new can use it.
@@ -76,7 +78,13 @@ create table if not exists public.qb_promo_codes (
   created_at  timestamptz not null default now()
 );
 alter table public.qb_promo_codes add column if not exists price_cents integer not null default 0;   -- 0 = free
-alter table public.qb_promo_codes add column if not exists months integer;                          -- PAID codes: 6 or 12
+alter table public.qb_promo_codes add column if not exists months integer;                          -- (older single-length field)
+alter table public.qb_promo_codes add column if not exists price6_cents integer;    -- PAID: 6-month price (null = not offered)
+alter table public.qb_promo_codes add column if not exists price12_cents integer;   -- PAID: 12-month price (null = not offered)
+-- codes made with the older single price + length move to the two-price fields
+update public.qb_promo_codes set price6_cents = case when months = 6 then price_cents end,
+                                 price12_cents = case when months = 12 then price_cents end
+ where price_cents > 0 and months is not null and price6_cents is null and price12_cents is null;
 alter table public.qb_promo_codes alter column ends_on drop not null;
 
 create table if not exists public.qb_promo_redemptions (
@@ -91,6 +99,9 @@ create table if not exists public.qb_promo_redemptions (
 );
 alter table public.qb_promo_redemptions add column if not exists paid_cents integer;         -- what they paid
 alter table public.qb_promo_redemptions add column if not exists access_until timestamptz;  -- PAID: purchase + 6/12 months
+alter table public.qb_promo_redemptions add column if not exists months integer;             -- PAID: the length they bought
+update public.qb_promo_redemptions r set months = c.months from public.qb_promo_codes c
+ where c.code = r.code and r.months is null and r.access_until is not null and c.months is not null;
 create index if not exists qb_promo_redemptions_user on public.qb_promo_redemptions (user_id);
 
 -- wrong codes typed, to slow down guessing (kept 1 day)
@@ -135,10 +146,10 @@ returns boolean language sql stable security definer set search_path = public as
       and now() < public.qb_promo_member_end(r.access_until, case when r.access_until is null then c.ends_on end));
 $$;
 
--- resets a code-only learner may use: 6-month paid codes none, 12-month and free trials one
+-- resets a code-only learner may use: 6-month purchases none, 12-month purchases and free trials one
 create or replace function public.qb_promo_resets_left(p_user uuid)
 returns integer language sql stable security definer set search_path = public as $$
-  select greatest(0, coalesce(max(case when c.months = 6 then 0 else 1 end), 0) - coalesce(max(r.resets_used), 0))::int
+  select greatest(0, coalesce(max(case when r.months = 6 then 0 else 1 end), 0) - coalesce(max(r.resets_used), 0))::int
   from public.qb_promo_redemptions r join public.qb_promo_codes c on c.code = r.code
   where r.user_id = p_user and not r.banned
     and now() < public.qb_promo_member_end(r.access_until, case when r.access_until is null then c.ends_on end);
@@ -245,7 +256,7 @@ begin
   if c.max_uses is not null and used >= c.max_uses then return json_build_object('ok', false, 'error', 'full'); end if;
   if c.price_cents > 0 then                         -- paid code: checkout first (qb_promo_grant_paid adds them)
     return json_build_object('ok', false, 'error', 'needs_payment', 'code', c.code, 'name', c.name,
-                             'price_cents', c.price_cents, 'months', c.months);
+                             'price6_cents', c.price6_cents, 'price12_cents', c.price12_cents);
   end if;
   select lower(u.email) into em from auth.users u where u.id = uid;
   insert into public.qb_promo_redemptions (code, user_id, email) values (k, uid, coalesce(em, public.qb_email()))
@@ -254,28 +265,31 @@ begin
 end;
 $$;
 
--- after a successful payment for a paid code: add the buyer for the code's 6 or 12 months from now
--- (a repeat purchase extends from where their current access ends). Called by the checkout webhook,
--- never the website.
-create or replace function public.qb_promo_grant_paid(p_code text, p_user uuid, p_paid_cents integer)
+-- after a successful payment for a paid code: add the buyer for the length they picked (6 or 12 months)
+-- from now (a repeat purchase extends from where their current access ends). Called by the checkout
+-- webhook, never the website.
+drop function if exists public.qb_promo_grant_paid(text, uuid, integer);
+create or replace function public.qb_promo_grant_paid(p_code text, p_user uuid, p_paid_cents integer, p_months integer)
 returns json language plpgsql volatile security definer set search_path = public, auth as $$
 declare k text := upper(coalesce(p_code, '')); c public.qb_promo_codes; em text; until timestamptz;
 begin
   select * into c from public.qb_promo_codes where code = k for update;
   if not found then raise exception 'bad_code'; end if;
-  if c.price_cents = 0 or c.months is null then raise exception 'not_paid_code'; end if;
+  if c.price_cents = 0 then raise exception 'not_paid_code'; end if;
+  if not ((p_months = 6 and coalesce(c.price6_cents, 0) > 0) or (p_months = 12 and coalesce(c.price12_cents, 0) > 0)) then raise exception 'length_not_offered'; end if;
   select lower(u.email) into em from auth.users u where u.id = p_user;
   if em is null then raise exception 'no_user'; end if;
-  insert into public.qb_promo_redemptions as r (code, user_id, email, paid_cents, access_until)
-  values (k, p_user, em, p_paid_cents, now() + make_interval(months => c.months))
+  insert into public.qb_promo_redemptions as r (code, user_id, email, paid_cents, access_until, months)
+  values (k, p_user, em, p_paid_cents, now() + make_interval(months => p_months), p_months)
   on conflict (code, user_id) do update
     set paid_cents = coalesce(r.paid_cents, 0) + excluded.paid_cents, banned = false, banned_at = null,
-        access_until = greatest(coalesce(r.access_until, now()), now()) + make_interval(months => c.months)
+        months = greatest(coalesce(r.months, 0), p_months),
+        access_until = greatest(coalesce(r.access_until, now()), now()) + make_interval(months => p_months)
   returning access_until into until;
   return json_build_object('ok', true, 'code', c.code, 'name', c.name, 'access_until', until);
 end;
 $$;
-revoke execute on function public.qb_promo_grant_paid(text, uuid, integer) from public, anon, authenticated;
+revoke execute on function public.qb_promo_grant_paid(text, uuid, integer, integer) from public, anon, authenticated;
 
 -- the caller's code groups, with class averages where the code has them on.
 -- Each member's % correct (last answer to each question) is averaged, so heavy users don't outweigh
@@ -346,7 +360,9 @@ begin
   if not public.is_admin() then raise exception 'not_admin'; end if;
   return (select coalesce(json_agg(json_build_object(
             'code', c.code, 'name', c.name, 'note', c.note, 'max_uses', c.max_uses,
-            'price_cents', c.price_cents, 'months', c.months, 'ends_on', c.ends_on,
+            'price_cents', c.price_cents, 'price6_cents', c.price6_cents, 'price12_cents', c.price12_cents, 'ends_on', c.ends_on,
+            'used6', (select count(*) from public.qb_promo_redemptions r where r.code = c.code and not r.banned and r.months = 6),
+            'used12', (select count(*) from public.qb_promo_redemptions r where r.code = c.code and not r.banned and r.months = 12),
             'ended', c.price_cents = 0 and c.ends_on is not null and now() >= public.qb_promo_end(c.ends_on),
             'open', c.open, 'averages', c.averages, 'created_at', c.created_at,
             'used', (select count(*) from public.qb_promo_redemptions r where r.code = c.code and not r.banned),
@@ -358,33 +374,35 @@ end;
 $$;
 
 -- create (p_new = true) or edit a code.
---   free:  p_price_cents 0, p_ends_on required (p_months ignored)
---   paid:  p_price_cents > 0, p_months 6 or 12 (p_ends_on ignored)
+--   free trial: no prices; p_ends_on required
+--   paid:       a 6-month price, a 12-month price, or both (null = that length isn't offered); p_ends_on ignored
 -- A code can't switch between free and paid once someone has used it.
 drop function if exists public.admin_promo_save(text, text, text, integer, date, boolean, boolean, boolean);
 drop function if exists public.admin_promo_save(text, text, text, integer, date, boolean, boolean, boolean, integer);
+drop function if exists public.admin_promo_save(text, text, text, integer, date, boolean, boolean, boolean, integer, integer);
 create or replace function public.admin_promo_save(p_code text, p_name text, p_note text, p_max integer,
                                                     p_ends_on date, p_open boolean, p_averages boolean, p_new boolean,
-                                                    p_price_cents integer, p_months integer)
+                                                    p_price6_cents integer, p_price12_cents integer)
 returns json language plpgsql volatile security definer set search_path = public as $$
 declare
   k text := upper(regexp_replace(coalesce(p_code, ''), '\s', '', 'g'));
-  price integer := coalesce(p_price_cents, 0);
+  p6 integer := nullif(coalesce(p_price6_cents, 0), 0);
+  p12 integer := nullif(coalesce(p_price12_cents, 0), 0);
+  price integer := coalesce(least(p6, p12), 0);     -- 0 = free trial; otherwise the lowest offered price
   old public.qb_promo_codes;
 begin
   if not public.is_admin() then raise exception 'not_admin'; end if;
   if k !~ '^[A-Z0-9-]{3,30}$' then raise exception 'bad_code'; end if;
   if nullif(trim(coalesce(p_name, '')), '') is null then raise exception 'need_name'; end if;
   if p_max is not null and p_max < 1 then raise exception 'bad_max'; end if;
-  if price < 0 or price > 1000000 then raise exception 'bad_price'; end if;
+  if coalesce(p6, 1) < 1 or coalesce(p12, 1) < 1 or coalesce(p6, 0) > 1000000 or coalesce(p12, 0) > 1000000 then raise exception 'bad_price'; end if;
   if price = 0 and p_ends_on is null then raise exception 'need_date'; end if;
-  if price > 0 and coalesce(p_months, 0) not in (6, 12) then raise exception 'need_months'; end if;
   if p_new then
     if exists (select 1 from public.qb_promo_codes where code = k) then raise exception 'code_taken'; end if;
-    insert into public.qb_promo_codes (code, name, note, max_uses, ends_on, open, averages, price_cents, months)
+    insert into public.qb_promo_codes (code, name, note, max_uses, ends_on, open, averages, price_cents, price6_cents, price12_cents, months)
     values (k, trim(p_name), nullif(trim(coalesce(p_note, '')), ''), p_max,
             case when price = 0 then p_ends_on end, coalesce(p_open, true), coalesce(p_averages, true),
-            price, case when price > 0 then p_months end);
+            price, p6, p12, null);
   else
     select * into old from public.qb_promo_codes where code = k for update;
     if not found then raise exception 'no_code'; end if;
@@ -394,9 +412,8 @@ begin
     end if;
     update public.qb_promo_codes set name = trim(p_name), note = nullif(trim(coalesce(p_note, '')), ''),
            max_uses = p_max, open = coalesce(p_open, open), averages = coalesce(p_averages, averages),
-           price_cents = price,
-           ends_on = case when price = 0 then p_ends_on end,
-           months  = case when price > 0 then p_months end
+           price_cents = price, price6_cents = p6, price12_cents = p12, months = null,
+           ends_on = case when price = 0 then p_ends_on end
      where code = k;
   end if;
   return public.admin_promo_codes();
@@ -424,7 +441,7 @@ begin
             'name', trim(coalesce(u.raw_user_meta_data ->> 'first_name', '') || ' ' || coalesce(u.raw_user_meta_data ->> 'last_name', '')),
             'redeemed_at', r.redeemed_at, 'banned', r.banned, 'banned_at', r.banned_at,
             'answered', (select count(*) from public.qb_status s where s.user_id = r.user_id),
-            'paid_cents', r.paid_cents,
+            'paid_cents', r.paid_cents, 'months', r.months,
             'until', public.qb_promo_member_day(r.access_until, case when r.access_until is null then c.ends_on end),
             'active', now() < coalesce(public.qb_promo_member_end(r.access_until, case when r.access_until is null then c.ends_on end), now()),
             'paid', exists (select 1 from public.qb_access a where a.email = r.email and (a.expires_at is null or a.expires_at > now())))

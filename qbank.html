@@ -3386,7 +3386,10 @@ async function promoRedeem(code) {
   if (r.error) return { ok: false, msg: /Could not find the function/i.test(r.error.message || "") ? "Promo codes aren't switched on yet. Please try again later." : friendly(r.error) };
   var d = r.data || {};
   if (d.error === "needs_payment")                    // paid code: checkout (Stripe) opens at launch
-    return { ok: false, msg: d.name + ": this code is $" + (d.price_cents / 100).toFixed(d.price_cents % 100 ? 2 : 0) + " for " + d.months + " months of full question bank access, counted from when you buy. Checkout opens at launch in January 2027." };
+    return { ok: false, msg: d.name + ": this code gives you full question bank access for " +
+      [d.price6_cents ? "$" + (d.price6_cents / 100).toFixed(d.price6_cents % 100 ? 2 : 0) + " for 6 months" : null,
+       d.price12_cents ? "$" + (d.price12_cents / 100).toFixed(d.price12_cents % 100 ? 2 : 0) + " for 12 months" : null].filter(Boolean).join(" or ") +
+      ", counted from when you buy. Checkout opens at launch in January 2027." };
   return d.ok ? { ok: true, data: d } : { ok: false, msg: PROMO_ERR[d.error] || "That code didn't work." };
 }
 function promoDoneText(d) {

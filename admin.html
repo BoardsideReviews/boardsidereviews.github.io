@@ -117,6 +117,7 @@ details>summary::-webkit-details-marker{display:none}
 .fld select{font:inherit;font-weight:400;font-size:15px;padding:9px 34px 9px 11px;border:1px solid #c9d5e2;border-radius:10px;color:var(--navy);width:100%;-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2352627a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;line-height:1.25}
 [hidden]{display:none!important}
 .ptype{display:inline-grid;grid-template-columns:1fr 1fr;gap:3px;background:#e6edf4;border-radius:11px;padding:3px;max-width:280px}
+.ptype.three{grid-template-columns:1fr 1fr 1fr;max-width:380px}
 .ptype label{position:relative;display:block;cursor:pointer}
 .ptype input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
 .ptype span{display:block;text-align:center;padding:8px 14px;border-radius:9px;font-size:14px;font-weight:600;color:var(--ink2);white-space:nowrap}
@@ -217,7 +218,7 @@ async function boot(){
 
     <!-- 3. PROMO CODES & GROUPS -->
     <section class="col" id="col-p" aria-labelledby="h-p">
-      <div class="colhead c3"><span class="eyebrow">ACCESS</span><h2 id="h-p">Promo codes &amp; groups</h2><p>Free-trial codes give access until a date you pick; paid codes give each buyer 6 or 12 months. Everyone who used the same code is one group and can see the group's class averages.</p></div>
+      <div class="colhead c3"><span class="eyebrow">ACCESS</span><h2 id="h-p">Promo codes &amp; groups</h2><p>Free-trial codes give access until a date you pick; paid codes sell 6 or 12 months (or both) at your price. Everyone who used the same code is one group and can see the group's class averages.</p></div>
       <div class="card">
         <div class="row"><h3>New code</h3><button class="linkbtn" type="button" data-pnew-toggle>Show</button></div>
         <div id="pnew" hidden></div>
@@ -368,20 +369,25 @@ function codeStatus(c){
   return ["Active","p-on"];
 }
 function codeForm(c){
-  const v=c||{},today=new Date().toISOString().slice(0,10),paid=v.price_cents>0,locked=c&&(c.used+c.banned)>0;
+  const v=c||{},today=new Date().toISOString().slice(0,10),paid=v.price_cents>0,locked=c&&(c.used+c.banned)>0,
+    plans=v.price6_cents&&v.price12_cents?"both":v.price6_cents?"6":"12";
   return `<form class="form" data-pform="${c?esc(c.code):""}">
     ${c?"":`<label class="fld">Code<input type="text" name="code" maxlength="30" placeholder="BAYLOR-PGY3" autocapitalize="characters" autocomplete="off" required><small>Letters, numbers and dashes. This is what people type.</small></label>`}
     <label class="fld">Group name<input type="text" name="name" maxlength="80" value="${esc(v.name||"")}" placeholder="Baylor IM PGY-3, Class of 2027" required><small>Members see this name above their class averages.</small></label>
     <div class="fld">Type<div class="ptype" role="radiogroup" aria-label="Free trial or paid"><label><input type="radio" name="ptype" value="free" ${paid?"":"checked"}><span>Free trial</span></label><label><input type="radio" name="ptype" value="paid" ${paid?"checked":""}><span>Paid</span></label></div></div>
-    <div class="two only-paid" ${paid?"":"hidden"}><label class="fld">Price per person ($)<input type="number" name="price" min="1" step="0.01" inputmode="decimal" value="${paid?(v.price_cents/100).toFixed(2):""}" placeholder="99.00"></label>
-      <label class="fld">Access length<select name="months"><option value="12" ${v.months===6?"":"selected"}>12 months</option><option value="6" ${v.months===6?"selected":""}>6 months</option></select><small>From each person's purchase.</small></label></div>
+    <div class="only-paid" ${paid?"":"hidden"} style="display:flex;flex-direction:column;gap:10px">
+      <div class="fld">Lengths offered<div class="ptype three" role="radiogroup" aria-label="Lengths offered"><label><input type="radio" name="plans" value="6" ${plans==="6"?"checked":""}><span>6 months</span></label><label><input type="radio" name="plans" value="12" ${plans==="12"?"checked":""}><span>12 months</span></label><label><input type="radio" name="plans" value="both" ${plans==="both"?"checked":""}><span>Both</span></label></div></div>
+      <div class="two"><label class="fld p6" ${plans==="12"?"hidden":""}>6-month price ($)<input type="number" name="price6" min="1" step="0.01" inputmode="decimal" value="${v.price6_cents?(v.price6_cents/100).toFixed(2):""}" placeholder="119.99"></label>
+        <label class="fld p12" ${plans==="6"?"hidden":""}>12-month price ($)<input type="number" name="price12" min="1" step="0.01" inputmode="decimal" value="${v.price12_cents?(v.price12_cents/100).toFixed(2):""}" placeholder="159.99"></label></div>
+      <small class="muted small">Each buyer picks a length and their time starts when they pay. The limit counts everyone together, whichever length they pick.</small>
+    </div>
     <div class="two"><label class="fld only-free" ${paid?"hidden":""}>Access ends after<input type="date" name="ends_on" value="${esc(v.ends_on||"")}" min="${c?"":today}"><small>Everyone's trial ends that day.</small></label>
       <label class="fld">Limit (people)<input type="number" name="max" min="1" step="1" value="${v.max_uses??""}" placeholder="No limit"></label></div>
     <label class="chk"><input type="checkbox" name="averages" ${v.averages===false?"":"checked"}> Members see class averages</label>
     ${c?`<label class="chk"><input type="checkbox" name="open" ${v.open===false?"":"checked"}> Accepting new sign-ups</label>`:""}
     <label class="fld">Private note (optional)<input type="text" name="note" maxlength="160" value="${esc(v.note||"")}" placeholder="e.g. PD Dr. Smith, paid invoice #12"></label>
     <div class="row l"><button class="btn" style="background:var(--violet)">${c?"Save changes":"Create code"}</button>${c?`<button class="btn ghost" type="button" data-pedit-cancel>Cancel</button>`:""}</div>
-    <p class="howto"><b>Free trial:</b> access ends at midnight Pacific on the date you pick. <b>Paid:</b> each buyer gets 6 or 12 months from purchase (no reset with 6, one with 12); checkout connects at launch. ${locked?"This code has been used, so it can't switch type. ":""}Paused or full codes take no new people.</p>
+    <p class="howto"><b>Free trial:</b> access ends at midnight Pacific on the date you pick. <b>Paid:</b> offer 6 months, 12 months or both, each with its own price, like the regular plans (no reset with 6, one with 12). Checkout connects at launch. ${locked?"This code has been used, so it can't switch between free and paid. ":""}Paused or full codes take no new people.</p>
   </form>`;
 }
 function drawNewForm(){$("#pnew").innerHTML=codeForm(null)}
@@ -397,7 +403,7 @@ function drawCodes(){
     return `<div class="code${c.ended?" ended":""}">
       <div class="ct"><div><div class="ck">${esc(c.code)}</div><div class="cn">${esc(c.name)}</div></div><span class="pill ${cls}">${st.toUpperCase()}</span></div>
       ${c.max_uses?`<div class="meter" title="${c.used} of ${c.max_uses} used"><i style="width:${pctUsed}%"></i></div>`:""}
-      <div class="facts">${c.price_cents>0?`<span><b>${money(c.price_cents)}</b> per person</span><span><b>${c.months} months</b> from purchase</span>`:`<span><b>Free trial</b></span><span>${c.ended?"Ended":"Ends"} <b>${dday(c.ends_on)}</b></span>`}<span><b>${c.used}</b>${c.max_uses?" of "+c.max_uses:""} used</span><span>Averages <b>${c.averages?"on":"off"}</b></span>${c.banned?`<span><b>${c.banned}</b> banned</span>`:""}${c.last_used?`<span>Last used ${dt(c.last_used)}</span>`:""}</div>
+      <div class="facts">${c.price_cents>0?[c.price6_cents?`<span><b>${money(c.price6_cents)}</b> for 6 months</span>`:"",c.price12_cents?`<span><b>${money(c.price12_cents)}</b> for 12 months</span>`:""].join(""):`<span><b>Free trial</b></span><span>${c.ended?"Ended":"Ends"} <b>${dday(c.ends_on)}</b></span>`}<span><b>${c.used}</b>${c.max_uses?" of "+c.max_uses:""} used${c.price6_cents&&c.price12_cents&&c.used?` (${c.used12||0} × 12 mo, ${c.used6||0} × 6 mo)`:""}</span><span>Averages <b>${c.averages?"on":"off"}</b></span>${c.banned?`<span><b>${c.banned}</b> banned</span>`:""}${c.last_used?`<span>Last used ${dt(c.last_used)}</span>`:""}</div>
       ${c.note?`<div class="muted small">${esc(c.note)}</div>`:""}
       <div class="acts"><button class="btn ghost sm" data-pmem="${esc(c.code)}">${openCode===c.code?"Hide people":"People ("+(c.used+c.banned)+")"}</button><button class="btn ghost sm" data-pcopy="${esc(c.code)}">Copy link</button><button class="btn ghost sm" data-pedit="${esc(c.code)}">Edit</button>${c.ended?"":`<button class="btn ghost sm" data-ppause="${esc(c.code)}">${c.open?"Pause sign-ups":"Resume sign-ups"}</button>`}${c.used+c.banned?"":`<button class="btn danger sm" data-pdel="${esc(c.code)}">Delete</button>`}</div>
       <div id="pconf-${esc(c.code)}"></div>
@@ -408,7 +414,7 @@ function drawMembers(code){
   const m=members[code];
   if(!m)return `<p class="muted small" style="margin:0">Loading…</p>`;
   if(!m.length)return `<p class="muted small" style="margin:0">No one has used this code yet. Share the code or the link: people type it on the question bank page after making a free account.</p>`;
-  return `<div class="list scroll">${m.map(p=>`<div class="li"><span class="main"><b>${esc(p.name||p.email)}</b><small>${esc(p.name?p.email+" · ":"")}joined ${dt(p.redeemed_at)} · ${p.active?"until":"ended"} ${dday(p.until)} · ${p.answered} questions done</small></span><span class="side">${p.paid_cents?`<span class="pill p-on">${money(p.paid_cents)} PAID</span>`:""}${p.paid?'<span class="pill p-paid" title="Also bought their own plan">OWN PLAN</span>':""}${p.banned?`<span class="pill p-ban">BANNED</span><button class="btn ghost sm" data-pban="${esc(code)}" data-u="${p.user_id}" data-v="0">Unban</button>`:`<button class="btn danger sm" data-pban="${esc(code)}" data-u="${p.user_id}" data-v="1" data-e="${esc(p.email)}">Ban</button>`}</span></div>`).join("")}</div>`;
+  return `<div class="list scroll">${m.map(p=>`<div class="li"><span class="main"><b>${esc(p.name||p.email)}</b><small>${esc(p.name?p.email+" · ":"")}${p.months?"bought "+p.months+" months · ":"joined "+dt(p.redeemed_at)+" · "}${p.active?"until":"ended"} ${dday(p.until)} · ${p.answered} questions done</small></span><span class="side">${p.paid_cents?`<span class="pill p-on">${money(p.paid_cents)} PAID</span>`:""}${p.paid?'<span class="pill p-paid" title="Also bought their own plan">OWN PLAN</span>':""}${p.banned?`<span class="pill p-ban">BANNED</span><button class="btn ghost sm" data-pban="${esc(code)}" data-u="${p.user_id}" data-v="0">Unban</button>`:`<button class="btn danger sm" data-pban="${esc(code)}" data-u="${p.user_id}" data-v="1" data-e="${esc(p.email)}">Ban</button>`}</span></div>`).join("")}</div>`;
 }
 async function loadMembers(code){
   try{members[code]=await BLB.rpc("admin_promo_members",{p_code:code})}catch(x){toast(promoMsg(x));members[code]=[]}
@@ -416,11 +422,14 @@ async function loadMembers(code){
 }
 async function savePromo(form){
   const f=new FormData(form),isNew=!form.dataset.pform,code=isNew?String(f.get("code")||"").trim().toUpperCase().replace(/\s+/g,""):form.dataset.pform;
-  const max=String(f.get("max")||"").trim(),paid=f.get("ptype")==="paid",dollars=parseFloat(String(f.get("price")||"").replace(/[$,\s]/g,""));
-  if(paid&&!(dollars>0)){toast("Enter the price, or choose Free.");return}
+  const max=String(f.get("max")||"").trim(),paid=f.get("ptype")==="paid",plans=f.get("plans")||"12";
+  const cents=n=>{const d=parseFloat(String(f.get(n)||"").replace(/[$,\s]/g,""));return d>0?Math.round(d*100):null};
+  const p6=paid&&plans!=="12"?cents("price6"):null,p12=paid&&plans!=="6"?cents("price12"):null;
+  if(paid&&plans!=="12"&&!p6){toast("Enter the 6-month price.");return}
+  if(paid&&plans!=="6"&&!p12){toast("Enter the 12-month price.");return}
   const args={p_code:code,p_name:String(f.get("name")||"").trim(),p_note:String(f.get("note")||"").trim(),p_max:max?parseInt(max,10):null,
     p_ends_on:paid?null:(f.get("ends_on")||null),p_open:isNew?true:!!f.get("open"),p_averages:!!f.get("averages"),p_new:isNew,
-    p_price_cents:paid?Math.round(dollars*100):0,p_months:paid?parseInt(f.get("months")||"12",10):null};
+    p_price6_cents:p6,p_price12_cents:p12};
   if(!paid&&!args.p_ends_on){toast("Pick the date the free trial ends.");return}
   if(isNew&&!/^[A-Z0-9-]{3,30}$/.test(code)){toast("Codes use 3–30 letters, numbers or dashes, no spaces.");return}
   const btn=form.querySelector("button:not([type=button])");btn.disabled=true;
@@ -472,8 +481,9 @@ async function uploadPrivate(e){
 }
 
 // ───────── clicks ─────────
-document.addEventListener("change",e=>{if(e.target.name!=="ptype")return;const f=e.target.form,paid=e.target.value==="paid";
-  f.querySelector(".only-free").hidden=paid;f.querySelector(".only-paid").hidden=!paid;if(paid)f.querySelector("[name=price]").focus()});
+document.addEventListener("change",e=>{const f=e.target.form;if(!f)return;
+  if(e.target.name==="ptype"){const paid=e.target.value==="paid";f.querySelector(".only-free").hidden=paid;f.querySelector(".only-paid").hidden=!paid}
+  if(e.target.name==="plans"){const v=e.target.value;f.querySelector(".p6").hidden=v==="12";f.querySelector(".p12").hidden=v==="6"}});
 document.addEventListener("submit",e=>{const f=e.target.closest("[data-pform]");if(f){e.preventDefault();savePromo(f)}});
 document.addEventListener("click",async e=>{
   const t=e.target.closest("button,[data-tab]");if(!t)return;
@@ -486,7 +496,7 @@ document.addEventListener("click",async e=>{
   if(d.pedit){editCode=d.pedit;drawCodes();return}
   if(t.hasAttribute("data-pedit-cancel")){editCode=null;drawCodes();return}
   if(d.ppause){const c=codes.find(x=>x.code===d.ppause);t.disabled=true;
-    try{codes=await BLB.rpc("admin_promo_save",{p_code:c.code,p_name:c.name,p_note:c.note||"",p_max:c.max_uses,p_ends_on:c.ends_on,p_open:!c.open,p_averages:c.averages,p_new:false,p_price_cents:c.price_cents||0,p_months:c.months});toast(c.open?c.code+" paused: no new sign-ups.":c.code+" is accepting sign-ups again.");drawCodes()}catch(x){toast(promoMsg(x));t.disabled=false}return}
+    try{codes=await BLB.rpc("admin_promo_save",{p_code:c.code,p_name:c.name,p_note:c.note||"",p_max:c.max_uses,p_ends_on:c.ends_on,p_open:!c.open,p_averages:c.averages,p_new:false,p_price6_cents:c.price6_cents??null,p_price12_cents:c.price12_cents??null});toast(c.open?c.code+" paused: no new sign-ups.":c.code+" is accepting sign-ups again.");drawCodes()}catch(x){toast(promoMsg(x));t.disabled=false}return}
   if(d.pdel){document.getElementById("pconf-"+d.pdel).innerHTML=`<div class="confirm"><span>Delete <b>${esc(d.pdel)}</b>? No one has used it yet.</span><div class="row l"><button class="btn danger sm" data-pdelgo="${esc(d.pdel)}">Delete code</button><button class="btn ghost sm" data-pno="${esc(d.pdel)}">Cancel</button></div></div>`;return}
   if(d.pno){document.getElementById("pconf-"+d.pno).innerHTML="";return}
   if(d.pdelgo){t.disabled=true;try{codes=await BLB.rpc("admin_promo_delete",{p_code:d.pdelgo});toast("Deleted "+d.pdelgo+".");drawCodes()}catch(x){toast(promoMsg(x));t.disabled=false}return}
