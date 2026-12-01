@@ -14,7 +14,7 @@
     { label: 'Free Material', href: onHome ? '#free' : 'index.html#free' },
     { label: 'Question Bank', href: 'qbank.html' },
     { label: 'Pricing', href: 'pricing.html', match: ['pricing.html'] },
-    { label: 'Games', href: 'games.html', match: ['games.html', 'leaderboard.html', 'abg-blitz.html', 'bug-drug.html', 'bundle-branch.html', 'copay.html', 'crossword.html', 'endemic.html', 'hemodynamic-roulette.html', 'night-float.html', 'rhythm-rush.html', 'titrate-tonight.html', 'trial-and-error.html', 'vent-lab.html'] },
+    { label: 'Games', href: 'games.html', match: ['games.html', 'leaderboard.html', 'abg-blitz.html', 'bug-drug.html', 'bundle-branch.html', 'copay.html', 'crossword.html', 'endemic.html', 'hemodynamic-roulette.html', 'night-float.html', 'rhythm-rush.html', 'titrate-tonight.html', 'ecmo-lab.html', 'vent-lab.html'] },
     { label: 'About', href: onHome ? '#about' : 'index.html#about' }
   ];
 
