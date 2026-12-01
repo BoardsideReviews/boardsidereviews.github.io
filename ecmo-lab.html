@@ -182,8 +182,56 @@ input[type=range]{width:100%;accent-color:var(--teal)}
 .helpgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 .helpgrid div{background:#0f161d;border:1px solid var(--edge);border-radius:12px;padding:10px;font-size:13.5px;line-height:1.5;color:#c9d5e0}
 .fine{font-size:12px;color:var(--dim2)}
-@media (max-width:1100px){.lab{grid-template-columns:1fr}.lgrid{grid-template-columns:1fr}.lnav{position:static;flex-direction:row;flex-wrap:wrap}}
+@media (max-width:1099px){.lab{grid-template-columns:1fr}.lgrid{grid-template-columns:1fr}.lnav{position:static;flex-direction:row;flex-wrap:wrap}}
 @media (max-width:640px){.top{flex-wrap:wrap}.tabs{order:3;margin-left:0;width:100%}.head h2{font-size:27px}.helpgrid{grid-template-columns:1fr}.tile .tv{font-size:24px}.lab{padding:8px}}
+/* ── full screen button ── */
+.ib .fs-out{display:none}
+.ib.on .fs-in{display:none}
+.ib.on .fs-out{display:block}
+/* ── compact controls ── */
+.tile{min-height:64px;padding:6px 40px 6px 9px}
+.tile .tv{font-size:22px}
+.tile .tl{font-size:12px}
+.tile .ts{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .pm{top:5px;gap:3px}
+.tile .pm button{width:28px;height:24px}
+.mv{padding:4px 8px}
+.mv b{font-size:20px}
+#m-lv b{font-size:16px}
+.mv span{font-size:9.5px}
+.wave{height:116px}
+.chipb{padding:4px 9px;font-size:12px}
+.chips{gap:5px;margin-bottom:6px}
+.row{margin:3px 0 6px;gap:6px}
+.row>span{min-width:72px}
+.row select{background:#0f161d;color:var(--ink);border:1px solid var(--edge2);border-radius:8px;padding:4px 6px;font:600 12.5px var(--f-b)}
+.pnote{font-size:11.5px;margin:2px 0 6px}
+.sec{padding:8px 0 2px}
+.sec>h3{font-size:12px;margin-bottom:6px}
+.btn{padding:6px 10px;font-size:12px}
+.case{padding:10px}
+.case h2{font-size:19px}
+.case p{font-size:12.5px;margin:4px 0}
+.tasks li{font-size:12.5px;margin:4px 0}
+.reveal{padding:6px 9px;font-size:12.5px;margin:4px 0}
+.debrief{font-size:12.5px}
+/* ── one-screen desktop layout ── */
+@media (min-width:1100px){
+  .top{height:62px;padding-top:0;padding-bottom:0}
+  .lab{grid-template-columns:minmax(0,1fr) 300px 330px;height:calc(100vh - 62px);height:calc(100dvh - 62px);align-items:stretch;padding:10px;gap:10px}
+  .mainp{display:flex;flex-direction:column;min-height:0;padding:8px}
+  .mainp .bar{margin-bottom:6px}
+  .stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
+  .stage svg{width:100%;height:100%;max-height:100%}
+  .tiles{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px;flex:none}
+  .side{overflow-y:auto;min-height:0;scrollbar-width:thin;gap:10px}
+  .col3 .panel{min-height:100%}
+}
+@media (min-width:1100px) and (max-height:760px){
+  .tile .ts{display:none}.tile{min-height:52px}.wave{height:96px}.mv b{font-size:18px}
+}
+@media (min-width:1100px) and (max-height:950px){.wave{height:96px}.case p{font-size:12px;line-height:1.45}.mv b{font-size:18px}}
+.reveal{flex:1}
 
 </style>
 </head>
@@ -198,11 +246,12 @@ input[type=range]{width:100%;accent-color:var(--teal)}
   </nav>
   <div class="top-r">
     <button class="ib" id="helpBtn" type="button" aria-label="How to use ECMO Lab" title="How to use">?</button>
+    <button class="ib" id="fsBtn" type="button" aria-label="Enter full screen" title="Full screen"><svg class="fs-in" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="fs-out" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
     <button class="ib" id="sndBtn" type="button" aria-label="Sound" title="Sound"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>
   </div>
 </header>
 <main class="lab" id="lab">
-  <section class="panel" aria-label="Patient and ECMO circuit">
+  <section class="panel mainp" aria-label="Patient and ECMO circuit">
     <div class="bar">
       <div class="cfgbtn"><span class="ml">ECMO</span><b id="cfgName">V-V</b><span class="tg" id="cfgTag"></span></div>
       <button class="go" id="goBtn" type="button">START ECMO</button>
@@ -212,11 +261,11 @@ input[type=range]{width:100%;accent-color:var(--teal)}
     <div class="stage" id="stage"></div>
     <div class="tiles" id="tiles"></div>
   </section>
-  <aside class="side">
+  <aside class="side col2">
     <div id="caseCard" hidden></div>
     <div class="panel"><div class="wave"><canvas id="wave" aria-label="ECG, arterial and pleth waveforms"></canvas></div><div class="mon" id="mon"></div></div>
-    <div class="panel" id="cfg"></div>
   </aside>
+  <aside class="side col3"><div class="panel" id="cfg"></div></aside>
 </main>
 <section class="page" id="casesPage" hidden></section>
 <section class="page" id="learnPage" hidden></section>
@@ -532,6 +581,7 @@ Sim.prototype.alarms = function () {
     if ((k === 'VA' || k === 'VAV') && m.excess > 0.35) A.push(['hi', 'LV distension: aortic valve ' + m.AV]);
     if (k === 'VV' && m.R > 0.25) A.push(['med', 'Recirculation ~' + Math.round(m.R * 100) + '%']);
     if (m.isch > 0.3) A.push(['med', 'Cannulated leg ischemic']);
+    if (m.pfhb > 50) A.push(['med', 'Hemolysis: plasma free Hb ' + Math.round(m.pfhb)]);
     if (m.dCO2 > 0.5) A.push(['med', 'PaCO₂ fell >50% after cannulation']);
   }
   if (m.MAP < 60) A.push(['hi', 'MAP ' + Math.round(m.MAP)]);
@@ -584,9 +634,9 @@ function Diagram(host) {
 Diagram.prototype.build = function (S) {
   var key = [S.config, S.unload, S.dpc, S.tip, S.jet, S.on ? 1 : 0].join('|'); if (key === this.key) return; this.key = key;
   var host = this.host; host.innerHTML = '';
-  var svg = el('svg', { viewBox: '0 0 1000 650', role: 'img', 'aria-label': 'Patient and ECMO circuit' }, host); this.svg = svg;
+  var svg = el('svg', { viewBox: '40 10 960 640', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': 'Patient and ECMO circuit' }, host); this.svg = svg;
   var st = el('style', {}, svg);
-  st.textContent = '.lbl{font:600 12px "IBM Plex Sans",sans-serif;fill:#9fb0c2}.lbs{font:600 10.5px "IBM Plex Mono",monospace;fill:#8c9daf}.val{font:700 15px "Saira Semi Condensed",sans-serif;fill:#e8eff6}.big{font:800 20px "Saira Semi Condensed",sans-serif;fill:#e8eff6}.ttl{font:700 11px "Saira Semi Condensed",sans-serif;letter-spacing:.14em;fill:#61717f}.warn{fill:#ff6b7a}.flowd{fill:none;stroke:rgba(255,255,255,.55);stroke-linecap:round;stroke-dasharray:1.5 13}';
+  st.textContent = '.lbl{font:600 13px "IBM Plex Sans",sans-serif;fill:#9fb0c2}.lbs{font:600 12px "IBM Plex Mono",monospace;fill:#9aabbd}.val{font:700 18px "Saira Semi Condensed",sans-serif;fill:#e8eff6}.big{font:800 24px "Saira Semi Condensed",sans-serif;fill:#e8eff6}.ttl{font:700 12px "Saira Semi Condensed",sans-serif;letter-spacing:.12em;fill:#74859a}.warn{fill:#ff6b7a}.flowd{fill:none;stroke:rgba(255,255,255,.55);stroke-linecap:round;stroke-dasharray:1.5 13}';
   var defs = el('defs', {}, svg);
   var pat = el('pattern', { id: 'ards', width: 9, height: 9, patternUnits: 'userSpaceOnUse' }, defs);
   el('circle', { cx: 4, cy: 4, r: 3.2, fill: 'rgba(235,240,245,.55)' }, pat);
@@ -1132,10 +1182,10 @@ function renderConfig() {
   var S = sim.S, c = S.config, va = c === 'va-fem' || c === 'v-av' || c === 'va-cen', periph = c === 'va-fem' || c === 'v-av';
   var html = '<div class="sec"><h3>Configuration <small>' + esc(CONFIGS[c].short) + '</small></h3><div class="chips">' +
     ECMOSim.CONFIG_ORDER.map(function (k) { return chip('cfg', k, CONFIGS[k].name, k === c); }).join('') + '</div><p class="pnote">' + esc(CONFIGS[c].long) + '</p>';
-  if (c === 'vv-dl') html += '<div class="row"><span>Dual-lumen</span>' + [27, 31].map(function (f) { return chip('dl', f, f + ' Fr', S.dlFr === f); }).join('') + '</div>' +
+  var sel = function (id, list, v) { return '<select id="' + id + '">' + list.map(function (f) { return '<option value="' + f + '"' + (f === v ? ' selected' : '') + '>' + f + ' Fr</option>'; }).join('') + '</select>'; };
+  if (c === 'vv-dl') html += '<div class="row"><span>Dual-lumen</span>' + sel('selDl', [27, 31], S.dlFr) + '</div>' +
     '<div class="row"><span>Return jet</span>' + chip('jet', 'good', 'At the tricuspid', S.jet === 'good') + chip('jet', 'rotated', 'Rotated', S.jet === 'rotated', false, true) + '</div>';
-  else html += '<div class="row"><span>Drainage</span>' + [19, 21, 23, 25, 27].map(function (f) { return chip('dfr', f, f + ' Fr', S.drainFr === f); }).join('') + '</div>' +
-    '<div class="row"><span>Return</span>' + [15, 17, 19, 21, 23].map(function (f) { return chip('rfr', f, f + ' Fr', S.retFr === f); }).join('') + '</div>';
+  else html += '<div class="row"><span>Cannulas</span>Drain ' + sel('selD', [19, 21, 23, 25, 27], S.drainFr) + ' Return ' + sel('selR', [15, 17, 19, 21, 23], S.retFr) + '</div>';
   if (c === 'vv-fj') html += '<div class="row"><span>Drain tip</span>' + chip('tip', 'good', 'Hepatic IVC', S.tip === 'good') + chip('tip', 'close', 'Near the return jet', S.tip === 'close', false, true) + '</div>';
   if (periph) html += '<div class="row"><span>Leg</span>' + chip('dpc', 1, 'Distal perfusion cannula', S.dpc) + chip('dpc', 0, 'None', !S.dpc, false, true) + '</div>';
   if (c === 'v-av') html += '<label class="sl">Return to the IJ (venous limb) <b>' + S.split + '%</b><input type="range" id="split" min="10" max="60" step="5" value="' + S.split + '"></label>';
@@ -1165,6 +1215,11 @@ $('#cfg').addEventListener('click', function (e) {
   if (d.act) action(d.act);
   fire('set', { key: Object.keys(d)[0] });
   renderConfig();
+});
+$('#cfg').addEventListener('change', function (e) {
+  var id = e.target.id, v = +e.target.value;
+  if (id === 'selD') sim.S.drainFr = v; else if (id === 'selR') sim.S.retFr = v; else if (id === 'selDl') sim.S.dlFr = v; else return;
+  fire('set', { key: id });
 });
 $('#cfg').addEventListener('input', function (e) { if (e.target.id === 'split') { sim.S.split = +e.target.value; e.target.previousSibling.textContent = sim.S.split + '%'; fire('set', { key: 'split' }); } });
 function action(a) {
@@ -1197,7 +1252,7 @@ $('#speedSeg').addEventListener('click', function (e) { var b = e.target.closest
 function mv(id, label, wide) { return '<div class="mv' + (wide ? ' wide' : '') + '" id="m-' + id + '"><span>' + label + '</span><b>—</b></div>'; }
 function renderMonitor() {
   $('#mon').innerHTML = mv('hr', 'HR · rhythm') + mv('map', 'Arterial (R radial)') + mv('spo2r', 'SpO₂ right hand') + mv('spo2l', 'SpO₂ legs') + mv('pao2', 'PaO₂ (R radial)') + mv('paco2', 'PaCO₂ · pH') +
-    mv('lac', 'Lactate') + mv('svo2', 'SvO₂ (true)') + mv('co', 'Native output') + mv('qe', 'ECMO flow') + mv('lv', 'LV / aortic valve') + mv('cvp', 'CVP · Hgb') + mv('lab', 'Anti-Xa · plasma free Hb', true);
+    mv('lac', 'Lactate') + mv('svo2', 'SvO₂ (true)') + mv('co', 'Native output') + mv('qe', 'ECMO flow') + mv('lv', 'LV / aortic valve') + mv('cvp', 'CVP · free Hb');
 }
 function setM(id, html, cls) { var e = $('#m-' + id + ' b'); if (!e) return; e.innerHTML = html; e.className = cls || ''; }
 function updateMonitor() {
@@ -1214,8 +1269,7 @@ function updateMonitor() {
   setM('co', fmt(m.CO, 1) + '<small>L/min' + (m.Qi > 0.2 ? ' (Impella ' + fmt(m.Qi, 1) + ')' : '') + '</small>');
   setM('qe', S.on ? fmt(m.Qe, 1) + '<small>L/min' + (k === 'VV' ? ' · ' + fmt(m.Qe / Math.max(0.5, m.CO) * 100) + '% of CO' : '') + '</small>' : 'off', m.Qe < -0.05 ? 'warn' : '');
   setM('lv', k === 'VV' || !S.on ? 'PP ' + fmt(m.PP) + '<small>mmHg</small>' : 'AV ' + m.AV + '<small>· VTI ' + fmt(m.VTI) + ' cm</small>', k !== 'VV' && S.on && m.excess > 0.35 ? 'warn' : '');
-  setM('cvp', fmt(m.CVP) + '<small>· Hgb ' + fmt(sim.P.Hb, 0) + '</small>');
-  setM('lab', fmt(S.axa, 2) + '<small>IU/mL</small> · ' + fmt(m.pfhb) + '<small>mg/dL</small>', m.pfhb > 50 ? 'warn' : '');
+  setM('cvp', fmt(m.CVP) + '<small>· pfHb ' + fmt(m.pfhb) + '</small>', m.pfhb > 50 ? 'warn' : '');
 }
 function renderAlarms() {
   var A = sim.alarms(), bar = $('#alarms');
@@ -1327,9 +1381,10 @@ function renderCaseCard() {
   var C = caseById(ui.caseId); box.hidden = false;
   box.innerHTML = '<div class="case"><span class="eyebrow">Case · ' + esc(C.level) + '</span><h2>' + esc(C.title) + '</h2><p>' + C.stem + '</p>' +
     '<ul class="tasks">' + C.tasks.map(function (t, i) { return '<li class="' + (cs.done[i] ? 'done' : '') + '"><i></i><span>' + t.text + '</span></li>'; }).join('') + '</ul>' +
-    (cs.revealHint ? '<div class="debrief"><b>Hint.</b> ' + C.hint + '</div>' : '<button class="reveal" type="button" data-cc="hint">Stuck? Show a hint</button>') +
-    (cs.revealDebrief ? '<div class="debrief"><b>Debrief.</b> ' + C.debrief + '</div>' : '<button class="reveal" type="button" data-cc="debrief">Show the debrief</button>') +
-    (cs.attempts.length ? '<table class="tbl"><thead><tr><th>You tried</th><th>MAP</th><th>R hand</th><th>Lactate</th><th></th></tr></thead><tbody>' + cs.attempts.map(function (a) { return '<tr><td>' + esc(a.cfg) + '</td><td>' + fmt(a.MAP) + '</td><td>' + fmt(a.spo2) + '%</td><td>' + fmt(a.lac, 1) + '</td><td class="' + (a.verdict && a.verdict[0] === 'good' ? 'good' : 'warn') + '">' + (a.verdict ? esc(a.verdict[1]) : '') + '</td></tr>'; }).join('') + '</tbody></table><p class="pnote" style="margin-top:4px">Each configuration is logged after 30 simulated minutes. Try the wrong one too.</p>' : '<p class="pnote">Each configuration you run is logged here after 30 simulated minutes, so you can compare the right and the wrong ECMO.</p>') +
+    (cs.revealHint || cs.revealDebrief ? '' : '<div style="display:flex;gap:6px"><button class="reveal" type="button" data-cc="hint">Show a hint</button><button class="reveal" type="button" data-cc="debrief">Show the debrief</button></div>') +
+    (cs.revealHint ? '<div class="debrief"><b>Hint.</b> ' + C.hint + '</div>' : '') +
+    (cs.revealDebrief ? '<div class="debrief"><b>Debrief.</b> ' + C.debrief + '</div>' : (cs.revealHint ? '<button class="reveal" type="button" data-cc="debrief">Show the debrief</button>' : '')) +
+    (cs.attempts.length ? '<table class="tbl"><thead><tr><th>You tried</th><th>MAP</th><th>R hand</th><th>Lactate</th><th></th></tr></thead><tbody>' + cs.attempts.map(function (a) { return '<tr><td>' + esc(a.cfg) + '</td><td>' + fmt(a.MAP) + '</td><td>' + fmt(a.spo2) + '%</td><td>' + fmt(a.lac, 1) + '</td><td class="' + (a.verdict && a.verdict[0] === 'good' ? 'good' : 'warn') + '">' + (a.verdict ? esc(a.verdict[1]) : '') + '</td></tr>'; }).join('') + '</tbody></table><p class="pnote" style="margin-top:4px">Each configuration is logged after 30 simulated minutes. Try the wrong one too.</p>' : '<p class="pnote">Each configuration you run is logged here after 30 simulated minutes.</p>') +
     '<div class="btns" style="margin-top:6px"><button class="btn" type="button" data-cc="restart">Restart case</button><button class="btn" type="button" data-cc="exit">Exit case</button></div></div>';
 }
 $('#caseCard').addEventListener('click', function (e) {
@@ -1375,6 +1430,14 @@ function openHelp() {
   M.hidden = false; M.onclick = function (e) { if (e.target === M || e.target.closest('[data-x]')) M.hidden = true; };
 }
 $('#helpBtn').addEventListener('click', openHelp);
+(function () {
+  var b = $('#fsBtn'), de = document.documentElement, req = de.requestFullscreen || de.webkitRequestFullscreen, ex = document.exitFullscreen || document.webkitExitFullscreen;
+  if (!req || !ex) { b.hidden = true; return; }
+  var cur = function () { return document.fullscreenElement || document.webkitFullscreenElement; };
+  b.addEventListener('click', function () { try { var r = cur() ? ex.call(document) : req.call(de); if (r && r.catch) r.catch(function () {}); } catch (e) {} this.blur(); });
+  var sync = function () { var on = !!cur(); b.classList.toggle('on', on); b.setAttribute('aria-label', on ? 'Exit full screen' : 'Enter full screen'); b.title = on ? 'Exit full screen' : 'Full screen'; };
+  document.addEventListener('fullscreenchange', sync); document.addEventListener('webkitfullscreenchange', sync);
+})();
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('#helpModal').hidden = true; });
 
 /* ───── boot ───── */
