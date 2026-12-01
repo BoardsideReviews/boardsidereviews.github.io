@@ -12,7 +12,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vent Lab | Boardside Reviews</title>
-<meta name="description" content="A free mechanical ventilator simulator: live pressure, flow and volume scalars, a digital lung that shows elastic and resistive load, every major mode in the Chatburn taxonomy, an esophageal balloon, a step-by-step basics course, and a 1-minute asynchrony challenge.">
+<meta name="description" content="A free mechanical ventilator simulator: live pressure, flow and volume scalars, a digital lung that shows elastic and resistive load, every major mode in the Chatburn taxonomy (including separate BiLevel and APRV), live pressure-volume and flow-volume loops, NIF and vital capacity labs, an esophageal balloon, a step-by-step basics course, and a 1-minute asynchrony challenge.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%20role%3D%22img%22%20aria-label%3D%22Boardside%20Reviews%20mark%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2242%22%20fill%3D%22%23fff%22%20stroke%3D%22%230B2545%22%20stroke-width%3D%227%22/%3E%3Cpath%20fill%3D%22%230B2545%22%20d%3D%22M35.326%2C27.0%20H51.38%20A11.5%2C11.5%200%200%201%2051.38%2C50%20H43.008%20V73.0%20H35.326%20Q34.59%2C73.0%2034.59%2C72.264%20V27.736%20Q34.59%2C27.0%2035.326%2C27.0%20Z%22/%3E%3Cpath%20fill%3D%22%230D7070%22%20d%3D%22M43.008%2C50%20H53.91%20A11.5%2C11.5%200%200%201%2053.91%2C73.0%20H43.008%20Z%22/%3E%3C/svg%3E">
 <script src="lb-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
@@ -414,6 +414,64 @@ body.learning #sideLesson{order:-1}
   .gscreen{height:44vh}
 }
 
+/* ───── Bedside mechanics tab: PV loops · NIF · VC ───── */
+.bedside{flex:1;padding:14px 14px 40px;display:flex;flex-direction:column;align-items:center}
+.bs-wrap{width:min(1180px,100%)}
+.bs-nav{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 14px}
+.bs-nav button{border:1px solid var(--edge2);background:#10171e;border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer;color:#cdd8e3}
+.bs-nav button:hover{border-color:var(--teal2)}
+.bs-nav button.on{background:rgba(63,224,208,.14);border-color:var(--teal);color:var(--teal)}
+.bs-head{margin:0 0 12px}
+.bs-head .eyebrow{font-family:var(--f-d);font-weight:700;font-size:12px;letter-spacing:.18em;color:var(--amber);text-transform:uppercase}
+.bs-head h2{font-family:var(--f-d);font-weight:800;font-size:34px;letter-spacing:.02em;margin:2px 0 6px;line-height:1.05}
+.bs-head p{color:#c9d5e0;font-size:15px;line-height:1.55;margin:0;max-width:860px}
+.bs-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
+.bs-card{background:linear-gradient(180deg,var(--bezel2),var(--bezel));border:1px solid var(--edge);border-radius:16px;padding:14px;min-width:0}
+.bs-card h3{margin:0 0 8px;font-family:var(--f-d);font-weight:700;font-size:14px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.bs-card h3 small{font-family:var(--f-b);letter-spacing:0;text-transform:none;font-weight:500;color:var(--dim2);font-size:12px}
+.bs-card p,.bs-card li{color:#c9d5e0;font-size:14px;line-height:1.55}
+.bs-card p{margin:6px 0}
+.bs-card ol,.bs-card ul{margin:6px 0;padding-left:20px}
+.bs-card li{margin:3px 0}
+.bs-card b{color:var(--ink)}
+.bs-cv{position:relative;background:var(--screen);border-radius:12px;border:1px solid #000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);overflow:hidden}
+.bs-cv canvas{display:block;width:100%;height:100%}
+.bs-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:12px}
+.bs-gi{background:#0e151c;border:1px solid var(--edge);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.bs-gi .bs-cv{height:170px}
+.bs-gi h4{margin:2px 0 0;font-family:var(--f-d);font-weight:700;font-size:17px;letter-spacing:.02em}
+.bs-gi h4 em{font-style:normal;font-family:var(--f-m);font-size:10.5px;color:var(--dim);margin-left:6px;letter-spacing:0;font-weight:500}
+.bs-gi p{margin:0;color:#b9c7d4;font-size:13px;line-height:1.5;flex:1}
+.bs-gi .btn{align-self:flex-start;padding:7px 11px;font-size:12.5px}
+.bs-ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:10px 0 4px}
+.bs-ctl label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--dim);font-weight:600}
+.bs-ctl label output{font-family:var(--f-m);color:var(--ink);font-weight:600}
+.bs-ctl label span{display:flex;justify-content:space-between}
+.bs-ctl input[type=range]{width:100%;accent-color:var(--teal)}
+.bs-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.bs-read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.bs-read div{background:#0b1117;border:1px solid var(--edge);border-radius:10px;padding:7px 8px}
+.bs-read span{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.bs-read b{font-family:var(--f-d);font-size:22px;font-weight:700;color:var(--ink)}
+.bs-read b small{font-size:12px;color:var(--dim);margin-left:3px;font-weight:600}
+.bs-read b.warn{color:var(--red)} .bs-read b.ok{color:var(--green)} .bs-read b.amb{color:var(--amber)}
+.bs-msg{border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5;margin:8px 0;border:1px solid var(--edge2);background:#0d141b;color:#d5e0ea}
+.bs-msg.bad{border-color:rgba(255,59,78,.5);background:rgba(255,59,78,.08)}
+.bs-msg.mid{border-color:rgba(255,179,64,.5);background:rgba(255,179,64,.08)}
+.bs-msg.good{border-color:rgba(98,224,138,.45);background:rgba(98,224,138,.07)}
+.bs-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.bs-row .seg button{min-height:34px}
+.bs-pearl{border-left:3px solid var(--amber);padding:6px 10px;margin:8px 0;background:rgba(255,179,64,.06);border-radius:0 10px 10px 0;font-size:13.5px;line-height:1.5;color:#e3d6c2}
+.bs-tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.bs-tbl th{text-align:left;color:var(--dim);font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--edge);padding:5px 4px}
+.bs-tbl td{padding:5px 4px;border-bottom:1px solid rgba(42,53,66,.6);font-family:var(--f-m);font-size:12.5px;color:#d5e0ea}
+.bs-tbl td.warn{color:var(--red)} .bs-tbl td.amb{color:var(--amber)}
+.bs-ref{color:var(--dim2);font-size:12px;line-height:1.5;margin-top:14px}
+.bs-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin:4px 0}
+.bs-legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+@media (max-width:900px){.bs-grid{grid-template-columns:1fr}.bs-head h2{font-size:28px}.bs-read{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body.bedsiding .fab{display:none!important}
+
 </style>
 </head>
 <body>
@@ -423,6 +481,7 @@ body.learning #sideLesson{order:-1}
   <nav class="tabs" role="tablist" aria-label="Vent Lab sections">
     <button role="tab" data-tab="sim" aria-selected="true">Simulator</button>
     <button role="tab" data-tab="learn" aria-selected="false">Learn the basics</button>
+    <button role="tab" data-tab="bedside" aria-selected="false">PV loops · NIF · VC</button>
     <button role="tab" data-tab="game" aria-selected="false">Asynchrony Challenge <span class="tchip">1:00</span></button>
   </nav>
   <div class="top-r">
@@ -441,6 +500,8 @@ body.learning #sideLesson{order:-1}
         <button class="tb" id="holdI" type="button" title="End-inspiratory hold (plateau pressure)">Insp hold</button>
         <button class="tb" id="holdE" type="button" title="End-expiratory hold (total PEEP)">Exp hold</button>
         <button class="tb" id="silence" type="button" title="Silence alarms for 2 minutes" hidden>Silence</button>
+        <div class="seg" id="viewSeg" role="group" aria-label="Screen view"><button data-v="scalars" class="on" title="Pressure, flow and volume over time">Scalars</button><button data-v="loops" title="Pressure-volume and flow-volume loops (L)">Loops</button></div>
+        <button class="tb" id="pinBtn" type="button" title="Keep the last breath as a dashed reference loop" hidden>Pin loop</button>
         <button class="tb freeze" id="freezeBtn" type="button" title="Freeze the screen (F)"><span>Freeze</span></button>
         <div class="seg" id="winSeg" role="group" aria-label="Sweep window"><button data-w="6">6s</button><button data-w="12" class="on">12s</button><button data-w="20">20s</button></div>
       </div>
@@ -483,6 +544,7 @@ body.learning #sideLesson{order:-1}
 
 <button class="fab" id="breatheFab" type="button" aria-label="Hold to breathe in">Breathe<br>IN</button>
 <section class="game" id="game" hidden aria-label="Asynchrony Challenge"></section>
+<section class="bedside" id="bedside" hidden aria-label="Pressure-volume loops, NIF and vital capacity"></section>
 
 <div class="modal" id="modeModal" hidden role="dialog" aria-modal="true" aria-labelledby="mmTitle"></div>
 <div class="modal" id="helpModal" hidden role="dialog" aria-modal="true" aria-labelledby="hTitle"></div>
@@ -526,9 +588,12 @@ var MODES = {
   'pc-imv':   { tag: 'PC-IMV(1)s,s', name: 'SIMV-PC + PS', long: 'Synchronized IMV, pressure control, with pressure support', examples: 'SIMV Pressure Control + Pressure Support', ctrl: 'PC', seq: 'IMV', tgt: 's,s',
                 set: ['Pinsp', 'Ti', 'RR', 'PS', 'PEEP', 'FiO2', 'trig'],
                 blurb: 'A set rate of time-cycled pressure-control breaths, with pressure-supported spontaneous breaths in between.' },
-  'aprv':     { tag: 'PC-IMV(1)s,s', name: 'APRV / BiLevel', long: 'Airway pressure release ventilation', examples: 'APRV, BiLevel, Bi-Vent', ctrl: 'PC', seq: 'IMV', tgt: 's,s',
+  'bilevel':  { tag: 'PC-IMV(1)s,s', name: 'BiLevel', long: 'Bilevel ventilation (pressure control with an active exhalation valve)', examples: 'BiLevel (PB 840/980), BIPAP (Dräger), DuoPAP (Hamilton), Bi-Vent (Servo)', ctrl: 'PC', seq: 'IMV', tgt: 's,s',
+                set: ['PHbl', 'THbl', 'RR', 'PEEP', 'PS', 'ETS', 'trig', 'FiO2'],
+                blurb: 'Two pressure levels with a conventional timing: a short T-high (about 1 to 2 s) and a long T-low, so I:E looks like 1:2. You set P-high, PEEP (P-low), T-high and a rate. The valves stay open, so the patient can breathe at either level; breaths at the low level get pressure support. Transitions are synchronized to effort. Not the same thing as noninvasive "BiPAP". Same TAG as APRV: the difference is in how it is set.' },
+  'aprv':     { tag: 'PC-IMV(1)s,s', name: 'APRV', long: 'Airway pressure release ventilation', examples: 'APRV (Dräger, Hamilton), or BiLevel / Bi-Vent set with a long T-high and a short release', ctrl: 'PC', seq: 'IMV', tgt: 's,s',
                 set: ['Phigh', 'Thigh', 'Plow', 'Tlow', 'FiO2'],
-                blurb: 'Two pressure levels, switched on a timer. Releases from P-high to P-low are the mandatory breaths; the patient can breathe spontaneously at either level because the valves stay open.' },
+                blurb: 'Inverse-ratio bilevel: a long T-high (often 4 to 6 s) with brief releases to P-low (often 0) lasting a fraction of a second. T-low is set from the expiratory flow curve, ending the release while flow is still 50 to 75% of its peak, so the lung never empties and intrinsic PEEP holds it open. Releases are timed, not synchronized, and spontaneous breaths at P-high are unsupported.' },
   'asv':      { tag: 'PC-IMVoi,oi', name: 'ASV', long: 'Adaptive support ventilation (simplified)', examples: 'ASV, IntelliVent-ASV', ctrl: 'PC', seq: 'IMV', tgt: 'oi,oi',
                 set: ['minvol', 'PEEP', 'FiO2', 'trig'],
                 blurb: 'Optimal targeting: you set a % of predicted minute ventilation. The ventilator measures the expiratory time constant and uses the Otis equation to choose the rate and tidal volume with the least work, then adjusts pressure to deliver them. Spontaneous breaths reduce the mandatory rate. (Simplified teaching model.)' },
@@ -554,7 +619,7 @@ var MODES = {
                 set: [],
                 blurb: 'No ventilator. Respiratory muscles lower pleural pressure, alveolar pressure dips just below atmospheric, and air flows in. Hold the BREATHE button to make a breath.' }
 };
-var MODE_ORDER = ['vc-cmv', 'pc-cmv', 'pc-cmva', 'vc-cmvd', 'vc-imv', 'pc-imv', 'aprv', 'asv', 'psv', 'cpap', 'vs', 'varps', 'pav', 'nava', 'off'];
+var MODE_ORDER = ['vc-cmv', 'pc-cmv', 'pc-cmva', 'vc-cmvd', 'vc-imv', 'pc-imv', 'bilevel', 'aprv','asv', 'psv', 'cpap', 'vs', 'varps', 'pav', 'nava', 'off'];
 
 /* ───────────── PATIENT PRESETS ───────────── */
 /* R cmH2O/L/s, CL & Ccw L/cmH2O, Ppl0 cmH2O (pleural pressure at lung resting volume), shunt fraction, alveolar dead-space fraction */
@@ -582,6 +647,7 @@ function defaultVent() {
     VT: 0.45, flow: 60, pattern: 'square', pause: 0, RR: 16, PEEP: 5, FiO2: 0.4,
     Pinsp: 15, Ti: 1.0, rise: 0.1, PS: 10, ETS: 25, varPct: 25,
     Phigh: 28, Plow: 0, Thigh: 4.5, Tlow: 0.5,
+    PHbl: 18, THbl: 1.2,
     PAV: 50, NAVA: 1.5, minvol: 100,
     trig: 'flow', trigFlow: 2, trigP: 2,
     Pmax: 40, apnea: 20, lowMV: 3, highRR: 35,
@@ -766,6 +832,7 @@ Sim.prototype.breathPlan = function (kind, trig) {
     b.TiSet = b.ramp ? 2 * v.VT / b.flowLs : v.VT / b.flowLs;
     b.pause = v.pause;
   } else if (m === 'pc-cmv' || m === 'pc-imv') { b.P = v.Pinsp; }
+  else if (m === 'bilevel') { b.P = Math.max(0, v.PHbl - v.PEEP); b.Ti = Math.max(0.3, Math.min(v.THbl, 60 / v.RR - 0.3)); b.rise = 0.08; b.bilevel = true; }
   else if (m === 'pc-cmva') { b.P = this.adaptiveP(v.VT, 12); }
   else if (m === 'asv') { var at = this.asvTarget(); b.P = this.adaptiveP(at.VT, 12); b.Ti = at.Ti; }
   if (this.holdInspArm) { b.hold = true; }
@@ -928,7 +995,10 @@ Sim.prototype.step = function () {
     this.raise('disc', 'DISCONNECT / LOW PRESSURE');
   } else if (mode === 'aprv') {
     var lvl = this.aprv.high ? v.Phigh : v.Plow, dur = this.aprv.high ? v.Thigh : v.Tlow;
+    if (!this.aprv.high && this.Q < (this.aprv.pef || 0)) this.aprv.pef = this.Q;   // peak expiratory flow of this release
     if (this.t - this.aprv.t0 >= dur) {
+      if (!this.aprv.high && this.aprv.pef < -0.05) { this.meas.relEnd = Math.max(0, this.Q / this.aprv.pef) * 100; this.meas.relPEF = -this.aprv.pef * 60; }
+      this.aprv.pef = 0;
       this.aprv.high = !this.aprv.high; this.aprv.t0 = this.t;
       if (this.aprv.high) { this.startBreath('mand', 'time', null); }
       else if (this.br) { this.cycleToExp('time'); }
@@ -990,7 +1060,13 @@ Sim.prototype.step = function () {
       var lk = leakK * Math.sqrt(Math.max(0, Pao));
       delivered = Q + lk;
       if (b.cycle === 'time') {
-        if (bt >= b.Ti) { if (b.hold) { this.phase = 'pause'; this.phaseT = 0; b.pauseDur = 1.2; } else this.cycleToExp('time'); }
+        // BiLevel: the release to PEEP is synchronized: wait (up to 0.35 s) for an inspiratory effort to finish
+        var blWait = false;
+        if (b.bilevel && bt >= b.Ti && bt < b.Ti + 0.35 && !b.hold) {
+          if (this.manual.insp && this.manual.level > 1) blWait = true;
+          for (var ei = 0; ei < this.efforts.length && !blWait; ei++) { var ef = this.efforts[ei]; if (ef.amp > 0 && this.t >= ef.t0 && this.t < ef.t0 + ef.tc) blWait = true; }
+        }
+        if (bt >= b.Ti && !blWait) { if (b.hold) { this.phase = 'pause'; this.phaseT = 0; b.pauseDur = 1.2; } else this.cycleToExp('time'); }
       } else {
         if ((bt > 0.12 && delivered <= b.ets * b.Qpeak && b.Qpeak > 0.05) || bt >= b.Ti) {
           if (b.hold) { this.phase = 'pause'; this.phaseT = 0; b.pauseDur = 1.2; } else this.cycleToExp(bt >= b.Ti ? 'time' : 'flow');
@@ -1109,6 +1185,13 @@ Sim.prototype.computeMeas = function () {
   if (this.v.mode === 'aprv') {   // spontaneous breaths under APRV: count efforts
     var efs = 0; for (var j = this.effortLog.length - 1; j >= 0; j--) { if (this.t - this.effortLog[j].t0 > span) break; efs++; }
     sp = efs; cnt = cnt + efs;
+  } else if (this.v.mode === 'bilevel') {   // add the unsupported breaths taken at P-high
+    var hi = 0;
+    for (var q = this.effortLog.length - 1; q >= 0; q--) {
+      var ef = this.effortLog[q]; if (this.t - ef.t0 > span) break; if (ef.triggered || ef.amp <= 0) continue;
+      for (var w = n - 1; w >= 0; w--) { var bw = bs[w]; if (bw.kind === 'mand' && ef.t0 > bw.t0 + 0.1 && ef.t0 < (bw.tExp || bw.t1 || this.t)) { hi++; break; } if (bw.t0 < ef.t0 - 10) break; }
+    }
+    sp += hi; cnt += hi;
   }
   m.RR = cnt * 60 / win; m.RRspont = sp * 60 / win;
   m.MVe = vol * 60 / win; m.MVtrue = volTrue * 60 / win;
@@ -1306,7 +1389,85 @@ function drawLoads(c, S, xOf, sy, o, th, y0, y1) {
     if (pao > pel + 0.2) { c.fillStyle = th.res; var yc = sy(pao); c.fillRect(x0, yc, x1 - x0 + 0.6, ya - yc); }
   }
 }
-root.VLScope = { draw: draw, theme: TH };
+/* Loops: P-V (pressure on x, volume on y) and F-V (volume on x, flow on y).
+   loops(cv, sets, o): sets = [{ pts:[{P,F,V}], color, alpha, lw, dash, dot }]
+   o: { kinds:['PV','FV'], P:[min,max], V:[min,max], F:[min,max], peep, info:{PV:'..', FV:'..'}, notes:[{kind,x,y,text,color}] } */
+function loops(cv, sets, o) {
+  var dpr = o.dpr || Math.min(2, root.devicePixelRatio || 1);
+  var W = o.width || cv.clientWidth || 600, H = o.height || cv.clientHeight || 300;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.fillStyle = TH.bg; c.fillRect(0, 0, W, H);
+  var kinds = o.kinds || ['PV', 'FV'], n = kinds.length, small = W < 360 || o.small;
+  var stack = !o.small && W < 560 && n > 1;                       // narrow screens: panels on top of each other
+  var padL = small ? 34 : 46, padB = small ? 26 : 34, padT = small ? 8 : 12, padR = 10, gap = small ? 12 : 22;
+  var pw = stack ? W - padL - padR : (W - padL * n - padR * n - gap * (n - 1)) / n;
+  var ph = stack ? (H - (padT + padB) * n - 10) / n : H - padT - padB;
+  kinds.forEach(function (k, ki) {
+    var x0 = stack ? padL : padL + ki * (pw + padL + padR + gap), y0 = stack ? padT + ki * (ph + padT + padB + 10) : padT;
+    var xr = k === 'PV' ? o.P : o.V, yr = k === 'PV' ? o.V : o.F;
+    var sx = function (v) { return x0 + (v - xr[0]) / (xr[1] - xr[0]) * pw; }, sy = function (v) { return y0 + ph - (v - yr[0]) / (yr[1] - yr[0]) * ph; };
+    c.fillStyle = 'rgba(255,255,255,0.015)'; c.fillRect(x0, y0, pw, ph);
+    c.font = (small ? '9px' : '10px') + ' "IBM Plex Mono", ui-monospace, monospace'; c.lineWidth = 1;
+    var stx = niceStep(xr[1] - xr[0]), sty = niceStep(yr[1] - yr[0]);
+    c.textAlign = 'center'; c.textBaseline = 'top';
+    for (var gx = Math.ceil(xr[0] / stx) * stx; gx <= xr[1] + 1e-9; gx += stx) {
+      c.strokeStyle = Math.abs(gx) < 1e-9 ? TH.zero : TH.grid; c.beginPath(); c.moveTo(sx(gx) + 0.5, y0); c.lineTo(sx(gx) + 0.5, y0 + ph); c.stroke();
+      c.fillStyle = TH.text; c.fillText(String(+gx.toFixed(1)), sx(gx), y0 + ph + 3);
+    }
+    c.textAlign = 'right'; c.textBaseline = 'middle';
+    for (var gy = Math.ceil(yr[0] / sty) * sty; gy <= yr[1] + 1e-9; gy += sty) {
+      c.strokeStyle = Math.abs(gy) < 1e-9 ? TH.zero : TH.grid; c.beginPath(); c.moveTo(x0, sy(gy) + 0.5); c.lineTo(x0 + pw, sy(gy) + 0.5); c.stroke();
+      c.fillStyle = TH.text; c.fillText(String(+gy.toFixed(1)), x0 - 4, sy(gy));
+    }
+    c.fillStyle = TH.axis; c.font = '600 ' + (small ? '9.5px' : '11px') + ' "IBM Plex Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'bottom';
+    c.fillText(k === 'PV' ? 'Paw (cmH₂O)' : 'Volume (mL)', x0 + pw / 2, y0 + ph + padB - 1);
+    c.save(); c.translate(x0 - padL + (small ? 9 : 11), y0 + ph / 2); c.rotate(-Math.PI / 2); c.textBaseline = 'middle';
+    c.fillText(k === 'PV' ? 'Volume (mL)' : 'Flow (L/min)', 0, 0); c.restore();
+    if (k === 'PV' && o.peep != null && o.peep > xr[0] && o.peep < xr[1]) {
+      c.setLineDash([3, 4]); c.strokeStyle = 'rgba(255,201,74,0.35)'; c.beginPath(); c.moveTo(sx(o.peep), y0); c.lineTo(sx(o.peep), y0 + ph); c.stroke(); c.setLineDash([]);
+      c.fillStyle = 'rgba(255,201,74,0.6)'; c.textAlign = 'left'; c.textBaseline = 'top'; c.font = '9.5px "IBM Plex Mono", monospace'; c.fillText('PEEP', sx(o.peep) + 3, y0 + 3);
+    }
+    if (k === 'FV' && !small) {
+      c.fillStyle = 'rgba(160,190,215,0.45)'; c.font = '9.5px "IBM Plex Mono", monospace'; c.textAlign = 'right'; c.textBaseline = 'top'; c.fillText('INSPIRATION ↑', x0 + pw - 4, y0 + 3);
+      c.textBaseline = 'bottom'; c.fillText('EXPIRATION ↓', x0 + pw - 4, y0 + ph - 3);
+    }
+    c.save(); c.beginPath(); c.rect(x0, y0, pw, ph); c.clip();
+    sets.forEach(function (st) {
+      var P = st.pts; if (!P || P.length < 2) return;
+      c.globalAlpha = st.alpha == null ? 1 : st.alpha; c.strokeStyle = st.color || (k === 'PV' ? TH.P : TH.F); c.lineWidth = st.lw || 2; c.lineJoin = 'round';
+      c.setLineDash(st.dash || []);
+      c.beginPath();
+      for (var i = 0; i < P.length; i++) { var p = P[i], X = k === 'PV' ? sx(p.P) : sx(p.V), Y = k === 'PV' ? sy(p.V) : sy(p.F); if (i) c.lineTo(X, Y); else c.moveTo(X, Y); }
+      c.stroke(); c.setLineDash([]);
+      if (st.dot) { var q = P[P.length - 1]; c.fillStyle = '#fff'; c.beginPath(); c.arc(k === 'PV' ? sx(q.P) : sx(q.V), k === 'PV' ? sy(q.V) : sy(q.F), 3.5, 0, Math.PI * 2); c.fill(); }
+      c.globalAlpha = 1;
+    });
+    (o.notes || []).forEach(function (nt) {
+      if (nt.kind !== k) return;
+      var X = sx(nt.x), Y = sy(nt.y);
+      c.fillStyle = nt.color || '#ff7f95'; c.font = '700 ' + (small ? '10px' : '11px') + ' "Saira Semi Condensed", sans-serif'; c.textAlign = nt.align || 'left'; c.textBaseline = 'middle';
+      c.fillText(nt.text, X, Y);
+    });
+    c.restore();
+    if (o.info && o.info[k]) { c.fillStyle = '#b8c6d4'; c.font = '600 10.5px "IBM Plex Mono", monospace'; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(o.info[k], x0 + 6, y0 + (k === 'PV' ? 16 : 4)); }
+  });
+}
+/* split samples into breaths using breath-start times */
+function splitBreaths(S, starts) {
+  var out = [], j = 0;
+  if (!starts.length) return S.length ? [S] : [];
+  for (var i = 0; i < starts.length; i++) {
+    var a = starts[i], b = i + 1 < starts.length ? starts[i + 1] : Infinity, seg = [];
+    while (j < S.length && S[j].t < a) j++;
+    if (j > 0 && S[j - 1].t > a - 0.1) seg.push({ t: S[j - 1].t, P: S[j - 1].P, F: S[j - 1].F, V: 0, phase: S[j - 1].phase });   // volume resets at each breath
+    for (var k = j; k < S.length && S[k].t < b; k++) seg.push(S[k]);
+    if (seg.length > 2) out.push(seg);
+  }
+  return out;
+}
+
+root.VLScope = { draw: draw, theme: TH, loops: loops, splitBreaths: splitBreaths };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -2211,7 +2372,7 @@ var store = { get: function (k, d) { try { var v = localStorage.getItem('ventlab
 
 /* ───────── state ───────── */
 var sim = new VentSim({ seed: (Date.now() % 100000) + 1 });
-var ui = { tab: 'sim', win: 12, frozen: false, sel: null, balloon: false, showPmus: false, loads: false, bands: false, sound: store.get('sound', true), silenceUntil: 0 };
+var ui = { tab: 'sim', view: 'scalars', pin: null, win: 12, frozen: false, sel: null, balloon: false, showPmus: false, loads: false, bands: false, sound: store.get('sound', true), silenceUntil: 0 };
 var buf = [], marks = [], lastPes = { ee: null, ei: null, PLei: null, PLee: null, Paoei: null };
 var listeners = [];
 function fire(type, data) { data = data || {}; data.type = type; for (var i = 0; i < listeners.length; i++) try { listeners[i](data); } catch (e) { console.error(e); } }
@@ -2267,13 +2428,15 @@ var SET = {
   Pinsp: { l: 'Pinsp', u: 'cmH₂O', min: 3, max: 45, st: 1, sub: function () { return 'above PEEP'; } },
   Ti: { l: 'Ti', u: 's', min: 0.3, max: 3, st: 0.05, d: 2, sub: function () { var te = 60 / sim.v.RR - sim.v.Ti; return te > 0 ? 'I:E 1:' + fmt(te / sim.v.Ti, 1) : 'inverse!'; } },
   rise: { l: 'Rise time', u: 's', min: 0, max: 0.4, st: 0.05, d: 2 },
-  PS: { l: 'PS', u: 'cmH₂O', min: 0, max: 30, st: 1, sub: function () { return 'above PEEP'; } },
+  PS: { l: 'PS', u: 'cmH₂O', min: 0, max: 30, st: 1, sub: function () { return sim.v.mode === 'bilevel' ? 'breaths at P low' : 'above PEEP'; } },
   ETS: { l: 'Cycle (ETS)', u: '%', min: 5, max: 80, st: 5, sub: function () { return '% of peak flow'; } },
   var: { k: 'varPct', l: 'Variability', u: '%', min: 0, max: 50, st: 5 },
-  Phigh: { l: 'P high', u: 'cmH₂O', min: 5, max: 40, st: 1 },
-  Plow: { l: 'P low', u: 'cmH₂O', min: 0, max: 20, st: 1 },
-  Thigh: { l: 'T high', u: 's', min: 0.8, max: 10, st: 0.1, d: 1 },
-  Tlow: { l: 'T low', u: 's', min: 0.2, max: 3, st: 0.05, d: 2 },
+  Phigh: { l: 'P high', u: 'cmH₂O', min: 5, max: 40, st: 1, sub: function () { return 'ΔP ' + fmt(sim.v.Phigh - sim.v.Plow, 0) + ' at release'; } },
+  Plow: { l: 'P low', u: 'cmH₂O', min: 0, max: 20, st: 1, sub: function () { return sim.v.Plow ? 'often set to 0' : 'auto-PEEP holds the lung open'; } },
+  Thigh: { l: 'T high', u: 's', min: 0.8, max: 10, st: 0.1, d: 1, sub: function () { return fmt(60 / (sim.v.Thigh + sim.v.Tlow), 1) + ' releases/min · ' + fmt(sim.v.Thigh / sim.v.Tlow, 0) + ':1'; } },
+  Tlow: { l: 'T low', u: 's', min: 0.2, max: 3, st: 0.05, d: 2, sub: function () { var r = sim.meas.relEnd; return r == null ? 'end at 50–75% of PEF' : 'ends at ' + fmt(r, 0) + '% of PEF'; }, warn: function () { var r = sim.meas.relEnd; return r != null && (r < 25 || r > 90); } },
+  PHbl: { l: 'P high', u: 'cmH₂O', min: 5, max: 40, st: 1, sub: function () { return fmt(sim.v.PHbl - sim.v.PEEP, 0) + ' above PEEP'; }, warn: function () { return sim.v.PHbl <= sim.v.PEEP; } },
+  THbl: { l: 'T high', u: 's', min: 0.3, max: 4, st: 0.1, d: 1, sub: function () { var tl = 60 / sim.v.RR - sim.v.THbl; return tl < 0.3 ? 'too long for this RR' : 'T low ' + fmt(tl, 1) + ' s · I:E 1:' + fmt(tl / sim.v.THbl, 1); }, warn: function () { return 60 / sim.v.RR - sim.v.THbl < 0.3; } },
   PAV: { l: '% Support', u: '%', min: 5, max: 95, st: 5 },
   NAVA: { l: 'NAVA level', u: 'cmH₂O/µV', min: 0.1, max: 5, st: 0.1, d: 1 },
   minvol: { l: '% MinVol', u: '%', min: 25, max: 350, st: 5, sub: function () { var a = sim.asvTarget(); return 'f ' + fmt(a.f, 0) + ' · VT ' + fmt(a.VT * 1000, 0); } },
@@ -2393,7 +2556,10 @@ function setMode(m, quiet) {
   if (m === 'off') { ui.balloon = true; sim.p.balloon = true; }
   $('#mName').textContent = MODES[m].name; $('#mTag').textContent = MODES[m].tag;
   renderTiles(); renderMonitor(); renderPatient();
-  if (!quiet && old !== m) { toast('<b>' + MODES[m].name + '</b> · ' + MODES[m].tag + ' started'); fire('mode', { mode: m, from: old }); }
+  if (!quiet && old !== m) {
+    toast('<b>' + MODES[m].name + '</b> · ' + MODES[m].tag + ' started'); fire('mode', { mode: m, from: old });
+    if ((m === 'aprv' || m === 'bilevel') && !sim.p.drive.on) setTimeout(function () { toast('Tip: turn on <b>Spontaneous breathing</b> (or hold Breathe IN) to see breaths at both pressure levels.'); }, 700);
+  }
 }
 function openModes() {
   var cur = sim.v.mode, pick = cur, M = $('#modeModal');
@@ -2431,7 +2597,7 @@ function renderMonitor() {
   if (!off) {
     g.push(['PRESSURE · cmH₂O', [['Ppeak', 'Ppeak', 'P', 'big'], ['Pplat', 'Pplat', 'P'], ['Pmean', 'Pmean', 'P'], ['PEEP', 'PEEP set', 'P'], ['PEEPtot', 'PEEP total', 'P'], ['dP', 'ΔP (Pplat − PEEP)', 'P']], 'Insp hold → Pplat · Exp hold → total PEEP']);
     g.push(['VOLUME', [['VTe', 'VTe mL', 'V', 'big'], ['VTkg', 'mL/kg PBW', 'V'], ['MVe', 'MVe L/min', 'V']]]);
-    g.push(['TIMING', [['RR', 'RR total', 'F'], ['RRs', 'RR spont', 'F'], ['IE', 'I:E', 'F'], ['Ti', 'Ti s', 'F']].concat(csv ? [['RSBI', 'RSBI', 'F']] : [])]);
+    g.push(['TIMING', [['RR', 'RR total', 'F'], ['RRs', 'RR spont', 'F'], ['IE', 'I:E', 'F'], ['Ti', 'Ti s', 'F']].concat(csv ? [['RSBI', 'RSBI', 'F']] : []).concat(sim.v.mode === 'aprv' ? [['Rel', 'Release end flow', 'F']] : []), sim.v.mode === 'aprv' ? 'End-release flow as % of peak expiratory flow (PEF). Aim for about 50–75%.' : '']);
     g.push(['MECHANICS', [['Cstat', 'Cstat mL/cmH₂O', ''], ['Rinsp', 'Rinsp', ''], ['RC', 'RCexp s', '']]]);
   }
   if (ui.balloon) g.push(['ESOPHAGEAL BALLOON', [['PesEE', 'Pes end-exp', 'Pes'], ['PesEI', 'Pes end-insp', 'Pes'], ['PLee', 'PL end-exp', 'PL'], ['PLei', 'PL end-insp', 'PL'], ['dPes', 'ΔPes (effort)', 'Pes']], 'PL = airway − Pes. Static after holds, otherwise dynamic.']);
@@ -2459,6 +2625,7 @@ function updateMonitor() {
   var kg = m.VTe * 1000 / pbw; setMV('VTkg', fmt(kg, 1), kg > 8 ? 'warn' : '');
   setMV('MVe', fmt(m.MVe, 1), m.MVe < v.lowMV && sim.t > 20 ? 'warn' : '');
   setMV('RR', fmt(m.RR, 0)); setMV('RRs', fmt(m.RRspont, 0)); setMV('IE', m.IE || '—'); setMV('Ti', fmt(m.Ti, 2));
+  if (v.mode === 'aprv') setMV('Rel', m.relEnd == null ? '—' : fmt(m.relEnd, 0) + '<small>%</small>', m.relEnd != null && (m.relEnd < 25 || m.relEnd > 90) ? 'warn' : '');
   setMV('RSBI', m.RSBI == null ? '—' : fmt(m.RSBI, 0), m.RSBI > 105 ? 'warn' : '');
   setMV('Cstat', m.Cstat == null || stale(m.PplatT) ? '<small>hold</small>' : fmt(m.Cstat * 1000, 0), m.Cstat == null ? 'dim' : '');
   setMV('Rinsp', m.Rinsp == null || stale(m.PplatT) ? '<small>VC hold</small>' : fmt(m.Rinsp, 0), m.Rinsp == null ? 'dim' : '');
@@ -2500,6 +2667,20 @@ $('#holdI').addEventListener('click', function () { if (sim.v.mode === 'off' || 
 $('#holdE').addEventListener('click', function () { if (sim.v.mode === 'off' || sim.v.mode === 'aprv') return toast('Holds need a ventilator breath (not available in this mode).'); sim.holdExpArm = !sim.holdExpArm; this.classList.toggle('armed', sim.holdExpArm); if (sim.holdExpArm) toast('Expiratory hold armed: the next breath will be delayed while both valves close.'); });
 function setFreeze(f) { ui.frozen = f; $('#freezeBtn').classList.toggle('on', f); $('#freezeBtn span').textContent = f ? 'Frozen' : 'Freeze'; renderStag(); fire('freeze', { frozen: f }); }
 $('#freezeBtn').addEventListener('click', function () { setFreeze(!ui.frozen); });
+function setView(v) {
+  ui.view = v; $$('#viewSeg button').forEach(function (x) { x.classList.toggle('on', x.dataset.v === v); });
+  $('#pinBtn').hidden = v !== 'loops'; $('#winSeg').hidden = v === 'loops'; $('#readout').hidden = true; hoverX = null;
+  fire('view', { view: v });
+}
+$('#viewSeg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setView(b.dataset.v); });
+$('#pinBtn').addEventListener('click', function () {
+  if (ui.pin) { ui.pin = null; this.textContent = 'Pin loop'; this.classList.remove('armed'); return; }
+  var br = lastBreaths(buf); var b = br.length > 1 ? br[br.length - 2] : br[0];
+  if (!b) return toast('Wait for a full breath first.');
+  ui.pin = b.map(function (x) { return { P: x.P, F: x.F, V: x.V }; }); this.textContent = 'Unpin'; this.classList.add('armed');
+  toast('Reference loop pinned (dashed). Change a setting and compare.'); fire('pin', {});
+});
+window.VL.setView = setView;
 $('#winSeg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; ui.win = +b.dataset.w; $$('#winSeg button').forEach(function (x) { x.classList.toggle('on', x === b); }); });
 function renderStag() {
   var s = []; if (ui.frozen) s.push('<span>FROZEN</span>');
@@ -2536,7 +2717,32 @@ function channels() {
   return c;
 }
 var lastChans = null, hoverX = null;
+function lastBreaths(S) {
+  var starts = marks.map(function (m) { return m.t; }).filter(function (t) { return t >= (S.length ? S[0].t : 0); });
+  if (sim.v.mode === 'off') { var tl = S.length ? S[S.length - 1].t : 0, cut = tl - 5; return [S.filter(function (x) { return x.t >= cut; })]; }
+  return VLScope.splitBreaths(S, starts);
+}
+function drawLoopsLive() {
+  var br = lastBreaths(buf), sets = [], showN = 4;
+  br = br.slice(-showN);
+  if (ui.pin) sets.push({ pts: ui.pin, color: '#e8eff6', alpha: 0.55, lw: 1.6, dash: [5, 4] });
+  br.forEach(function (b, i) { var cur = i === br.length - 1; sets.push({ pts: b, alpha: cur ? 1 : 0.16 + 0.12 * i, lw: cur ? 2.4 : 1.6, dot: cur && !ui.frozen }); });
+  var done = br.length > 1 ? br[br.length - 2] : null, info = null;
+  if (done && sim.v.mode !== 'off') {
+    var vt = 0, pp = -99, pif = 0, pef = 0; done.forEach(function (x) { vt = Math.max(vt, x.V); pp = Math.max(pp, x.P); pif = Math.max(pif, x.F); pef = Math.min(pef, x.F); });
+    var base = sim.v.mode === 'aprv' ? sim.v.Plow : sim.v.PEEP, cd = pp - base > 1 ? vt / (pp - base) : null;
+    info = { PV: 'VT ' + fmt(vt, 0) + ' · Ppeak ' + fmt(pp, 0) + (cd ? ' · Cdyn ' + fmt(cd, 0) : ''), FV: 'PIF ' + fmt(pif, 0) + ' · PEF ' + fmt(-pef, 0) + ' L/min' };
+  }
+  var all = [].concat.apply([], br.concat(ui.pin ? [ui.pin] : []));
+  var mnP = -5, mxP = 30, mxV = 600, mnV = -50, mxF = 60;
+  all.forEach(function (x) { mnP = Math.min(mnP, x.P - 2); mxP = Math.max(mxP, x.P + 3); mxV = Math.max(mxV, x.V * 1.12); mnV = Math.min(mnV, x.V * 1.1); mxF = Math.max(mxF, Math.abs(x.F) * 1.1); });
+  ui.lr = ui.lr || { P: [mnP, mxP], V: [mnV, mxV], F: mxF, t: 0 };
+  var now = performance.now(), L = ui.lr, grow = mnP < L.P[0] || mxP > L.P[1] || mxV > L.V[1] || mnV < L.V[0] || mxF > L.F;
+  if (grow || now - L.t > 4000) { L.P = [Math.floor(mnP / 5) * 5, Math.ceil(mxP / 5) * 5]; L.V = [Math.floor(mnV / 50) * 50, Math.ceil(mxV / 100) * 100]; L.F = Math.ceil(mxF / 20) * 20; L.t = now; }
+  VLScope.loops(scopeCv, sets, { P: L.P, V: L.V, F: [-L.F, L.F], peep: sim.v.mode === 'off' ? null : (sim.v.mode === 'aprv' ? sim.v.Plow : sim.v.PEEP), info: info });
+}
 function drawScope() {
+  if (ui.view === 'loops') { drawLoopsLive(); return; }
   var S = buf, now = sim.t;
   var t0 = now - ui.win;
   var vis = S; var k = 0; while (k < S.length && S[k].t < t0) k++; if (k) vis = S.slice(k);
@@ -2555,7 +2761,7 @@ function readoutAt(x) {
   $('#readout').innerHTML = '<span style="color:#ffc94a">Paw ' + fmt(best.P, 1) + '</span> · <span style="color:#3fe0d0">Flow ' + fmt(best.F, 0) + '</span> · <span style="color:#7be36b">Vol ' + fmt(best.V, 0) + '</span>' +
     (ui.balloon ? ' · <span style="color:#e98bff">Pes ' + fmt(best.Pes, 1) + '</span>' : '') + (ui.showPmus ? ' · <span style="color:#ff5470">Pmus ' + fmt(best.Pmus, 1) + '</span>' : '') + '<br><span style="color:#8c9daf">' + ph + ' · Palv ' + fmt(best.Palv, 1) + ' · R×V̇ ' + fmt(best.Pres, 1) + '</span>';
 }
-scopeCv.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' && !ui.frozen) return; var r = scopeCv.getBoundingClientRect(); hoverX = e.clientX - r.left; readoutAt(hoverX); });
+scopeCv.addEventListener('pointermove', function (e) { if (ui.view === 'loops') return; if (e.pointerType === 'touch' && !ui.frozen) return; var r = scopeCv.getBoundingClientRect(); hoverX = e.clientX - r.left; readoutAt(hoverX); });
 scopeCv.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch' && ui.frozen) { var r = scopeCv.getBoundingClientRect(); hoverX = e.clientX - r.left; readoutAt(hoverX); } });
 scopeCv.addEventListener('pointerleave', function () { hoverX = null; $('#readout').hidden = true; });
 
@@ -2665,6 +2871,7 @@ document.addEventListener('keydown', function (e) {
   if (e.code === 'Space' && !e.repeat) { if (e.target.closest && e.target.closest('.tile,.knob,button')) e.target.blur && e.target.blur(); breatheDown(e); }
   if ((e.key === 'e' || e.key === 'E') && !e.repeat) { sim.pressExhale(true); eBtn.classList.add('on'); }
   if ((e.key === 'f' || e.key === 'F') && !e.repeat) setFreeze(!ui.frozen);
+  if ((e.key === 'l' || e.key === 'L') && !e.repeat) setView(ui.view === 'loops' ? 'scalars' : 'loops');
 });
 document.addEventListener('keyup', function (e) {
   if (e.code === 'Space') breatheUp();
@@ -2774,9 +2981,11 @@ function applyConfig(cfg) {
   sim.reset(); buf = []; marks = []; lastPes = { ee: null, ei: null };
   ui.warming = true; sim.run(cfg.warm != null ? cfg.warm : 6, 1); ui.warming = false;   // settle
   buf = []; marks = [];
-  ranges.lastFit = 0;
+  ranges.lastFit = 0; ui.lr = null;
   setMode(sim.v.mode, true); renderPatient(); renderAlarms(); renderStag();
   if (ui.frozen) setFreeze(false);
+  ui.pin = null; $('#pinBtn').textContent = 'Pin loop'; $('#pinBtn').classList.remove('armed');
+  if (u.view) setView(u.view);
 }
 window.VL.applyConfig = applyConfig; window.VL.setMode = setMode; window.VL.setVal = setVal; window.VL.toast = toast;
 
@@ -2804,10 +3013,12 @@ window.VL.resume = function () { running = true; lastNow = performance.now(); };
 function setTab(tab) {
   ui.tab = tab;
   $$('.tabs button').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.tab === tab)); });
-  $('#lab').hidden = tab === 'game'; $('#game').hidden = tab !== 'game';
+  $('#lab').hidden = tab === 'game' || tab === 'bedside'; $('#game').hidden = tab !== 'game'; $('#bedside').hidden = tab !== 'bedside';
   $('#sidePatient').hidden = tab !== 'sim'; $('#sideLesson').hidden = tab !== 'learn';
-  document.body.classList.toggle('learning', tab === 'learn'); document.body.classList.toggle('gaming', tab === 'game');
+  document.body.classList.toggle('learning', tab === 'learn'); document.body.classList.toggle('gaming', tab === 'game'); document.body.classList.toggle('bedsiding', tab === 'bedside');
+  if (tab !== 'bedside' && window.VLBedside) window.VLBedside.hide();
   if (tab === 'game') { window.VL.pause(); if (window.VLGame) window.VLGame.show($('#game')); }
+  else if (tab === 'bedside') { window.VL.pause(); if (window.VLGame) window.VLGame.hide(); if (window.VLBedside) window.VLBedside.show(); }
   else { if (window.VLGame) window.VLGame.hide(); window.VL.resume(); }
   if (tab === 'learn') Lessons.open(); else Lessons.close();
   if (tab === 'sim') renderPatient();
@@ -2888,7 +3099,8 @@ function openHelp() {
     '<div><b>Measure.</b> <i>Insp hold</i> stops flow at end-inspiration to show plateau pressure. <i>Exp hold</i> closes both valves at end-expiration to show total PEEP (and auto-PEEP).</div>' +
     '<div><b>Read the screen.</b> <i>Freeze</i> (<span class="kbd">F</span>) stops the sweep; hover or tap the scalars to read any point. Turn on the esophageal balloon, Pmus, load shading and phase bands in the side panel.</div>' +
     '<div><b>Change the patient.</b> Pick ARDS, COPD, asthma, fibrosis, obesity or a plugged tube, or drag resistance and compliance yourself. Add spontaneous breathing, reverse triggering, a leak or cardiac oscillations.</div>' +
-    '<div><b>Learn, then play.</b> <i>Learn the basics</i> walks through the curriculum step by step. The <i>Asynchrony Challenge</i> is a 1-minute scored game with a leaderboard.</div></div>' +
+    '<div><b>Scalars or loops.</b> Switch the screen to <i>Loops</i> (<span class="kbd">L</span>) for live pressure–volume and flow–volume loops, and pin a breath to compare before and after a change.</div>' +
+    '<div><b>Learn, then play.</b> <i>Learn the basics</i> walks through the curriculum step by step. <i>PV loops · NIF · VC</i> covers loops, the static P–V curve, NIF and vital capacity. The <i>Asynchrony Challenge</i> is a 1-minute scored game with a leaderboard.</div></div>' +
     '<p class="fine">For education only. A teaching model with simplified physiology (single compartment, no recruitment dynamics, estimated gas exchange); it is not a clinical decision tool.</p></div>';
   M.hidden = false; M.onclick = function (e) { if (e.target === M || e.target.closest('[data-x]')) M.hidden = true; };
 }
@@ -2914,8 +3126,522 @@ applyConfig({ mode: 'vc-cmv', vent: { VT: 0.45, RR: 16, PEEP: 5, flow: 60 }, war
 renderMonitor();
 requestAnimationFrame(frame);
 var h = (location.hash || '').replace('#', '');
-if (h === 'learn' || h === 'game') setTab(h);
+if (h === 'learn' || h === 'game' || h === 'bedside') setTab(h);
 if (!store.get('seenHelp', false)) { store.set('seenHelp', true); setTimeout(openHelp, 400); }
+})();
+
+</script>
+<script>
+/* Vent Lab · Bedside mechanics: pressure–volume loops, NIF and vital capacity (Boardside Reviews) */
+(function () {
+'use strict';
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+var fmt = function (x, d) { return (x == null || isNaN(x)) ? '—' : Number(x).toFixed(d == null ? 0 : d); };
+var store = { get: function (k, d) { try { var v = localStorage.getItem('ventlab-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem('ventlab-' + k, JSON.stringify(v)); } catch (e) {} } };
+var box = document.getElementById('bedside'), built = false, visible = false, cur = store.get('bsPane', 'pv');
+var TH = VLScope.theme;
+function tone(f, d, t, v, dl) { if (window.VLSound) window.VLSound.tone(f, d, t, v, dl); }
+
+function sizeCv(cv) {
+  var dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return { c: c, W: W, H: H };
+}
+function niceStep(range, n) { var r = range / (n || 5), p = Math.pow(10, Math.floor(Math.log10(r))), m = r / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+/* simple xy axes; returns scale functions */
+function axes(c, W, H, xr, yr, o) {
+  o = o || {};
+  var padL = o.padL || 48, padB = o.padB || 34, padT = o.padT || 12, padR = o.padR || 12, pw = W - padL - padR, ph = H - padT - padB;
+  var sx = function (v) { return padL + (v - xr[0]) / (xr[1] - xr[0]) * pw; }, sy = function (v) { return padT + ph - (v - yr[0]) / (yr[1] - yr[0]) * ph; };
+  c.fillStyle = TH.bg; c.fillRect(0, 0, W, H);
+  c.fillStyle = 'rgba(255,255,255,0.015)'; c.fillRect(padL, padT, pw, ph);
+  c.font = '10px "IBM Plex Mono", ui-monospace, monospace'; c.lineWidth = 1;
+  var stx = o.stx || niceStep(xr[1] - xr[0]), sty = o.sty || niceStep(yr[1] - yr[0]);
+  c.textAlign = 'center'; c.textBaseline = 'top';
+  for (var gx = Math.ceil(xr[0] / stx) * stx; gx <= xr[1] + 1e-9; gx += stx) { c.strokeStyle = Math.abs(gx) < 1e-9 ? TH.zero : TH.grid; c.beginPath(); c.moveTo(sx(gx) + .5, padT); c.lineTo(sx(gx) + .5, padT + ph); c.stroke(); c.fillStyle = TH.text; c.fillText(String(+gx.toFixed(2)), sx(gx), padT + ph + 3); }
+  c.textAlign = 'right'; c.textBaseline = 'middle';
+  for (var gy = Math.ceil(yr[0] / sty) * sty; gy <= yr[1] + 1e-9; gy += sty) { c.strokeStyle = Math.abs(gy) < 1e-9 ? TH.zero : TH.grid; c.beginPath(); c.moveTo(padL, sy(gy) + .5); c.lineTo(padL + pw, sy(gy) + .5); c.stroke(); c.fillStyle = TH.text; c.fillText(String(+gy.toFixed(2)), padL - 5, sy(gy)); }
+  c.fillStyle = TH.axis; c.font = '600 11px "IBM Plex Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'bottom';
+  if (o.xl) c.fillText(o.xl, padL + pw / 2, H - 1);
+  if (o.yl) { c.save(); c.translate(11, padT + ph / 2); c.rotate(-Math.PI / 2); c.textBaseline = 'middle'; c.fillText(o.yl, 0, 0); c.restore(); }
+  return { sx: sx, sy: sy, x0: padL, y0: padT, pw: pw, ph: ph };
+}
+function hline(c, A, y, col, label, dash, left, below) {
+  c.setLineDash(dash || [5, 4]); c.strokeStyle = col; c.lineWidth = 1.2; c.beginPath(); c.moveTo(A.x0, A.sy(y)); c.lineTo(A.x0 + A.pw, A.sy(y)); c.stroke(); c.setLineDash([]);
+  if (label) { c.fillStyle = col; c.font = '600 10px "IBM Plex Mono", monospace'; c.textAlign = left ? 'left' : 'right'; c.textBaseline = below ? 'top' : 'bottom'; c.fillText(label, left ? A.x0 + 4 : A.x0 + A.pw - 4, A.sy(y) + (below ? 2 : -2)); }
+}
+function head(eyebrow, title, lead) { return '<div class="bs-head"><span class="eyebrow">' + eyebrow + '</span><h2>' + title + '</h2><p>' + lead + '</p></div>'; }
+function msg(cls, html) { return '<div class="bs-msg ' + cls + '">' + html + '</div>'; }
+
+/* ═════════════ frame ═════════════ */
+function build() {
+  built = true;
+  box.innerHTML = '<div class="bs-wrap"><nav class="bs-nav" aria-label="Bedside mechanics topics">' +
+    '<button type="button" data-p="pv">Pressure–volume loops</button><button type="button" data-p="nif">NIF (MIP)</button><button type="button" data-p="vc">Vital capacity</button></nav><div id="bsPane"></div></div>';
+  box.addEventListener('click', function (e) { var b = e.target.closest('.bs-nav [data-p]'); if (b) open(b.dataset.p); });
+  window.addEventListener('resize', function () { if (visible) redraw(); });
+}
+function open(k) {
+  if (k !== 'nif') NIF.stop(true);
+  cur = k; store.set('bsPane', k);
+  $$('.bs-nav button', box).forEach(function (b) { b.classList.toggle('on', b.dataset.p === k); });
+  ({ pv: PV, nif: NIF, vc: VC })[k].render($('#bsPane'));
+  window.scrollTo(0, 0);
+}
+function redraw() { ({ pv: PV, nif: NIF, vc: VC })[cur].draw(); }
+
+/* ═════════════ 1 · PV LOOPS ═════════════ */
+var PV = (function () {
+  /* run the real Vent Lab engine headless and cut out one breath */
+  function oneBreath(cfg) {
+    var s = new VentSim({ seed: cfg.seed || 21, vent: Object.assign({ mode: cfg.mode }, cfg.vent || {}) });
+    if (cfg.preset) s.applyPreset(cfg.preset);
+    Object.assign(s.p, cfg.patient || {});
+    s.p.drive = Object.assign({}, VentSim.defaultPatient().drive, cfg.drive || {});
+    s.reset();
+    var dur = cfg.dur || 16, S = s.run(dur, 200);
+    var st = s.breaths.map(function (b) { return b.t0; }).filter(function (t) { return t > dur - 9; });
+    if (s.br && s.br.t0 > dur - 9) st.push(s.br.t0);
+    var segs = VLScope.splitBreaths(S, st), seg = null;
+    for (var i = segs.length - 2; i >= 0; i--) { if (segs[i].length > 20) { seg = segs[i]; break; } }
+    return seg || segs[segs.length - 1] || S;
+  }
+  function rangeOf(pts, kinds) {
+    var r = { P: [-5, 25], V: [-50, 500], F: 60 };
+    pts.forEach(function (x) { r.P[0] = Math.min(r.P[0], x.P - 2); r.P[1] = Math.max(r.P[1], x.P + 3); r.V[0] = Math.min(r.V[0], x.V * 1.1); r.V[1] = Math.max(r.V[1], x.V * 1.12); r.F = Math.max(r.F, Math.abs(x.F) * 1.1); });
+    r.P = [Math.floor(r.P[0] / 5) * 5, Math.ceil(r.P[1] / 5) * 5]; r.V = [Math.floor(r.V[0] / 50) * 50, Math.ceil(r.V[1] / 100) * 100]; r.F = Math.ceil(r.F / 20) * 20;
+    return r;
+  }
+  var GAL = [
+    { id: 'vc', kind: 'PV', title: 'Volume control', tag: 'normal lungs', cfg: { mode: 'vc-cmv', vent: { VT: 0.45, flow: 60, RR: 14, PEEP: 5 } },
+      text: 'Pressure climbs while volume rises at a steady rate. The line from the start to the tip of the loop is dynamic compliance; the gap between the two limbs is the resistive pressure.' },
+    { id: 'pc', kind: 'PV', title: 'Pressure control', tag: 'normal lungs', cfg: { mode: 'pc-cmv', vent: { Pinsp: 14, Ti: 1.0, RR: 14, PEEP: 5 } },
+      text: 'The ventilator jumps to the set pressure and holds it, so the loop is boxy: volume fills at a constant pressure. Ppeak can no longer show resistance.' },
+    { id: 'beak', kind: 'PV', title: 'Overdistension “beak”', tag: 'ARDS · VT 10 mL/kg', cfg: { mode: 'vc-cmv', preset: 'ards', vent: { VT: 0.7, flow: 60, RR: 16, PEEP: 10, Pmax: 70 } },
+      text: 'Near the end of inspiration, volume barely rises while pressure keeps climbing: the loop flattens into a beak. Lower the VT (or the PEEP) until the beak disappears.' },
+    { id: 'res', kind: 'PV', title: 'High resistance', tag: 'mucus plug · same VT', cfg: { mode: 'vc-cmv', preset: 'plug', vent: { VT: 0.45, flow: 60, RR: 14, PEEP: 5, Pmax: 70 } },
+      text: 'The inspiratory limb is shifted far to the right (high R × flow), so the loop is wide. Compliance (the slope) is unchanged. Wide loop, normal slope: think tube, plug or bronchospasm.' },
+    { id: 'stiff', kind: 'PV', title: 'Low compliance', tag: 'fibrosis · same VT', cfg: { mode: 'vc-cmv', preset: 'fibrosis', vent: { VT: 0.45, flow: 60, RR: 14, PEEP: 5, Pmax: 60 } },
+      text: 'The whole loop lies down toward the pressure axis: it takes much more pressure to deliver the same volume. Flat slope, normal width: think stiff lung or chest wall.' },
+    { id: 'starve', kind: 'PV', title: 'Patient effort and flow starvation', tag: 'VC · flow 35 L/min', cfg: { mode: 'vc-cmv', vent: { VT: 0.45, flow: 35, RR: 12, PEEP: 5 }, drive: { on: true, rate: 18, amp: 11, ti: 1.0 } },
+      text: 'A small clockwise hook at the start (pressure dips below PEEP) is the trigger effort. The inspiratory limb then bows to the left because the patient pulls harder than the set flow: raise the flow or use a pressure-targeted mode.' },
+    { id: 'leak', kind: 'PV', title: 'Leak: the loop does not close', tag: 'cuff leak', cfg: { mode: 'vc-cmv', vent: { VT: 0.45, flow: 60, RR: 14, PEEP: 5 }, patient: { leak: 2.2 } },
+      text: 'Less volume comes back than went in, so the expiratory limb ends above zero and the loop stays open. Check the cuff and the circuit.' },
+    { id: 'auto', kind: 'FV', title: 'Auto-PEEP on the flow–volume loop', tag: 'COPD · RR 26', cfg: { mode: 'vc-cmv', preset: 'copd', vent: { VT: 0.5, flow: 60, RR: 26, PEEP: 5 } },
+      text: 'Expiratory flow is still well below zero when the next breath starts, so the loop jumps straight from expiration to inspiration without touching zero flow. Lower the rate or VT, or shorten Ti.' },
+    { id: 'sec', kind: 'FV', title: 'Secretions on the flow–volume loop', tag: 'sawtooth', cfg: { mode: 'vc-cmv', vent: { VT: 0.45, flow: 60, RR: 14, PEEP: 5 }, patient: { secretions: 1 } },
+      text: 'A saw-tooth pattern on the expiratory limb (also seen with condensate in the circuit). Suction, or drain the tubing, and recheck.' }
+  ];
+  var cache = {};
+  function galData(g) { if (!cache[g.id]) { var pts = oneBreath(g.cfg); cache[g.id] = { pts: pts, r: rangeOf(pts) }; } return cache[g.id]; }
+
+  /* ── static P–V curve (Venegas sigmoid) ── */
+  var SPV = {
+    recruit: { label: 'ARDS, recruitable', inf: { b: 1600, c: 19, d: 5.5 }, def: { b: 1600, c: 12, d: 5.5 } },
+    poor: { label: 'ARDS, poorly recruitable', inf: { b: 1000, c: 16, d: 8 }, def: { b: 1000, c: 14, d: 8 } },
+    normal: { label: 'Normal lungs', inf: { b: 3000, c: 10, d: 9 }, def: { b: 3000, c: 8, d: 9 } }
+  };
+  var st = { pt: 'recruit', peep: 5, vt: 420, limb: 'inf' };
+  function f(m, P) { return m.b / (1 + Math.exp(-(P - m.c) / m.d)); }
+  function vol(limb, P) { var M = SPV[st.pt]; return f(M[limb], P) - f(M.inf, 0); }
+  function solveP(limb, Vt) { var lo = 0, hi = 70; if (vol(limb, hi) < Vt) return null; for (var i = 0; i < 50; i++) { var m = (lo + hi) / 2; if (vol(limb, m) < Vt) lo = m; else hi = m; } return (lo + hi) / 2; }
+  function lipUip() { var m = SPV[st.pt].inf; return { lip: m.c - 2 * m.d, uip: m.c + 2 * m.d }; }
+  function calc() {
+    var v0 = vol(st.limb, st.peep), pe = solveP(st.limb, v0 + st.vt), L = lipUip();
+    return { v0: v0, v1: v0 + st.vt, pplat: pe, dp: pe == null ? null : pe - st.peep, crs: pe == null ? null : st.vt / Math.max(0.5, pe - st.peep), lip: L.lip, uip: L.uip };
+  }
+
+  function render(el) {
+    el.innerHTML = head('Bedside mechanics', 'Pressure–volume loops',
+      'A pressure–volume loop plots one breath with airway pressure on the x-axis and volume on the y-axis. It shows the same information as the scalars, but some problems (overdistension, a stiff lung, a wide resistive gap, a leak) jump out of a loop at a glance. Turn on <b>Loops</b> in the simulator to watch them live.') +
+      '<div class="bs-grid">' +
+      '<div class="bs-card"><h3>How to read a loop <small>VC breath with an inspiratory pause</small></h3><div class="bs-cv" style="height:300px"><canvas id="pvHow" aria-label="Annotated pressure-volume loop"></canvas></div>' +
+        '<ol><li><b>Direction.</b> A ventilator breath runs counter-clockwise: out along the bottom (inspiration), back along the top and down the PEEP line (expiration). A spontaneous breath with no support runs clockwise, to the left of baseline.</li>' +
+        '<li><b>Slope = compliance.</b> The line from end-expiration to end-inspiration is dynamic compliance. A loop lying flat toward the x-axis is stiff.</li>' +
+        '<li><b>Width = resistance.</b> In volume control, the inspiratory limb sits to the right of the elastic line by R × flow. The pause drops Ppeak to Pplat at constant volume: that horizontal step is the resistive pressure.</li>' +
+        '<li><b>Shape.</b> A beak at the top means overdistension; a hook below PEEP at the start is a trigger effort; a limb bowed to the left is flow starvation; a loop that does not close is a leak.</li></ol>' +
+        '<div class="bs-row"><button class="btn pri" type="button" data-live>Open live loops in the simulator</button></div></div>' +
+      '<div class="bs-card"><h3>Static P–V curve <small>slow inflation, passive patient</small></h3><div class="bs-chips" id="spvPts">' +
+        Object.keys(SPV).map(function (k) { return '<button class="chipb' + (st.pt === k ? ' on' : '') + '" type="button" data-pt="' + k + '">' + SPV[k].label + '</button>'; }).join('') + '</div>' +
+        '<div class="bs-cv" style="height:300px"><canvas id="pvStat" aria-label="Static pressure-volume curve with the tidal breath"></canvas></div>' +
+        '<div class="bs-legend"><span><i style="background:#3fe0d0"></i>Inflation limb</span><span><i style="background:#e98bff"></i>Deflation limb</span><span><i style="background:#ffc94a;height:5px"></i>Your tidal breath</span></div>' +
+        '<div class="bs-ctl"><label><span>PEEP <output id="spvPeepO"></output></span><input type="range" id="spvPeep" min="0" max="24" step="1" value="' + st.peep + '"></label>' +
+        '<label><span>Tidal volume <output id="spvVtO"></output></span><input type="range" id="spvVt" min="200" max="800" step="10" value="' + st.vt + '"></label></div>' +
+        '<div class="bs-row"><div class="seg" id="spvLimb" role="group" aria-label="Which limb"><button data-l="inf"' + (st.limb === 'inf' ? ' class="on"' : '') + '>Inflation limb</button><button data-l="def"' + (st.limb === 'def' ? ' class="on"' : '') + '>After recruitment (deflation limb)</button></div></div>' +
+        '<div class="bs-read" id="spvRead"></div><div id="spvMsg"></div>' +
+        '<p class="bs-ref" style="margin-top:6px">The static curve is measured with a slow inflation (about 10 L/min or less) in a passive patient, so resistance drops out and only elastic recoil is left. Inflection points are often blurred in real patients, and one curve describes the whole lung, not its regions: use it as a map, not a PEEP rule. PBW 70 kg for mL/kg.</p></div>' +
+      '</div>' +
+      '<div class="bs-card" style="margin-top:12px"><h3>Loop gallery <small>each loop is computed by the Vent Lab engine</small></h3><div class="bs-gal">' +
+        GAL.map(function (g) { return '<div class="bs-gi"><div class="bs-cv"><canvas data-g="' + g.id + '" aria-label="' + g.title + '"></canvas></div><h4>' + g.title + '<em>' + (g.kind === 'PV' ? 'P–V' : 'F–V') + ' · ' + g.tag + '</em></h4><p>' + g.text + '</p><button class="btn" type="button" data-try="' + g.id + '">Try it in the simulator</button></div>'; }).join('') +
+      '</div></div>' +
+      '<p class="bs-ref">Loop interpretation follows the waveform method in Mireles-Cabodevila E, Siuba MT, Chatburn RL. Respir Care 2022;67:129-148. Static curve modeled with the sigmoid equation of Venegas JG, et al. J Appl Physiol 1998;84:389-395. Driving pressure: Amato MBP, et al. N Engl J Med 2015;372:747-755.</p>';
+    el.onclick = function (e) {
+      var t = e.target.closest('[data-try]'); if (t) { tryIt(t.dataset.try); return; }
+      if (e.target.closest('[data-live]')) { goSim(null); return; }
+      var p = e.target.closest('[data-pt]'); if (p) { st.pt = p.dataset.pt; $$('#spvPts .chipb').forEach(function (x) { x.classList.toggle('on', x === p); }); drawStat(); return; }
+      var l = e.target.closest('#spvLimb [data-l]'); if (l) { st.limb = l.dataset.l; $$('#spvLimb button').forEach(function (x) { x.classList.toggle('on', x === l); }); drawStat(); }
+    };
+    el.oninput = function (e) { if (e.target.id === 'spvPeep') st.peep = +e.target.value; if (e.target.id === 'spvVt') st.vt = +e.target.value; drawStat(); };
+    draw();
+  }
+  function goSim(g) {
+    var tab = document.querySelector('.tabs [data-tab=sim]'); if (tab) tab.click();
+    if (g) {
+      var c = g.cfg; window.VL.applyConfig({ mode: c.mode, preset: c.preset, vent: c.vent, patient: c.patient, drive: c.drive, ui: { view: 'loops' } });
+      window.VL.toast('Loaded: <b>' + g.title + '</b>. Loops view is on; press <b>Scalars</b> to compare.');
+    } else window.VL.setView('loops');
+  }
+  function tryIt(id) { var g = GAL.filter(function (x) { return x.id === id; })[0]; if (g) goSim(g); }
+  function drawHow() {
+    var cv = $('#pvHow'); if (!cv) return;
+    var pts = oneBreath({ mode: 'vc-cmv', vent: { VT: 0.5, flow: 50, RR: 12, PEEP: 5, pause: 0.5 }, dur: 16 });
+    var top = pts.reduce(function (a, x) { return x.V > a.V ? x : a; }, pts[0]), pk = pts.reduce(function (a, x) { return x.P > a.P ? x : a; }, pts[0]);
+    var pl = pts.filter(function (x) { return x.phase === 'pause'; }), pplat = pl.length ? pl[pl.length - 1].P : top.P;
+    var slope = [{ P: 5, V: 0, F: 0 }, { P: pplat, V: top.V, F: 0 }];
+    VLScope.loops(cv, [{ pts: slope, color: '#6ec8ff', lw: 1.4, dash: [4, 4], alpha: 0.9 }, { pts: pts, lw: 2.6 }], {
+      kinds: ['PV'], P: [0, Math.ceil((pk.P + 6) / 5) * 5], V: [-50, Math.ceil(top.V * 1.18 / 100) * 100], F: [-60, 60], peep: 5,
+      notes: [
+        { kind: 'PV', x: (5 + pk.P) / 2 + 2.5, y: top.V * 0.28, text: 'inspiration ↗', color: '#ffc94a' },
+        { kind: 'PV', x: 4.4, y: top.V * 0.5, text: 'expiration ↓', color: '#ffc94a', align: 'right' },
+        { kind: 'PV', x: (pplat + pk.P) / 2, y: top.V + 26, text: 'Ppeak → Pplat', color: '#ff9d5c', align: 'center' },
+        { kind: 'PV', x: 5 + (pplat - 5) * 0.62 + 0.8, y: top.V * 0.66, text: '← slope = compliance', color: '#6ec8ff' }
+      ]
+    });
+  }
+  function drawStat() {
+    var cv = $('#pvStat'); if (!cv) return;
+    var o = calc(), M = SPV[st.pt], ymax = Math.ceil((M.inf.b + 100) / 250) * 250;
+    $('#spvPeepO').textContent = st.peep + ' cmH₂O'; $('#spvVtO').textContent = st.vt + ' mL · ' + fmt(st.vt / 70, 1) + ' mL/kg';
+    var g = sizeCv(cv), c = g.c, A = axes(c, g.W, g.H, [0, 45], [0, ymax], { xl: 'Airway pressure (cmH₂O)', yl: 'Volume above ZEEP (mL)', stx: 5 });
+    // zones
+    if (o.lip > 0.5) { c.fillStyle = 'rgba(110,180,255,0.07)'; c.fillRect(A.x0, A.y0, A.sx(o.lip) - A.x0, A.ph); }
+    c.fillStyle = 'rgba(255,84,112,0.08)'; c.fillRect(A.sx(o.uip), A.y0, A.x0 + A.pw - A.sx(o.uip), A.ph);
+    function curve(m, col, dash) { c.strokeStyle = col; c.lineWidth = 2; c.setLineDash(dash || []); c.beginPath(); for (var P = 0; P <= 45; P += 0.25) { var v = f(m, P) - f(M.inf, 0), X = A.sx(P), Y = A.sy(v); if (P) c.lineTo(X, Y); else c.moveTo(X, Y); } c.stroke(); c.setLineDash([]); }
+    curve(M.def, 'rgba(233,139,255,' + (st.limb === 'def' ? 0.95 : 0.45) + ')', [6, 4]);
+    curve(M.inf, 'rgba(63,224,208,' + (st.limb === 'inf' ? 1 : 0.5) + ')');
+    c.font = '700 11px "Saira Semi Condensed", sans-serif'; c.textBaseline = 'top';
+    if (o.lip > 0.5) { c.fillStyle = '#8fc7ff'; c.textAlign = 'center'; c.fillText('LIP ≈ ' + fmt(o.lip, 0), A.sx(o.lip), A.y0 + 4); c.beginPath(); c.arc(A.sx(o.lip), A.sy(vol('inf', o.lip)), 4, 0, 7); c.fill(); }
+    c.fillStyle = '#ff8fa3'; c.textAlign = 'center'; c.fillText('UIP ≈ ' + fmt(o.uip, 0), A.sx(o.uip), A.y0 + 4); c.beginPath(); c.arc(A.sx(o.uip), A.sy(vol('inf', o.uip)), 4, 0, 7); c.fill();
+    c.font = '600 10px "IBM Plex Mono", monospace'; c.fillStyle = 'rgba(143,199,255,.7)'; c.textAlign = 'left';
+    if (o.lip > 6) c.fillText('collapse / reopening', A.x0 + 4, A.y0 + 20);
+    c.fillStyle = 'rgba(255,143,163,.75)'; c.textAlign = 'right'; c.fillText('overdistension', A.x0 + A.pw - 4, A.y0 + 20);
+    // tidal breath along the chosen limb
+    var pe = o.pplat == null ? 45 : o.pplat;
+    c.strokeStyle = '#ffc94a'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath();
+    for (var P = st.peep; P <= pe + 1e-6; P += 0.1) { var X = A.sx(P), Y = A.sy(vol(st.limb, P)); if (P === st.peep) c.moveTo(X, Y); else c.lineTo(X, Y); }
+    c.stroke(); c.lineCap = 'butt';
+    c.fillStyle = '#ffc94a'; [st.peep, pe].forEach(function (P) { c.beginPath(); c.arc(A.sx(P), A.sy(vol(st.limb, P)), 5, 0, 7); c.fill(); });
+    c.font = '600 10.5px "IBM Plex Mono", monospace'; c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.fillText('PEEP', A.sx(st.peep) + 8, A.sy(o.v0) + 10); if (o.pplat != null) c.fillText('Pplat ' + fmt(o.pplat, 0), A.sx(pe) + 8, A.sy(o.v1));
+    // readouts & message
+    var dpw = o.dp != null && o.dp > 15, ppw = o.pplat == null || o.pplat > 30;
+    $('#spvRead').innerHTML = '<div><span>Pplat</span><b class="' + (ppw ? 'warn' : '') + '">' + (o.pplat == null ? '>70' : fmt(o.pplat, 0)) + '<small>cmH₂O</small></b></div>' +
+      '<div><span>Driving P</span><b class="' + (dpw ? 'warn' : 'ok') + '">' + (o.dp == null ? '—' : fmt(o.dp, 0)) + '<small>cmH₂O</small></b></div>' +
+      '<div><span>Crs</span><b>' + fmt(o.crs, 0) + '<small>mL/cmH₂O</small></b></div>' +
+      '<div><span>EELV gain</span><b>' + fmt(o.v0, 0) + '<small>mL</small></b></div>';
+    var m = [];
+    if (st.limb === 'inf' && o.lip > 0.5 && st.peep < o.lip - 0.5) m.push(['bad', '<b>PEEP is below the lower inflection point.</b> Lung units collapse at end-expiration and reopen with every breath (atelectrauma). Notice how flat the curve is down here: little volume for a lot of pressure.']);
+    if (o.pplat == null || o.pplat > o.uip + 0.5) m.push(['bad', '<b>The breath ends past the upper inflection point.</b> Compliance is falling: each extra mL costs more pressure (overdistension). Lower the VT or the PEEP.']);
+    if (dpw) m.push(['mid', '<b>Driving pressure ' + fmt(o.dp, 0) + ' cmH₂O.</b> Above about 15 cmH₂O, driving pressure was the variable most strongly linked to mortality in ARDS (Amato 2015).']);
+    if (st.limb === 'def') m.push(['mid', '<b>Hysteresis.</b> After the lung has been opened, the same PEEP holds much more volume, because you are now on the deflation limb. This is the logic of setting PEEP by stepping down after recruitment. Prolonged high-pressure recruitment maneuvers were linked to harm in the ART trial (JAMA 2017), so treat this as physiology, not a protocol.']);
+    if (!m.length) m.push(['good', '<b>The breath sits on the steep, straight part of the curve:</b> the best compliance and the lowest driving pressure for this VT.']);
+    $('#spvMsg').innerHTML = m.map(function (x) { return msg(x[0], x[1]); }).join('');
+  }
+  function drawGal() {
+    $$('canvas[data-g]').forEach(function (cv) {
+      var g = GAL.filter(function (x) { return x.id === cv.dataset.g; })[0], d = galData(g), notes = [];
+      if (g.id === 'beak') { var top = d.pts.reduce(function (a, x) { return x.P > a.P ? x : a; }, d.pts[0]); notes.push({ kind: 'PV', x: top.P - 1, y: top.V + 40, text: 'beak', align: 'right' }); }
+      VLScope.loops(cv, [{ pts: d.pts, lw: 2.2, color: g.kind === 'PV' ? '#ffc94a' : '#3fe0d0' }], { kinds: [g.kind], small: true, P: d.r.P, V: d.r.V, F: [-d.r.F, d.r.F], peep: g.cfg.vent.PEEP, notes: notes });
+    });
+  }
+  function draw() { drawHow(); drawStat(); drawGal(); }
+  return { render: render, draw: draw };
+})();
+
+/* ═════════════ 2 · NIF ═════════════ */
+var NIF = (function () {
+  var PTS = {
+    healthy: { label: 'Healthy adult', mip: 105, note: 'Awake, motivated volunteer.' },
+    ready: { label: 'Ready to wean', mip: 42, note: 'Day 5 of ventilation for pneumonia, awake and following commands.' },
+    icuaw: { label: 'ICU-acquired weakness', mip: 19, note: 'Three weeks of ventilation, sepsis, steroids. Awake but weak.' },
+    gbs: { label: 'Guillain-Barré', mip: 27, note: 'Day 3 of ascending weakness, not intubated. Measured with a mask.' },
+    sed: { label: 'Sedated, not following', mip: 60, sed: true, note: 'Propofol running, RASS −3. Muscles are fine; effort is not.' }
+  };
+  var st = { pt: 'ready', valve: 'one', speed: 1 }, run = null, raf = null, rnd = mulberry(5);
+  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function plan() {
+    var p = PTS[st.pt], ef = [], t = 0.7, k = 0;
+    while (t < 30) {
+      k++;
+      var frac = st.valve === 'one' ? 1 - 0.5 * Math.exp(-(k - 1) / 3) : 0.8 - 0.32 * Math.exp(-(k - 1) / 3);
+      if (p.sed) frac *= 0.25 + rnd() * 0.35;
+      ef.push({ t0: t, dur: 0.85 + rnd() * 0.25, amp: p.mip * frac * (0.95 + rnd() * 0.08) });
+      t += 2.1 + rnd() * 0.5;
+    }
+    return ef;
+  }
+  function pAt(r, t) {
+    var P = (rnd() - 0.5) * 0.6;
+    r.ef.forEach(function (e) {
+      var x = (t - e.t0) / e.dur;
+      if (x >= 0 && x <= 1) P -= e.amp * Math.pow(Math.sin(Math.PI * Math.pow(x, 0.8)), 1.2);
+      if (st.valve === 'one' && x > 1 && x < 1.55) P += 2.2 * Math.sin(Math.PI * (x - 1) / 0.55);   // exhales through the one-way valve
+    });
+    return P;
+  }
+  function render(el) {
+    el.innerHTML = head('Bedside mechanics', 'Negative inspiratory force (NIF)',
+      'NIF, also called maximal inspiratory pressure (MIP or PImax), is the most negative airway pressure a patient can generate against a closed airway. It measures the strength of all the inspiratory muscles together, mainly the diaphragm. Pick a patient, occlude, coach, and watch the efforts build.') +
+      '<div class="bs-grid">' +
+      '<div class="bs-card"><h3>Occlusion manometer <small id="nifNote"></small></h3><div class="bs-chips" id="nifPts">' +
+        Object.keys(PTS).map(function (k) { return '<button class="chipb' + (st.pt === k ? ' on' : '') + '" type="button" data-pt="' + k + '">' + PTS[k].label + '</button>'; }).join('') + '</div>' +
+        '<div class="bs-cv" style="height:290px"><canvas id="nifCv" aria-label="Airway pressure during occlusion"></canvas></div>' +
+        '<div class="bs-read" id="nifRead"></div>' +
+        '<div class="bs-row"><div class="seg" id="nifValve" role="group" aria-label="Method"><button data-v="one"' + (st.valve === 'one' ? ' class="on"' : '') + '>One-way valve (can exhale)</button><button data-v="occ"' + (st.valve === 'occ' ? ' class="on"' : '') + '>Simple occlusion</button></div>' +
+        '<div class="seg" id="nifSpd" role="group" aria-label="Speed"><button data-s="1"' + (st.speed === 1 ? ' class="on"' : '') + '>1×</button><button data-s="3"' + (st.speed === 3 ? ' class="on"' : '') + '>3×</button></div></div>' +
+        '<div class="bs-row"><button class="btn pri" type="button" id="nifGo">Occlude and coach: “Pull in hard!”</button><button class="btn" type="button" id="nifStop" disabled>Release</button></div>' +
+        '<div id="nifMsg"></div></div>' +
+      '<div class="bs-card"><h3>How to measure it</h3><ol>' +
+        '<li>Patient awake, semi-upright, able to follow commands. Suction first.</li>' +
+        '<li>Attach a manometer with a <b>one-way valve</b> that lets the patient breathe out but not in (or use the ventilator’s NIF maneuver).</li>' +
+        '<li>Occlude for <b>20 to 25 seconds</b> (about 10 efforts) while coaching. Each exhalation through the valve lowers lung volume, so efforts start closer to residual volume and get stronger.</li>' +
+        '<li>Record the <b>most negative</b> pressure. Repeat up to 3 times with rest, and keep the best.</li></ol>' +
+        '<div class="bs-pearl">Maximal values were not reached until about 10 efforts or 20 seconds after occlusion (Marini 1986). Release early and you underestimate strength.</div>' +
+        '<h3 style="margin-top:12px">Interpreting it</h3><ul>' +
+        '<li><b>Healthy adults:</b> usually stronger than −80 cmH₂O.</li>' +
+        '<li><b>Weaning:</b> weaker than −20 to −30 cmH₂O suggests inspiratory muscle weakness, and a MIP weaker than −30 at extubation has been linked to extubation failure. On its own, it is a poor predictor of weaning success: pair it with an SBT.</li>' +
+        '<li><b>Neuromuscular disease (20/30/40 rule):</b> VC &lt; 20 mL/kg, MIP weaker than −30 cmH₂O, MEP &lt; 40 cmH₂O, or a fall of more than 30% in any of them predicts progression to respiratory failure in Guillain-Barré (Lawn 2001).</li></ul>' +
+        '<div class="bs-pearl">NIF is effort-dependent: sedation, delirium, pain and poor coaching all make it look weak. A ventilator NIF measured from PEEP starts above residual volume and also reads low.</div></div>' +
+      '</div>' +
+      '<p class="bs-ref">Marini JJ, et al. J Crit Care 1986;1:32-38. Lawn ND, et al. Arch Neurol 2001;58:893-898. Patient values are teaching examples.</p>';
+    el.onclick = function (e) {
+      var p = e.target.closest('[data-pt]'); if (p) { stop(true); st.pt = p.dataset.pt; $$('#nifPts .chipb').forEach(function (x) { x.classList.toggle('on', x === p); }); reset(); return; }
+      var v = e.target.closest('#nifValve [data-v]'); if (v) { stop(true); st.valve = v.dataset.v; $$('#nifValve button').forEach(function (x) { x.classList.toggle('on', x === v); }); reset(); return; }
+      var s = e.target.closest('#nifSpd [data-s]'); if (s) { st.speed = +s.dataset.s; $$('#nifSpd button').forEach(function (x) { x.classList.toggle('on', x === s); }); return; }
+      if (e.target.id === 'nifGo') start();
+      if (e.target.id === 'nifStop') stop(false);
+    };
+    reset();
+  }
+  function reset() { run = null; $('#nifNote').textContent = PTS[st.pt].note; $('#nifMsg').innerHTML = ''; $('#nifGo').disabled = false; $('#nifStop').disabled = true; $('#nifGo').textContent = 'Occlude and coach: “Pull in hard!”'; draw(); }
+  function start() {
+    rnd = mulberry(Math.floor(Math.random() * 1e6) + 1);
+    run = { ef: plan(), t: 0, S: [], best: 0, bestT: 0, on: true, last: performance.now(), n: 0 };
+    $('#nifGo').disabled = true; $('#nifStop').disabled = false; $('#nifMsg').innerHTML = ''; tone(520, 0.08, 'sine', 0.05);
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+  }
+  function tick(now) {
+    if (!run || !run.on) return;
+    var dt = Math.min(0.1, (now - run.last) / 1000) * st.speed; run.last = now;
+    for (var k = 0; k < 6; k++) {
+      run.t += dt / 6; var P = pAt(run, run.t); run.S.push({ t: run.t, P: P });
+      if (P < run.best) { run.best = P; run.bestT = run.t; }
+    }
+    var n = 0; run.ef.forEach(function (e) { if (run.t > e.t0 + 0.2) n++; }); if (n > run.n) { run.n = n; tone(300 + Math.min(500, -run.best * 4), 0.05, 'triangle', 0.025); }
+    if (run.t >= 30) { stop(false); return; }
+    draw(); raf = requestAnimationFrame(tick);
+  }
+  function stop(silent) {
+    cancelAnimationFrame(raf);
+    if (!run || !run.on) return; run.on = false;
+    if ($('#nifGo')) { $('#nifGo').disabled = false; $('#nifGo').textContent = 'Measure again'; $('#nifStop').disabled = true; }
+    if (silent) return;
+    tone(880, 0.1, 'sine', 0.05); tone(1320, 0.14, 'sine', 0.04, 0.08);
+    draw(); interpret();
+  }
+  function interpret() {
+    var v = -run.best, p = PTS[st.pt], out = [], early = run.t < 18 && run.n < 8;
+    if (early) out.push(['mid', '<b>Released at ' + fmt(run.t, 0) + ' s after ' + run.n + ' effort' + (run.n === 1 ? '' : 's') + '.</b> The value is probably an underestimate: maximal pressures usually need about 10 efforts or 20 seconds.']);
+    if (st.valve === 'occ' && !early) out.push(['mid', '<b>Simple occlusion</b> holds the patient at end-expiratory volume, so efforts start from a higher lung volume and read weaker than with a one-way valve. Try the one-way valve and compare.']);
+    if (p.sed) out.push(['mid', '<b>The effort, not the muscle, is weak.</b> A sedated patient who cannot follow commands gives a falsely low NIF. Repeat when awake before you call it weakness.']);
+    var cls = v < 20 ? 'bad' : v < 30 ? 'mid' : 'good';
+    var txt = v < 20 ? 'Severe inspiratory muscle weakness. This patient is unlikely to sustain unassisted breathing.' : v < 30 ? 'Borderline (between −20 and −30 cmH₂O): weak inspiratory muscles. Weaning may fail; look for reversible causes.' : 'Inspiratory strength is adequate. This supports readiness to wean but does not predict success on its own: do an SBT.';
+    if (st.pt === 'gbs' && v < 30) txt = 'Weaker than −30 cmH₂O: one of the 20/30/40 thresholds in Guillain-Barré. Monitor in the ICU, check VC and MEP, and plan an elective intubation rather than waiting for hypercapnia.';
+    out.push([cls, '<b>NIF ' + fmt(run.best, 0) + ' cmH₂O.</b> ' + txt]);
+    $('#nifMsg').innerHTML = out.map(function (x) { return msg(x[0], x[1]); }).join('');
+  }
+  function draw() {
+    var cv = $('#nifCv'); if (!cv) return;
+    var p = PTS[st.pt], lo = -Math.max(50, Math.ceil(p.mip * 1.12 / 10) * 10);
+    var g = sizeCv(cv), c = g.c, A = axes(c, g.W, g.H, [0, 30], [lo, 10], { xl: 'Time after occlusion (s)', yl: 'Airway pressure (cmH₂O)', stx: 5 });
+    c.fillStyle = 'rgba(255,84,112,0.07)'; c.fillRect(A.x0, A.sy(0), A.pw, A.sy(-20) - A.sy(0));
+    hline(c, A, -20, 'rgba(255,84,112,.75)', '−20');
+    hline(c, A, -30, 'rgba(255,179,64,.75)', '−30');
+    c.fillStyle = 'rgba(160,190,215,.08)'; c.fillRect(A.sx(20), A.y0, A.sx(25) - A.sx(20), A.ph);
+    c.fillStyle = 'rgba(160,190,215,.55)'; c.font = '600 10px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText('20–25 s', A.sx(22.5), A.y0 + 3);
+    if (run && run.S.length) {
+      c.strokeStyle = '#ffc94a'; c.lineWidth = 2.2; c.lineJoin = 'round'; c.beginPath();
+      run.S.forEach(function (s, i) { var X = A.sx(s.t), Y = A.sy(Math.max(lo, Math.min(10, s.P))); if (i) c.lineTo(X, Y); else c.moveTo(X, Y); }); c.stroke();
+      if (run.best < -1) {
+        c.setLineDash([3, 3]); c.strokeStyle = 'rgba(232,239,246,.7)'; c.lineWidth = 1; c.beginPath(); c.moveTo(A.x0, A.sy(run.best)); c.lineTo(A.x0 + A.pw, A.sy(run.best)); c.stroke(); c.setLineDash([]);
+        c.fillStyle = '#fff'; c.beginPath(); c.arc(A.sx(run.bestT), A.sy(run.best), 4, 0, 7); c.fill();
+        c.font = '700 12px "Saira Semi Condensed", sans-serif'; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('NIF ' + fmt(run.best, 0), A.sx(run.bestT) + 7, A.sy(run.best) + 3);
+      }
+    } else {
+      c.fillStyle = 'rgba(184,198,212,.6)'; c.font = '600 13px "IBM Plex Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('Press “Occlude and coach” to start the maneuver', A.x0 + A.pw / 2, A.sy(lo / 2));
+    }
+    var now = run && run.S.length ? run.S[run.S.length - 1].P : 0;
+    var bestCls = !run || run.best > -1 ? '' : (-run.best < 20 ? 'warn' : -run.best < 30 ? 'amb' : 'ok');
+    $('#nifRead').innerHTML = '<div><span>Paw now</span><b>' + fmt(now, 0) + '<small>cmH₂O</small></b></div>' +
+      '<div><span>NIF (best)</span><b class="' + bestCls + '">' + (run && run.best < -1 ? fmt(run.best, 0) : '—') + '<small>cmH₂O</small></b></div>' +
+      '<div><span>Time</span><b>' + fmt(run ? run.t : 0, 0) + '<small>s</small></b></div>' +
+      '<div><span>Efforts</span><b>' + (run ? run.n : 0) + '</b></div>';
+  }
+  return { render: render, draw: draw, stop: function (s) { stop(s); } };
+})();
+
+/* ═════════════ 3 · VITAL CAPACITY ═════════════ */
+var VC = (function () {
+  var PBW = 70;
+  var PTS = {
+    healthy: { label: 'Healthy adult', rv: 1.6, frc: 3.0, times: [{ t: 'Today', vc: 4.8 }], sup: 0.06, note: '175 cm man, PBW 70 kg.' },
+    gbs: { label: 'Guillain-Barré (serial)', rv: 1.7, frc: 2.6, times: [{ t: 'Day 1 · 08:00', vc: 2.95 }, { t: 'Day 1 · 20:00', vc: 2.6 }, { t: 'Day 2 · 08:00', vc: 2.05 }, { t: 'Day 2 · 20:00', vc: 1.55 }, { t: 'Day 3 · 08:00', vc: 1.05 }], sup: 0.14, note: 'Ascending weakness. Measure every 8 to 12 hours and trend it.' },
+    diaph: { label: 'Bilateral diaphragm weakness', rv: 1.8, frc: 2.4, times: [{ t: 'Clinic', vc: 3.2 }], sup: 0.36, note: 'Orthopnea for months. Compare sitting with supine.' }
+  };
+  var st = { pt: 'gbs', ti: 0, pos: 'sit', seal: 'good' }, log = [], anim = null, raf = null;
+  function render(el) {
+    el.innerHTML = head('Bedside mechanics', 'Vital capacity',
+      'Vital capacity (VC) is the largest volume a patient can breathe out after the deepest possible breath in: total lung capacity minus residual volume. At the bedside it is a quick, repeatable measure of respiratory muscle reserve, which is why it is trended every few hours in neuromuscular weakness.') +
+      '<div class="bs-grid">' +
+      '<div class="bs-card"><h3>Bedside spirometer <small id="vcNote"></small></h3><div class="bs-chips" id="vcPts">' +
+        Object.keys(PTS).map(function (k) { return '<button class="chipb' + (st.pt === k ? ' on' : '') + '" type="button" data-pt="' + k + '">' + PTS[k].label + '</button>'; }).join('') + '</div>' +
+        '<div class="bs-row" id="vcTimesRow"></div>' +
+        '<div class="bs-cv" style="height:280px"><canvas id="vcCv" aria-label="Volume-time trace of the vital capacity maneuver"></canvas></div>' +
+        '<div class="bs-row"><div class="seg" id="vcPos" role="group" aria-label="Position"><button data-v="sit"' + (st.pos === 'sit' ? ' class="on"' : '') + '>Sitting</button><button data-v="sup"' + (st.pos === 'sup' ? ' class="on"' : '') + '>Supine</button></div>' +
+        '<div class="seg" id="vcSeal" role="group" aria-label="Mouth seal"><button data-v="good"' + (st.seal === 'good' ? ' class="on"' : '') + '>Good seal</button><button data-v="poor"' + (st.seal === 'poor' ? ' class="on"' : '') + '>Poor seal (facial weakness)</button></div></div>' +
+        '<div class="bs-row"><button class="btn pri" type="button" id="vcGo">“Deep breath in… now blow it all out!”</button></div>' +
+        '<div class="bs-read" id="vcRead"></div><div id="vcMsg"></div></div>' +
+      '<div class="bs-card"><h3>Measurements <small>trend · PBW 70 kg</small></h3><div class="bs-cv" style="height:190px"><canvas id="vcTrend" aria-label="Vital capacity trend in mL/kg"></canvas></div>' +
+        '<div id="vcLog"></div>' +
+        '<h3 style="margin-top:14px">How to measure it</h3><ol>' +
+        '<li>Sit the patient upright. Nose clip, and a tight seal: use a face mask or flanged mouthpiece if the face is weak.</li>' +
+        '<li>“Breathe all the way in… now blow out all the way, as long as you can.” A slow maneuver is fine.</li>' +
+        '<li>Take the best of three. On the ventilator, briefly drop the support and read the exhaled volume after a maximal breath.</li></ol>' +
+        '<h3 style="margin-top:12px">Interpreting it</h3><ul>' +
+        '<li><b>Normal:</b> about 65 to 75 mL/kg.</li>' +
+        '<li><b>Weaning:</b> the classic threshold for unassisted breathing is more than 10 to 15 mL/kg.</li>' +
+        '<li><b>Neuromuscular weakness:</b> below 20 mL/kg, or a fall of more than 30%, predicts respiratory failure in Guillain-Barré (20/30/40 rule); at about 15 mL/kg, intubation is usually needed.</li>' +
+        '<li><b>Sitting vs supine:</b> a supine fall of more than 25% suggests diaphragm weakness.</li></ul>' +
+        '<div class="bs-pearl">Trend it, don’t wait for the gas. In neuromuscular failure, the PaCO₂ stays normal until late; by the time it rises, the patient is close to arrest. A quick bedside proxy: being unable to count to 20 in one breath means VC is markedly reduced.</div></div>' +
+      '</div>' +
+      '<p class="bs-ref">Lawn ND, et al. Arch Neurol 2001;58:893-898. Sahn SA, Lakshminarayan S. Chest 1973;63:1002-1005. Fromageot C, et al. Arch Phys Med Rehabil 2001;82:123-128. Patient values are teaching examples.</p>';
+    el.onclick = function (e) {
+      var p = e.target.closest('[data-pt]'); if (p) { st.pt = p.dataset.pt; st.ti = 0; log = []; anim = null; $$('#vcPts .chipb').forEach(function (x) { x.classList.toggle('on', x === p); }); refresh(); return; }
+      var t = e.target.closest('[data-ti]'); if (t) { st.ti = +t.dataset.ti; anim = null; refresh(); return; }
+      var ps = e.target.closest('#vcPos [data-v]'); if (ps) { st.pos = ps.dataset.v; $$('#vcPos button').forEach(function (x) { x.classList.toggle('on', x === ps); }); anim = null; draw(); return; }
+      var sl = e.target.closest('#vcSeal [data-v]'); if (sl) { st.seal = sl.dataset.v; $$('#vcSeal button').forEach(function (x) { x.classList.toggle('on', x === sl); }); return; }
+      if (e.target.id === 'vcGo') go();
+    };
+    refresh();
+  }
+  function refresh() {
+    var P = PTS[st.pt];
+    $('#vcNote').textContent = P.note;
+    $('#vcTimesRow').innerHTML = P.times.length > 1 ? '<div class="seg" role="group" aria-label="When">' + P.times.map(function (x, i) { return '<button data-ti="' + i + '"' + (i === st.ti ? ' class="on"' : '') + '>' + x.t + '</button>'; }).join('') + '</div>' : '';
+    $('#vcMsg').innerHTML = ''; $('#vcGo').disabled = false; draw(); drawLog();
+  }
+  function trueVC() { var P = PTS[st.pt]; return P.times[st.ti].vc * (st.pos === 'sup' ? 1 - P.sup : 1); }
+  function go() {
+    if (raf) return;
+    var P = PTS[st.pt], vc = trueVC(), meas = vc * (st.seal === 'poor' ? 0.7 + Math.random() * 0.06 : 1) * (0.98 + Math.random() * 0.04);
+    var rv = P.rv, tlc = rv + vc, frc = Math.min(P.frc - (st.pos === 'sup' ? 0.4 : 0), rv + vc * 0.45);
+    var rvM = tlc - meas;                        // with a leak, part of the exhaled volume never reaches the sensor
+    anim = { t: 0, rv: rv, frc: frc, tlc: tlc, vc: vc, meas: meas, rvM: rvM, last: performance.now(), done: false };
+    $('#vcGo').disabled = true; $('#vcMsg').innerHTML = '';
+    raf = requestAnimationFrame(step);
+  }
+  function volAt(a, t) {
+    var vt = Math.min(0.45, (a.tlc - a.frc) * 0.5);
+    if (t < 4) return a.frc + vt * 0.5 * (1 - Math.cos(2 * Math.PI * t / 2));
+    if (t < 6) { var x = (t - 4) / 2; return a.frc + (a.tlc - a.frc) * (1 - Math.pow(1 - x, 2.2)); }
+    if (t < 6.4) return a.tlc;
+    var y = t - 6.4; return a.rvM + (a.tlc - a.rvM) * Math.exp(-y / 0.9);
+  }
+  function step(now) {
+    var a = anim; if (!a || !$('#vcCv')) { raf = null; return; }
+    a.t += Math.min(0.1, (now - a.last) / 1000) * 1.6; a.last = now;
+    if (a.t >= 11) { a.t = 11; a.done = true; raf = null; finish(); draw(); return; }
+    draw(); raf = requestAnimationFrame(step);
+  }
+  function finish() {
+    $('#vcGo').disabled = false;
+    var a = anim, P = PTS[st.pt];
+    var row = { pt: st.pt, when: P.times[st.ti].t, ti: st.ti, pos: st.pos, seal: st.seal, vc: a.meas, kg: a.meas * 1000 / PBW };
+    log.push(row); tone(880, 0.1, 'sine', 0.05); tone(1320, 0.14, 'sine', 0.04, 0.08);
+    var base = log.filter(function (r) { return r.pos === 'sit' && r.seal === 'good'; })[0];
+    var out = [];
+    if (st.seal === 'poor') out.push(['mid', '<b>Poor seal.</b> Air leaks around the mouthpiece, so this VC reads low. With facial weakness, use a face mask or a flanged mouthpiece and repeat.']);
+    var same = log.filter(function (r) { return r.ti === row.ti && r.seal === 'good' && r.pos !== row.pos; }).slice(-1)[0];
+    if (same && row.seal === 'good') { var sit = row.pos === 'sit' ? row : same, sup = row.pos === 'sup' ? row : same, drop = (1 - sup.vc / sit.vc) * 100; out.push([drop > 25 ? 'bad' : drop > 10 ? 'mid' : 'good', '<b>Supine VC is ' + fmt(drop, 0) + '% lower than sitting.</b> ' + (drop > 25 ? 'A fall of more than 25% suggests diaphragm weakness: the abdominal contents push the weak diaphragm up when the patient lies flat.' : drop > 10 ? 'More than the usual small fall (under about 10%), but below the 25% that suggests significant diaphragm weakness. Repeat it as the disease evolves.' : 'A small fall (under about 10%) is normal.')]); }
+    if (base && base !== row && row.seal === 'good' && row.pos === 'sit') { var fall = (1 - row.vc / base.vc) * 100; if (fall > 30) out.push(['bad', '<b>Down ' + fmt(fall, 0) + '% from the first measurement (' + base.when + ').</b> A fall of more than 30% predicts progression to ventilatory failure.']); }
+    var kg = row.kg;
+    if (kg <= 15) out.push(['bad', '<b>VC ' + fmt(kg, 0) + ' mL/kg.</b> At about 15 mL/kg or less, intubation is usually needed in neuromuscular respiratory failure. Do it now, electively, before the patient tires.']);
+    else if (kg < 20) out.push(['bad', '<b>VC ' + fmt(kg, 0) + ' mL/kg: below 20 (20/30/40 rule).</b> ICU monitoring and a plan for elective intubation. Check NIF and MEP too.']);
+    else if (kg < 50) out.push(['mid', '<b>VC ' + fmt(kg, 0) + ' mL/kg.</b> Reduced, but above the 20 mL/kg threshold. The trend matters more than any single value: repeat every few hours.']);
+    else out.push(['good', '<b>VC ' + fmt(kg, 0) + ' mL/kg.</b> Normal is about 65 to 75 mL/kg.']);
+    $('#vcMsg').innerHTML = out.map(function (x) { return msg(x[0], x[1]); }).join('');
+    drawLog();
+  }
+  function draw() {
+    var cv = $('#vcCv'); if (!cv) return;
+    var P = PTS[st.pt], vc = trueVC(), rv = P.rv, tlc = rv + vc, frc = Math.min(P.frc - (st.pos === 'sup' ? 0.4 : 0), rv + vc * 0.45), vtb = Math.min(0.45, (tlc - frc) * 0.5);
+    var ymax = Math.max(4, Math.ceil(rv + P.times[0].vc + 0.6));
+    var g = sizeCv(cv), c = g.c, A = axes(c, g.W, g.H, [0, 11], [0, ymax], { xl: 'Time (s)', yl: 'Lung volume (L)', stx: 1, sty: ymax > 5 ? 1 : 0.5, padR: 110 });
+    var a = anim;
+    // lung-volume bar
+    var bx = A.x0 + A.pw + 22, bw = 30;
+    function seg(y0, y1, col, lab) { c.fillStyle = col; c.fillRect(bx, A.sy(y1), bw, A.sy(y0) - A.sy(y1)); c.fillStyle = '#b8c6d4'; c.font = '600 10px "IBM Plex Mono", monospace'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(lab, bx + bw + 5, (A.sy(y0) + A.sy(y1)) / 2); }
+    seg(0, rv, 'rgba(120,140,160,.45)', 'RV');
+    seg(rv, frc, 'rgba(110,200,255,.35)', 'ERV');
+    seg(frc, frc + vtb, 'rgba(123,227,107,.55)', 'VT');
+    seg(frc + vtb, tlc, 'rgba(63,224,208,.25)', 'IRV');
+    c.strokeStyle = 'rgba(200,215,230,.5)'; c.strokeRect(bx + .5, A.sy(tlc) + .5, bw, A.sy(0) - A.sy(tlc));
+    c.fillStyle = '#e8eff6'; c.font = '700 11px "Saira Semi Condensed", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText('TLC ' + fmt(tlc, 1) + ' L', bx + bw / 2, A.sy(tlc) - 3);
+    if (!a) {
+      c.fillStyle = 'rgba(184,198,212,.6)'; c.font = '600 13px "IBM Plex Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('Coach the patient to start the maneuver', A.x0 + A.pw / 2, A.sy(3.5)); drawRead(null); return;
+    }
+    c.strokeStyle = '#7be36b'; c.lineWidth = 2.4; c.lineJoin = 'round'; c.beginPath();
+    for (var t = 0; t <= a.t; t += 0.03) { var X = A.sx(t), Y = A.sy(volAt(a, t)); if (t) c.lineTo(X, Y); else c.moveTo(X, Y); } c.stroke();
+    if (a.done) {
+      hline(c, A, a.tlc, 'rgba(63,224,208,.6)', 'max inspiration', null, true);
+      hline(c, A, a.rvM, 'rgba(255,201,74,.6)', 'end of exhalation', null, true, true);
+      var x = A.sx(9.6); c.strokeStyle = '#ffc94a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, A.sy(a.tlc)); c.lineTo(x, A.sy(a.rvM)); c.moveTo(x - 5, A.sy(a.tlc)); c.lineTo(x + 5, A.sy(a.tlc)); c.moveTo(x - 5, A.sy(a.rvM)); c.lineTo(x + 5, A.sy(a.rvM)); c.stroke();
+      c.fillStyle = '#ffc94a'; c.font = '700 13px "Saira Semi Condensed", sans-serif'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText('VC ' + fmt(a.meas, 2) + ' L', x - 8, A.sy((a.tlc + a.rvM) / 2));
+    }
+    drawRead(a.done ? a.meas : null);
+  }
+  function drawRead(v) {
+    var kg = v == null ? null : v * 1000 / PBW, cls = kg == null ? '' : kg <= 15 ? 'warn' : kg < 20 ? 'warn' : kg < 50 ? 'amb' : 'ok';
+    var base = log.filter(function (r) { return r.pos === st.pos && r.seal === 'good'; })[0], ch = v != null && base ? (v / base.vc - 1) * 100 : null;
+    $('#vcRead').innerHTML = '<div><span>VC</span><b>' + fmt(v, 2) + '<small>L</small></b></div><div><span>Per kg PBW</span><b class="' + cls + '">' + fmt(kg, 0) + '<small>mL/kg</small></b></div>' +
+      '<div><span>vs first</span><b class="' + (ch != null && ch < -30 ? 'warn' : '') + '">' + (ch == null ? '—' : (ch > 0 ? '+' : '') + fmt(ch, 0)) + '<small>%</small></b></div><div><span>Position</span><b style="font-size:17px">' + (st.pos === 'sit' ? 'Sitting' : 'Supine') + '</b></div>';
+  }
+  function drawLog() {
+    var lg = $('#vcLog'); if (!lg) return;
+    lg.innerHTML = log.length ? '<table class="bs-tbl"><thead><tr><th>When</th><th>Position</th><th>VC</th><th>mL/kg</th></tr></thead><tbody>' + log.map(function (r) {
+      return '<tr><td>' + r.when + '</td><td>' + (r.pos === 'sit' ? 'sitting' : 'supine') + (r.seal === 'poor' ? ' · poor seal' : '') + '</td><td>' + fmt(r.vc, 2) + ' L</td><td class="' + (r.kg < 20 ? 'warn' : r.kg < 50 ? 'amb' : '') + '">' + fmt(r.kg, 0) + '</td></tr>';
+    }).join('') + '</tbody></table>' : '<p class="bs-ref" style="margin:8px 0 0">Each measurement you take is logged here and plotted above.</p>';
+    var cv = $('#vcTrend'); if (!cv) return;
+    var g = sizeCv(cv), c = g.c, n = Math.max(5, log.length), A = axes(c, g.W, g.H, [0.5, n + 0.5], [0, 80], { xl: 'Measurement #', yl: 'mL/kg', stx: 1, sty: 20, padB: 30 });
+    hline(c, A, 20, 'rgba(255,179,64,.8)', '20 mL/kg'); hline(c, A, 15, 'rgba(255,84,112,.85)', '15 mL/kg');
+    c.fillStyle = 'rgba(98,224,138,.06)'; c.fillRect(A.x0, A.sy(75), A.pw, A.sy(65) - A.sy(75));
+    c.fillStyle = 'rgba(98,224,138,.55)'; c.font = '600 10px "IBM Plex Mono", monospace'; c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillText('normal 65–75', A.x0 + 4, A.sy(75) - 1);
+    var sitP = log.map(function (r, i) { return { i: i + 1, r: r }; });
+    c.strokeStyle = '#7be36b'; c.lineWidth = 1.5; c.beginPath(); var first = true;
+    sitP.forEach(function (o) { if (o.r.pos !== 'sit' || o.r.seal !== 'good') return; var X = A.sx(o.i), Y = A.sy(o.r.kg); if (first) { c.moveTo(X, Y); first = false; } else c.lineTo(X, Y); }); c.stroke();
+    sitP.forEach(function (o) { c.fillStyle = o.r.seal === 'poor' ? '#ff9d5c' : o.r.pos === 'sup' ? '#e98bff' : '#7be36b'; c.beginPath(); c.arc(A.sx(o.i), A.sy(Math.min(80, o.r.kg)), 4.5, 0, 7); c.fill(); });
+  }
+  return { render: render, draw: function () { draw(); drawLog(); } };
+})();
+
+window.VLBedside = {
+  show: function () { visible = true; if (!built) build(); open(cur); },
+  hide: function () { visible = false; NIF.stop(true); }
+};
+if (!box.hidden) window.VLBedside.show();   // opened straight from #bedside
 })();
 
 </script>
