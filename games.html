@@ -191,10 +191,7 @@ footer a{text-decoration:none;color:var(--ink2)}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-<a class="brand" href="/" aria-label="Boardside Reviews home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="#fff" stroke="#0B2545" stroke-width="7"/><path fill="#0B2545" d="M35.326,27.0 H51.38 A11.5,11.5 0 0 1 51.38,50 H43.008 V73.0 H35.326 Q34.59,73.0 34.59,72.264 V27.736 Q34.59,27.0 35.326,27.0 Z"/><path fill="#0D7070" d="M43.008,50 H53.91 A11.5,11.5 0 0 1 53.91,73.0 H43.008 Z"/></svg><span><b>Board<i>side</i></b> Reviews<sup style="font-size:.5em;font-weight:600;vertical-align:super;line-height:0;margin-left:1px">&trade;</sup></span></a>
-<nav aria-label="Main"><a class="nav-home" href="/">Home</a><a href="qbank.html">Question Bank</a><a href="leaderboard.html">Leaderboard</a><a class="btn" id="login-btn" href="qbank.html?login=games">Login</a></nav>
-</div></header>
+<script src="site-nav.js"></script>
 
 <main>
 <section class="hero"><div class="wrap">
@@ -364,39 +361,5 @@ footer a{text-decoration:none;color:var(--ink2)}
 <script src="lb-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
 <script src="lb.js"></script>
-<script>
-// Signed in? Swap "Login" for "Welcome, Dr. [Last Name]" with the account menu (same as the homepage).
-(function(){
-  if(!window.BLB||!BLB.enabled) return;
-  var login=document.getElementById('login-btn'); if(!login) return;
-  var box=null;
-  function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
-  function render(u){
-    var md=u&&u.user_metadata||{};
-    if(box){box.remove();box=null}
-    if(!u||!md.account_ready){login.hidden=false;return}
-    login.hidden=true;
-    var last=String(md.last_name||'').trim();
-    box=document.createElement('div');box.className='acct';
-    var ini=(last||md.first_name||u.email||'?').trim().charAt(0).toUpperCase();
-    box.innerHTML='<button class="acct-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu'+(last?' for Dr. '+esc(last):'')+'"><span class="acct-txt">'+(last?'<span class="acct-w">Welcome, </span>Dr. '+esc(last):'Welcome')+'</span><span class="acct-ini" aria-hidden="true">'+esc(ini)+'</span><span class="acct-caret" aria-hidden="true">&#9662;</span></button>'+
-      '<div class="acct-menu" role="menu" hidden><div class="acct-who">'+(last?'<span class="acct-name">Dr. '+esc(last)+'</span>':'')+esc(u.email||'')+'</div>'+
-      '<a role="menuitem" class="acct-item" href="qbank.html"><b>Question Bank</b><small>Go to your questions</small></a>'+
-      '<a role="menuitem" class="acct-item" href="qbank.html?account=profile"><b>Profile info</b><small>Name, mailing list, delete account</small></a>'+
-      '<a role="menuitem" class="acct-item" href="qbank.html?account=password"><b>Change password</b></a>'+
-      '<a role="menuitem" class="acct-item" href="qbank.html?account=billing"><b>Manage billing</b><small>Purchases, receipts and cards</small></a>'+
-      '<button role="menuitem" type="button" class="acct-item acct-out"><b>Sign out</b></button></div>';
-    login.insertAdjacentElement('afterend',box);
-    var btn=box.querySelector('.acct-btn'),menu=box.querySelector('.acct-menu');
-    function close(){menu.hidden=true;btn.setAttribute('aria-expanded','false')}
-    btn.addEventListener('click',function(){var o=menu.hidden;menu.hidden=!o;btn.setAttribute('aria-expanded',String(o));if(o){var f=menu.querySelector('[role=menuitem]');if(f)f.focus()}});
-    document.addEventListener('mousedown',function(e){if(box&&!box.contains(e.target))close()});
-    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!menu.hidden){close();btn.focus()}});
-    box.querySelector('.acct-out').addEventListener('click',async function(){close();await BLB.signOut();render(null)});
-  }
-  BLB.user().then(render);
-  BLB.onAuth(function(){BLB.user().then(render)});
-})();
-</script>
 </body>
 </html>
