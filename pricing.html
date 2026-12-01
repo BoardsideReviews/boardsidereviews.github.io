@@ -76,7 +76,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:2
 .tile b{font-size:18px;font-weight:700}
 .tile span{font-size:15px;line-height:22px;color:var(--muted)}
 table{width:100%;border-collapse:collapse;font-size:16px;min-width:560px}
-.cmp{table-layout:fixed;min-width:720px;font-size:15px}
+.cmp{table-layout:fixed;min-width:560px;font-size:15px}
 .cmp th,.cmp td{padding:16px 14px;line-height:21px;vertical-align:middle;text-align:center;border-bottom:1px solid var(--line)}
 .cmp thead th{color:var(--navy);font-weight:700;font-size:15px;background:#fff}
 .cmp tbody th{text-align:left;color:var(--muted);font-weight:600}
@@ -113,21 +113,7 @@ footer .links a{color:var(--ink2);text-decoration:none}
 </style>
 </head>
 <body>
-<header>
-<div class="wrap">
-<a class="logo" href="index.html" aria-label="Boardside Reviews home">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="44" height="44" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="#fff" stroke="#0B2545" stroke-width="7"/><path fill="#0B2545" d="M35.326,27.0 H51.38 A11.5,11.5 0 0 1 51.38,50 H43.008 V73.0 H35.326 Q34.59,73.0 34.59,72.264 V27.736 Q34.59,27.0 35.326,27.0 Z"/><path fill="#0D7070" d="M43.008,50 H53.91 A11.5,11.5 0 0 1 53.91,73.0 H43.008 Z"/></svg>
-<span class="disp"><b style="font-weight:800">Board<span style="color:#0d7070;font-size:inherit">side</span></b> Reviews</span>
-</a>
-<nav class="navlinks" aria-label="Main">
-<a href="index.html">Home</a>
-<a href="pricing.html" aria-current="page">Pricing</a>
-<a href="qbank.html">Question Bank</a>
-<a href="games.html">Gamified Learning</a>
-</nav>
-<a class="login" href="qbank.html?login">Login</a>
-</div>
-</header>
+<script src="site-nav.js"></script>
 
 <div class="soon" role="note"><b>Opening January 2027.</b> These are our launch prices. Checkout opens the day we launch.</div>
 
@@ -203,24 +189,23 @@ footer .links a{color:var(--ink2);text-decoration:none}
 <div class="wrap" style="padding-top:64px;padding-bottom:64px;display:flex;flex-direction:column;gap:24px">
 <div style="display:flex;flex-direction:column;gap:8px">
 <div class="label" style="color:var(--teal)">How Boardside compares</div>
-<h2 class="disp" style="margin:0;font-size:30px;line-height:36px;font-weight:800;letter-spacing:-.02em">The only one with a printed book, at a resident's price</h2>
+<h2 class="disp" style="margin:0;font-size:30px;line-height:36px;font-weight:800;letter-spacing:-.02em">Built for residents. Priced for residents.</h2>
 </div>
 <div style="overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff">
 <table class="cmp">
-<colgroup><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"></colgroup>
-<thead><tr><th scope="col"><span class="sr">Feature</span></th><th scope="col" class="bs">Boardside</th><th scope="col">UWorld ABIM</th><th scope="col">ACP MKSAP</th><th scope="col">Awesome Review</th></tr></thead>
+<colgroup><col style="width:30%"><col style="width:35%"><col style="width:35%"></colgroup>
+<thead><tr><th scope="col"><span class="sr">Feature</span></th><th scope="col" class="bs">Boardside</th><th scope="col">Typical question banks</th></tr></thead>
 <tbody>
-<tr><th scope="row">Price</th><td class="bs"><b>$89.99</b> · 6 months</td><td>From $499 · 90 days</td><td>$415/yr · ACP members</td><td>Not posted</td></tr>
-<tr><th scope="row">Format</th><td class="bs">Question bank + book</td><td>Question bank</td><td>Question bank + text</td><td>Live course</td></tr>
-<tr><th scope="row">Questions</th><td class="bs">1,800+</td><td>1,200+</td><td>About 2,000</td><td>About 2,000</td></tr>
-<tr><th scope="row">Printed book</th><td class="bs"><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d7070" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>$79.99, free shipping</td><td>—</td><td>—</td><td>Course materials</td></tr>
-<tr><th scope="row">Group learning</th><td class="bs"><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d7070" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Live room sessions</td><td>—</td><td>Educator tracker</td><td>Live class</td></tr>
-<tr><th scope="row">Personalized flashcards</th><td class="bs"><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d7070" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Your missed questions</td><td>Spaced repetition</td><td>Adaptive flashcards</td><td>—</td></tr>
-<tr><th scope="row">Refund guarantee</th><td class="bs"><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d7070" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Full refund</td><td>Case by case</td><td>Free extra year</td><td>—</td></tr>
+<tr><th scope="row">Price</th><td class="bs"><b>$89.99</b> for 6 months</td><td>Often $400 or more</td></tr>
+<tr><th scope="row">Printed book</th><td class="bs"><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d7070" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>$79.99, free US shipping</td><td>Rarely offered</td></tr>
+<tr><th scope="row">Group learning</th><td class="bs"><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d7070" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Live room sessions</td><td>Usually not included</td></tr>
+<tr><th scope="row">Personalized flashcards</th><td class="bs"><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d7070" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Built from your missed questions</td><td>Varies</td></tr>
+<tr><th scope="row">Refund if you don't pass</th><td class="bs"><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d7070" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Full refund</td><td>Rare; often a free extension instead</td></tr>
+<tr><th scope="row">Prices posted publicly</th><td class="bs"><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d7070" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Yes, including programs</td><td>Programs often need a quote</td></tr>
 </tbody>
 </table>
 </div>
-<p style="margin:0;font-size:13px;line-height:19px;color:var(--muted)">— means not listed on their website. Based on each company's website and published coverage, November 2026; prices and features change, so check their sites for current details. All names are trademarks of their owners, who are not affiliated with Boardside Reviews.</p>
+<p style="margin:0;font-size:13px;line-height:19px;color:var(--muted)">"Typical" reflects popular internal medicine board review resources as of November 2026.</p>
 </div>
 </section>
 
