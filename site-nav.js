@@ -1,6 +1,6 @@
 // Boardside Reviews: the one shared top bar for every page except the question bank.
 // Put <script src="site-nav.js"></script> as the first thing inside <body>.
-// Game pages add data-mode="game" so the bar scrolls away instead of sticking.
+// Game pages do NOT load this bar: each game has its own header whose B logo goes back to games.html.
 // To add or rename a page in the menu, edit LINKS below; every page updates at once.
 (function () {
   var me = document.currentScript;
@@ -89,16 +89,29 @@
 
   var nav = document.getElementById('bs-nav');
   // Some pages pad or center their body; stretch the bar to the full window edge to edge.
-  function fit() {
+  // Phones fire "resize" every time the address bar slides in or out while scrolling. Only the
+  // height changes then, so skip it: re-fitting mid-scroll is what made the page jump.
+  // Measure with the bar briefly un-stuck, so a stuck bar (top 0 while scrolled) is never
+  // mistaken for a bar sitting lower on the page.
+  var fitW = -1;
+  function fit(force) {
+    var w = document.documentElement.clientWidth;
+    if (force !== true && w === fitW) return;
+    fitW = w;
+    var pos = nav.style.position;
+    nav.style.position = 'relative';
     nav.style.marginLeft = ''; nav.style.marginTop = ''; nav.style.width = '';
     var r = nav.getBoundingClientRect(), top = r.top + window.scrollY;
-    if (r.left > 0.5 || r.right < document.documentElement.clientWidth - 0.5) {
+    if (r.left > 0.5 || r.right < w - 0.5) {
       nav.style.marginLeft = (-r.left) + 'px';
-      nav.style.width = document.documentElement.clientWidth + 'px';
+      nav.style.width = w + 'px';
     }
     if (top > 0.5) nav.style.marginTop = (-top) + 'px';
+    nav.style.position = pos;
   }
-  fit(); window.addEventListener('resize', fit); window.addEventListener('load', fit);
+  fit(true);
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', function () { fit(true); });
   var tog = nav.querySelector('.bsn-toggle');
   var login = nav.querySelector('.bsn-login');
   function setOpen(o) { nav.classList.toggle('open', o); tog.setAttribute('aria-expanded', String(o)); tog.setAttribute('aria-label', o ? 'Close menu' : 'Open menu'); }
