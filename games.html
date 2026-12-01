@@ -12,7 +12,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gamified Learning | Boardside Reviews</title>
-<meta name="description" content="Free internal medicine games from Boardside Reviews: a daily medical crossword, a daily drug-price higher-or-lower game, a daily landmark-trial game, a daily endemic-disease map game, a daily medical word search, a 60-second ECG rhythm challenge, a night float simulator, ABG and hemodynamics challenges, a bug-drug game, CPAP titration, and a ventilator lab.">
+<meta name="description" content="Free internal medicine games from Boardside Reviews: a daily medical crossword, a daily drug-price higher-or-lower game, a daily endemic-disease map game, a daily medical word search, a 60-second ECG rhythm challenge, a night float simulator, ABG and hemodynamics challenges, a bug-drug game, CPAP titration, and a ventilator lab.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%20role%3D%22img%22%20aria-label%3D%22Boardside%20Reviews%20mark%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2242%22%20fill%3D%22%23fff%22%20stroke%3D%22%230B2545%22%20stroke-width%3D%227%22/%3E%3Cpath%20fill%3D%22%230B2545%22%20d%3D%22M35.326%2C27.0%20H51.38%20A11.5%2C11.5%200%200%201%2051.38%2C50%20H43.008%20V73.0%20H35.326%20Q34.59%2C73.0%2034.59%2C72.264%20V27.736%20Q34.59%2C27.0%2035.326%2C27.0%20Z%22/%3E%3Cpath%20fill%3D%22%230D7070%22%20d%3D%22M43.008%2C50%20H53.91%20A11.5%2C11.5%200%200%201%2053.91%2C73.0%20H43.008%20Z%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;700;800&family=Fraunces:opsz,wght@9..144,800&family=Fredoka:wght@600&family=IBM+Plex+Mono:wght@700&family=IBM+Plex+Sans:wght@600&family=JetBrains+Mono:wght@600;700&family=Libre+Franklin:wght@700&family=Newsreader:ital,opsz,wght@0,6..72,800;1,6..72,700&family=Archivo:wght@900&display=swap" rel="stylesheet">
@@ -162,20 +162,14 @@ footer a{text-decoration:none;color:var(--ink2)}
 .tt .hud span{background:rgba(255,255,255,.1);color:#e6ebff;border-radius:999px;padding:6px 10px}
 .tt .hud span.hot{color:#ffd166}
 .t-vent{background:#05090f}
+.t-ecmo{background:#05090f;background-image:radial-gradient(400px 160px at 80% 0,rgba(255,77,94,.16),transparent 70%)}
+.ecmo{color:#8c9daf;font:600 10px/1.2 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em}
+.ecmo .lab{display:flex;justify-content:space-between;margin-bottom:2px}
+.ecmo .lab b{color:#ff6b7a;font-weight:700}
 .vent{width:86%;display:flex;flex-direction:column;gap:8px;font:600 11px/1 'JetBrains Mono',ui-monospace,Menlo,monospace;color:#7e8ea3}
 .vent .lab{display:flex;justify-content:space-between}
 .vent .lab b{color:#ffc94a;font-weight:700}
 .vent .lab b.t{color:#3fe0d0}
-.t-te{background:#e9e3d6;background-image:radial-gradient(rgba(29,36,51,.06) 1px,transparent 1px);background-size:14px 14px}
-.te{width:82%;background:#fbf8f1;border-radius:4px;box-shadow:0 10px 22px rgba(29,36,51,.18);padding:12px 14px 12px;position:relative;transform:rotate(-1.5deg)}
-.te::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:repeating-linear-gradient(90deg,#1d2433 0 16px,transparent 16px 19px)}
-.te-j{display:flex;justify-content:space-between;font:italic 700 12px/1 Newsreader,Georgia,serif;color:#1d2433;border-bottom:1.5px solid #1d2433;padding:4px 0 6px}
-.te-j span{font:500 10px/1 'JetBrains Mono',monospace;font-style:normal;color:#6c7385}
-.te-n{font:800 22px/1 Newsreader,Georgia,serif;color:#1d2433;margin:9px 0 9px;letter-spacing:-.01em}
-.te-c{display:flex;gap:5px}
-.te-c i{flex:1;font:700 9px/1 'JetBrains Mono',monospace;font-style:normal;letter-spacing:.06em;text-align:center;border:1.5px solid currentColor;border-radius:4px;padding:5px 0 4px;background:#fff}
-.te-c i.p{color:#1f7a4d}.te-c i.u{color:#8a6a14}.te-c i.n{color:#b4312a}
-.te-stamp{position:absolute;right:10px;top:30px;font:700 13px/1 'JetBrains Mono',monospace;letter-spacing:.08em;color:#b4312a;border:2.5px solid #b4312a;border-radius:5px;padding:4px 7px 3px;transform:rotate(-12deg);background:rgba(251,248,241,.7)}
 .t-en{background:#0e2b3d;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:24px 24px}
 .en{width:88%;display:flex;flex-direction:column;align-items:center;gap:8px}
 .en-t{font:900 20px/1 Archivo,Inter,sans-serif;letter-spacing:.08em;color:#eef3f6;text-transform:uppercase}
@@ -250,16 +244,14 @@ footer a{text-decoration:none;color:var(--ink2)}
 <div class="play">Drop your pin<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></div></div>
 </a>
 
-<a class="card" href="trial-and-error.html">
-<div class="thumb t-te"><span class="badge">NEW · DAILY</span><div class="art te" aria-hidden="true">
-<div class="te-j">N Engl J Med<span>2009</span></div>
-<div class="te-n">NICE-SUGAR</div>
-<div class="te-c"><i class="p">POSITIVE</i><i class="u">NEUTRAL</i><i class="n">NEGATIVE</i></div>
-<span class="te-stamp">?</span>
+<a class="card" href="ecmo-lab.html">
+<div class="thumb t-ecmo"><span class="badge">NEW</span><div class="art ecmo" aria-hidden="true">
+<div class="lab"><span>ECMO FLOW</span><b>4.2 L/min</b></div>
+<svg viewBox="0 0 240 104" width="100%" height="104" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M60 26 C60 6 150 6 160 30" stroke="#ff4d5e" stroke-width="6"/><path d="M60 26 C60 6 150 6 160 30" stroke="rgba(255,255,255,.6)" stroke-width="2.5" stroke-dasharray="1.5 9"/><path d="M60 84 C60 104 170 104 188 74" stroke="#6b5cff" stroke-width="6"/><path d="M60 84 C60 104 170 104 188 74" stroke="rgba(255,255,255,.5)" stroke-width="2.5" stroke-dasharray="1.5 9"/><rect x="150" y="30" width="30" height="34" rx="5" fill="#d7263d" stroke="#3a4a5a" stroke-width="2"/><circle cx="190" cy="74" r="13" fill="#0e151c" stroke="#3a4a5a" stroke-width="2.5"/><path d="M190 64v20M180 74h20M183 67l14 14M197 67l-14 14" stroke="#6b7f93" stroke-width="1.6"/><rect x="40" y="26" width="40" height="58" rx="18" fill="#17212b" stroke="#2d3d4c" stroke-width="2"/><path d="M60 30v50" stroke="#ff4d5e" stroke-width="3"/><path d="M52 30v50" stroke="#6b5cff" stroke-width="3"/></svg>
 </div></div>
-<div class="body"><h2>Trial and Error</h2><p>One landmark trial a day from NEJM, JAMA, or The Lancet. Read the design, then call it: positive, neutral, or negative.</p>
-<div class="meta"><span>Daily trial</span><span>Day streak</span></div>
-<div class="play">Read today's trial<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></div></div>
+<div class="body"><h2>ECMO Lab</h2><p>A live ECMO simulator: configure VV, VA or V-AV, run the pump and sweep, and watch the patient and circuit respond. Cases show what the wrong ECMO does.</p>
+<div class="meta"><span>Simulator</span><span>14 cases</span></div>
+<div class="play">Open the lab<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></div></div>
 </a>
 
 <a class="card" href="vent-lab.html">
