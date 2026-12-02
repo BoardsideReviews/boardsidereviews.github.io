@@ -25,7 +25,7 @@
 :root{
   color-scheme:dark;
   --bg:#0a0e13; --bezel:#141a21; --bezel2:#1a222b; --edge:#28333f; --edge2:#364453; --screen:#05090f;
-  --ink:#e8eff6; --dim:#8c9daf; --dim2:#61717f; --teal:#3fe0d0; --teal2:#1fa99c; --amber:#ffb340; --red:#ff4d5e; --green:#62e08a; --vein:#5b7cff; --art:#ff4d5e; --gas:#9fe6ff;
+  --ink:#e8eff6; --dim:#8c9daf; --dim2:#61717f; --teal:#3fe0d0; --teal2:#1fa99c; --amber:#ffb340; --red:#ff4d5e; --green:#62e08a; --vein:#3d7dff; --art:#ff4d5e; --gas:#9fe6ff;
   --f-d:"Saira Semi Condensed","Arial Narrow",system-ui,sans-serif; --f-b:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --f-m:"IBM Plex Mono",ui-monospace,Menlo,monospace;
 }
 *{box-sizing:border-box}
@@ -73,7 +73,7 @@ button{font:inherit;color:inherit}
 .stage{position:relative;background:var(--screen);border-radius:14px;border:1px solid #000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),inset 0 0 50px rgba(0,0,0,.8);overflow:hidden}
 .stage svg{display:block;width:100%;height:auto}
 .legend{position:absolute;left:10px;bottom:8px;display:flex;align-items:center;gap:6px;font-family:var(--f-m);font-size:10.5px;color:var(--dim)}
-.legend i{display:block;width:110px;height:7px;border-radius:4px;background:linear-gradient(90deg,hsl(250,70%,38%),hsl(300,60%,40%),hsl(352,85%,52%))}
+.legend i{display:block;width:110px;height:7px;border-radius:4px;background:linear-gradient(90deg,hsl(216,80%,42%),hsl(216,82%,46%),hsl(334,82%,56%),hsl(352,86%,52%))}
 /* tiles */
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
 .tile{position:relative;background:linear-gradient(180deg,#222c37,#18212a);border:1px solid var(--edge2);border-radius:12px;padding:8px 44px 8px 10px;min-height:82px;user-select:none;-webkit-user-select:none}
@@ -226,6 +226,9 @@ input[type=range]{width:100%;accent-color:var(--teal)}
   .tiles{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px;flex:none}
   .side{overflow-y:auto;min-height:0;scrollbar-width:thin;gap:10px}
   .col3 .panel{min-height:100%}
+  .col2{overflow:hidden}
+  .col2>#caseCard{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;border-radius:14px}
+  .col2>.panel{flex:none}
 }
 @media (min-width:1100px) and (max-height:760px){
   .tile .ts{display:none}.tile{min-height:52px}.wave{height:96px}.mv b{font-size:18px}
@@ -602,8 +605,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Sim;
 var NS = 'http://www.w3.org/2000/svg';
 var clamp = function (x, a, b) { return x < a ? a : x > b ? b : x; };
 function satColor(s, a) {
-  var t = clamp((s - 45) / 55, 0, 1), t2 = Math.pow(t, 1.6);
-  var h = 250 + 102 * t2, sat = 62 + 24 * t, l = 34 + 18 * t;
+  // venous and hypoxemic (<=86%) stay blue, mixed blood passes quickly through pink, oxygenated is red
+  var h, sat, l, u;
+  if (s <= 86) { u = clamp((s - 35) / 51, 0, 1); h = 216; sat = 72 + 10 * u; l = 32 + 14 * u; }
+  else if (s <= 92) { u = (s - 86) / 6; u = 1 / (1 + Math.exp(-10 * (u - 0.5))); h = 216 + 118 * u; sat = 82; l = 46 + 10 * u; }
+  else { u = clamp((s - 92) / 6, 0, 1); h = 334 + 18 * u; sat = 82 + 4 * u; l = 56 - 4 * u; }
   return 'hsla(' + (h % 360).toFixed(0) + ',' + sat.toFixed(0) + '%,' + l.toFixed(0) + '%,' + (a == null ? 1 : a) + ')';
 }
 /* fixed anatomy */
