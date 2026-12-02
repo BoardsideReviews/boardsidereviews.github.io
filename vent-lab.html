@@ -472,6 +472,37 @@ body.learning #sideLesson{order:-1}
 @media (max-width:900px){.bs-grid{grid-template-columns:1fr}.bs-head h2{font-size:28px}.bs-read{grid-template-columns:repeat(2,minmax(0,1fr))}}
 body.bedsiding .fab{display:none!important}
 
+.pvt-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;align-items:start}
+.pvt-screen{background:#d5dbe2;border-radius:12px;padding:8px;color:#1d2833}
+.pvt-top{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}
+.pvt-top div{background:#e6eaef;border-radius:8px;padding:5px 8px;display:flex;flex-direction:column;align-items:center}
+.pvt-top span{font:600 12px var(--f-b);color:#3a4653;display:flex;align-items:center;gap:5px}
+.pvt-top b{font:600 22px var(--f-d);color:#1d2833;line-height:1.1}
+.pvt-top em{font-style:normal;font-size:10.5px;color:#5b6876}
+.pvt-top .tri{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent}
+.pvt-top .tri.dn{border-top:9px solid #d7263d}.pvt-top .tri.up{border-bottom:9px solid #d7263d}
+.pvt-top .dot{width:9px;height:9px;border-radius:50%;background:#d7263d}
+.pvt-strip{height:64px;border-radius:8px;overflow:hidden;margin-bottom:6px}
+.pvt-plot{height:330px;border-radius:8px;overflow:hidden;cursor:ew-resize;touch-action:none}
+.pvt-strip canvas,.pvt-plot canvas{display:block;width:100%;height:100%}
+.pvt-leg{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:#3a4653;margin-top:6px;align-items:center}
+.pvt-leg i{display:inline-block;width:20px;height:0;border-top:2.5px solid #1f9a3c;vertical-align:middle;margin-right:5px}
+.pvt-leg i.d{border-top-style:dashed}.pvt-leg i.r{border-top-color:#8a93a0}
+.pvt-hint{margin-left:auto;color:#5b6876}
+.pvt-side{min-width:0}
+.pvt-stamp{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 11.5px var(--f-m);color:var(--dim);margin-bottom:6px;flex-wrap:wrap}
+.pvt-ref{display:flex;gap:4px;align-items:center}.pvt-ref label{font:500 11.5px var(--f-b);color:var(--dim);display:flex;gap:4px;align-items:center;margin-right:4px}
+.pvt-ref .btn{padding:4px 9px}
+.pvt-tbl{width:100%;border-collapse:collapse;margin-bottom:8px}
+.pvt-tbl th{font:600 11.5px var(--f-b);color:var(--dim);text-align:right;padding:4px 6px}
+.pvt-tbl th.g,.pvt-tbl td.g{color:#62e08a}
+.pvt-tbl td{font:600 20px var(--f-d);text-align:right;padding:4px 6px;border-top:1px solid var(--edge)}
+.pvt-tbl td:first-child{font:600 13px var(--f-b);color:#c9d5e0;text-align:left}
+.pvt-tbl small{font:500 10.5px var(--f-b);color:var(--dim);margin-left:3px}
+.pvt-lab{min-width:96px;font-size:12.5px;color:var(--dim)}
+.pvt-set{font:500 11.5px var(--f-m);color:var(--dim);margin:6px 0}
+@media (max-width:900px){.pvt-grid{grid-template-columns:1fr}.pvt-plot{height:280px}}
+
 </style>
 </head>
 <body>
@@ -1102,15 +1133,15 @@ Sim.prototype.step = function () {
       Pao = this.Pao;
     }
   } else { // expiration
-    var Pset = v.PEEP;
+    var Pset = v.PEEP, RcE = 2.5;                 // expiratory limb + valve resistance (cmH2O/L/s)
     if (v.trig === 'pressure') {
       // inspiratory valve closed: patient can only exhale; an inspiratory pull drops airway pressure
-      if (Palv >= Pset) { Pao = Pset; Q = (Pset - Palv) / Rexp; }
+      if (Palv >= Pset) { Q = (Pset - Palv) / (Rexp + RcE); Pao = Pset - RcE * Q; }   // Y-piece reads a little above PEEP while flow leaves through the expiratory limb
       else { Q = 0; Pao = Pset - (Pset - Palv) * 0.92; }
       delivered = Q + leakK * Math.sqrt(Math.max(0, Pao));
     } else {
       var Rc = 1.2;                               // bias flow / circuit
-      if (Palv >= Pset) { Q = (Pset - Palv) / Rexp; Pao = Pset; }
+      if (Palv >= Pset) { Q = (Pset - Palv) / (Rexp + RcE); Pao = Pset - RcE * Q; }
       else { Q = (Pset - Palv) / (R + Rc); Pao = Pset - Rc * Q; }
       delivered = Q + leakK * Math.sqrt(Math.max(0, Pao));
     }
@@ -3236,53 +3267,253 @@ var PV = (function () {
   var cache = {};
   function galData(g) { if (!cache[g.id]) { var pts = oneBreath(g.cfg); cache[g.id] = { pts: pts, r: rangeOf(pts) }; } return cache[g.id]; }
 
-  /* ── static P–V curve (Venegas sigmoid) ── */
-  var SPV = {
-    recruit: { label: 'ARDS, recruitable', inf: { b: 1600, c: 19, d: 5.5 }, def: { b: 1600, c: 12, d: 5.5 } },
-    poor: { label: 'ARDS, poorly recruitable', inf: { b: 1000, c: 16, d: 8 }, def: { b: 1000, c: 14, d: 8 } },
-    normal: { label: 'Normal lungs', inf: { b: 3000, c: 10, d: 9 }, def: { b: 3000, c: 8, d: 9 } }
+  /* ── P/V Tool: real-time low-flow inflation–deflation maneuver ── */
+  /* P/V Tool lung model: a population of lung units, each with an opening and a closing pressure.
+     Open units fill along a saturating curve (gives the upper inflection), units open as pressure
+     passes their opening pressure (lower inflection), and stay open on the way down until pressure
+     falls below their (lower) closing pressure, which gives hysteresis and a point of derecruitment. */
+  var PVTLungs = {
+    recruit: { label: 'ARDS, recruitable', fOpen: 0.32, fRec: 0.6, mu: 21, sd: 7, h: 13, k: 32, vu: 3.3, pcw: 0, R: 12 },
+    poor:    { label: 'ARDS, poorly recruitable', fOpen: 0.42, fRec: 0.12, mu: 22, sd: 6, h: 8, k: 26, vu: 2.4, pcw: 0, R: 12 },
+    normal:  { label: 'Normal lungs', fOpen: 0.97, fRec: 0.03, mu: 6, sd: 3, h: 4, k: 33, vu: 4.4, pcw: 0, R: 8 },
+    obese:   { label: 'Obesity (stiff chest wall)', fOpen: 0.45, fRec: 0.5, mu: 16, sd: 6, h: 10, k: 32, vu: 4.0, pcw: 9, R: 10 }
   };
-  var st = { pt: 'recruit', peep: 5, vt: 420, limb: 'inf' };
-  function f(m, P) { return m.b / (1 + Math.exp(-(P - m.c) / m.d)); }
-  function vol(limb, P) { var M = SPV[st.pt]; return f(M[limb], P) - f(M.inf, 0); }
-  function solveP(limb, Vt) { var lo = 0, hi = 70; if (vol(limb, hi) < Vt) return null; for (var i = 0; i < 50; i++) { var m = (lo + hi) / 2; if (vol(limb, m) < Vt) lo = m; else hi = m; } return (lo + hi) / 2; }
-  function lipUip() { var m = SPV[st.pt].inf; return { lip: m.c - 2 * m.d, uip: m.c + 2 * m.d }; }
-  function calc() {
-    var v0 = vol(st.limb, st.peep), pe = solveP(st.limb, v0 + st.vt), L = lipUip();
-    return { v0: v0, v1: v0 + st.vt, pplat: pe, dp: pe == null ? null : pe - st.peep, crs: pe == null ? null : st.vt / Math.max(0.5, pe - st.peep), lip: L.lip, uip: L.uip };
+  function PVTLung(key, seed) {
+    var L = PVTLungs[key]; this.L = L; this.key = key;
+    var a = seed || 7; var rnd = function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    var gauss = function () { var u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+    this.units = [];
+    var N = 600;
+    for (var i = 0; i < N; i++) {
+      var r = rnd(), po;
+      if (r < L.fOpen) po = Math.max(0, 1 + gauss() * 1.5);
+      else if (r < L.fOpen + L.fRec) po = Math.max(2, L.mu + gauss() * L.sd);
+      else po = 90;                                                     // consolidated: will not open
+      var pc = Math.max(0, po - L.h * (0.7 + 0.6 * rnd()));
+      this.units.push({ po: po, pc: pc, o: 0 });
+    }
+    this.N = N;
+  }
+  PVTLung.prototype.unitV = function (Peff) { var L = this.L, x = (Math.max(0, Peff) + 2) / L.k; return L.vu * x / Math.pow(1 + Math.pow(x, 4), 0.25); };   // straight, then a knee near P = k (upper inflection)
+  PVTLung.prototype.settle = function (P) { var Pe = P - this.L.pcw; this.units.forEach(function (u) { u.o = Pe >= u.po ? 1 : Pe < u.pc ? 0 : u.o; }); };
+  PVTLung.prototype.reset = function (P) { var Pe = P - this.L.pcw; this.units.forEach(function (u) { u.o = Pe >= u.po ? 1 : 0; }); };
+  /* advance unit states at airway pressure P for dt seconds (time-dependent recruitment near the opening pressure) */
+  PVTLung.prototype.step = function (P, dt) {
+    var Pe = P - this.L.pcw;
+    for (var i = 0; i < this.N; i++) {
+      var u = this.units[i];
+      if (Pe < u.pc) { u.o -= u.o * (1 - Math.exp(-dt / 0.3)); continue; }        // collapses below its closing pressure
+      var gap = u.po - Pe;                                                          // opens above its opening pressure, slowly just below it
+      var tau = gap <= 0 ? 0.25 : gap < 5 ? 7 * Math.exp(gap / 1.6) : Infinity;
+      if (tau < Infinity) u.o += (1 - u.o) * (1 - Math.exp(-dt / tau));
+    }
+  };
+  PVTLung.prototype.volume = function (P) {
+    var Pe = P - this.L.pcw, n = 0; for (var i = 0; i < this.N; i++) n += this.units[i].o;
+    return n * this.unitV(Pe);
+  };
+
+  var T = { lung: 'recruit', Pst: 10, Ptop: 40, ramp: 2, pause: 0, endP: 10, speed: 2, c1: 10, c2: 26, refs: [], refI: -1, run: null, last: null, raf: null };
+  T.L = new PVTLung(T.lung, 7); T.L.reset(T.Pst);
+  function tMan() { return (T.Ptop - T.Pst) / T.ramp + T.pause + (T.Ptop - T.endP) / T.ramp; }
+  function startMan() {
+    if (T.run && T.run.phase !== 'done') { stopMan(true); return; }
+    if (T.Ptop <= T.Pst + 2 || T.Ptop <= T.endP + 2) { window.VL.toast('Set Ptop above the start pressure and the End PEEP.'); return; }
+    if (T.last) { T.refs.unshift(T.last); T.refs = T.refs.slice(0, 5); }
+    T.L.settle(T.Pst);
+    T.run = { phase: 'up', P: T.Pst, t: 0, V0: T.L.volume(T.Pst), inf: [], def: [], strip: [], pauseV0: null, prevV: null, Pst: T.Pst, Ptop: T.Ptop, endP: T.endP, ramp: T.ramp, pause: T.pause, stamp: new Date() };
+    T.refI = -1; $('#pvtGo').textContent = 'Stop maneuver'; $('#pvtGo').classList.add('red'); $('#pvtMsg').innerHTML = '';
+    var lt = performance.now();
+    (function loop(now) {
+      var r = T.run; if (!r || r.phase === 'done' || !$('#pvtPlot')) return;
+      var dtw = Math.min(0.1, (now - lt) / 1000) * T.speed; lt = now;
+      var n = Math.max(1, Math.ceil(dtw / 0.02));
+      if (dtw > 0) for (var i = 0; i < n && r.phase !== 'done'; i++) stepMan(dtw / n);
+      drawPVT(); T.raf = requestAnimationFrame(loop);
+    })(lt);
+  }
+  function stepMan(dt) {
+    var r = T.run, L = T.L;
+    if (r.phase === 'up') { r.P = Math.min(r.Ptop, r.P + r.ramp * dt); if (r.P >= r.Ptop) { r.phase = r.pause > 0 ? 'pause' : 'down'; r.pt = 0; r.pauseV0 = L.volume(r.Ptop) - r.V0; } }
+    else if (r.phase === 'pause') { r.pt += dt; if (r.pt >= r.pause) r.phase = 'down'; }
+    else if (r.phase === 'down') { r.P = Math.max(r.endP, r.P - r.ramp * dt); }
+    L.step(r.P, dt);
+    var V = L.volume(r.P) - r.V0, Q = r.prevV == null || dt <= 0 ? 0 : (V - r.prevV) / 1000 / dt; r.prevV = V;
+    r.Qs = r.Qs == null ? Q : r.Qs + (Q - r.Qs) * 0.15; Q = r.Qs;      // flow sensor smoothing
+    var Paw = r.P + L.L.R * Q;                                   // measured at the airway: alveolar + resistive pressure
+    r.t += dt; r.strip.push([r.t, Paw]);
+    if (r.phase === 'up' || r.phase === 'pause') r.inf.push([Paw, V]); else r.def.push([Paw, V]);
+    if (r.phase === 'down' && r.P <= r.endP + 1e-9) finishMan();
+  }
+  function finishMan() {
+    var r = T.run; if (!r || r.phase === 'done') return;
+    r.phase = 'done'; T.L.settle(r.endP); r.Vend = T.L.volume(r.endP) - r.V0;
+    r.an = analyse(r); T.last = { inf: r.inf, def: r.def, stamp: r.stamp, lung: T.lung, an: r.an };
+    $('#pvtGo').textContent = 'Start maneuver'; $('#pvtGo').classList.remove('red');
+    tone(880, 0.1, 'sine', 0.05); tone(1320, 0.14, 'sine', 0.04, 0.08);
+    drawPVT(); explain(r);
+  }
+  function stopMan(silent) { if (!T.run || T.run.phase === 'done') return; cancelAnimationFrame(T.raf); T.run.phase = 'done'; T.L.settle(T.Pst); $('#pvtGo').textContent = 'Start maneuver'; $('#pvtGo').classList.remove('red'); if (!silent) drawPVT(); $('#pvtMsg').innerHTML = msg('mid', 'Maneuver stopped. Pressure returned to the start PEEP.'); drawPVT(); }
+  /* resample a limb on a 0.5 cmH2O grid (alveolar-ish: average the measured points per bin) */
+  function grid(pts) {
+    var bins = {}; pts.forEach(function (p) { var k = Math.round(p[0] * 2) / 2; (bins[k] = bins[k] || []).push(p[1]); });
+    var ks = Object.keys(bins).map(Number).sort(function (a, b) { return a - b; });
+    var g = ks.map(function (k) { var a = bins[k]; return [k, a.reduce(function (x, y) { return x + y; }, 0) / a.length]; });
+    for (var pass = 0; pass < 3; pass++) g = g.map(function (q, i) { var lo = Math.max(0, i - 2), hi = Math.min(g.length - 1, i + 2), s2 = 0, n = 0; for (var j = lo; j <= hi; j++) { s2 += g[j][1]; n++; } return [q[0], s2 / n]; });
+    return g;
+  }
+  function vAt(g, P) { if (!g.length) return null; if (P <= g[0][0]) return P < g[0][0] - 0.6 ? null : g[0][1]; for (var i = 1; i < g.length; i++) if (g[i][0] >= P) { var f = (P - g[i - 1][0]) / (g[i][0] - g[i - 1][0]); return g[i - 1][1] + f * (g[i][1] - g[i - 1][1]); } return P > g[g.length - 1][0] + 0.6 ? null : g[g.length - 1][1]; }
+  function knees(g) {
+    var d1 = [], d2 = [];
+    for (var i = 2; i < g.length - 2; i++) { d1.push([g[i][0], (g[i + 2][1] - g[i - 2][1]) / (g[i + 2][0] - g[i - 2][0])]); }
+    for (var j = 2; j < d1.length - 2; j++) d2.push([d1[j][0], (d1[j + 2][1] - d1[j - 2][1]) / (d1[j + 2][0] - d1[j - 2][0])]);
+    var cmax = Math.max.apply(null, d1.map(function (x) { return x[1]; }).concat([1]));
+    return { d1: d1, d2: d2, cmax: cmax };
+  }
+  function analyse(r) {
+    var gi = grid(r.inf), gd = grid(r.def), K = knees(gi), Kd = knees(gd), out = { gi: gi, gd: gd };
+    var lip = null, uip = null, pdr = null, thr = 0.03;
+    K.d2.forEach(function (x) { var c = x[1] / K.cmax; if (x[0] < r.Pst + 2) return; if (c > thr && (!lip || c > lip[1])) lip = [x[0], c]; });
+    K.d2.forEach(function (x) { var c = -x[1] / K.cmax; if (lip && x[0] <= lip[0] + 3) return; if (x[0] > r.Ptop - 2) return; if (c > thr && (!uip || c > uip[1])) uip = [x[0], c]; });
+    var pdrCap = Math.min(r.Ptop - 8, uip ? uip[0] - 4 : 99);                 // derecruitment knee, not the overdistension knee
+    Kd.d2.forEach(function (x) { var c = -x[1] / Kd.cmax; if (x[0] > pdrCap || x[0] < r.endP + 1) return; if (c > thr && (!pdr || c > pdr[1])) pdr = [x[0], c]; });
+    out.lip = lip && lip[0]; out.uip = uip && uip[0]; out.pdr = pdr && pdr[0];
+    var vi = vAt(gi, r.endP), vd = r.def.length ? r.def[r.def.length - 1][1] : null;
+    out.vpeep = vd != null ? vd - (vi != null ? vi : 0) : null;
+    out.hyst = 0; out.hystP = null; gd.forEach(function (q) { var vi2 = vAt(gi, q[0]); if (vi2 != null && q[1] - vi2 > out.hyst) { out.hyst = q[1] - vi2; out.hystP = q[0]; } });
+    out.pauseGain = r.pause > 0 && r.pauseV0 != null && r.inf.length ? r.inf[r.inf.length - 1][1] - r.pauseV0 : 0;
+    out.vtop = r.inf.length ? r.inf[r.inf.length - 1][1] : 0;
+    return out;
+  }
+  function explain(r) {
+    var a = r.an, m = [], L = PVTLungs[T.lung];
+    var hyst = a.hyst || 0;
+    if (hyst > 180) m.push(['good', '<b>Large hysteresis (up to ' + fmt(hyst, 0) + ' mL, at ' + fmt(a.hystP, 0) + ' cmH₂O).</b> The deflation limb sits far above the inflation limb: lung opened during the maneuver. This lung is recruitable.']);
+    else m.push(['mid', '<b>Little hysteresis (' + fmt(hyst, 0) + ' mL).</b> The two limbs nearly overlap: there was little collapsed lung to open, so higher pressures mostly distend lung that is already open.']);
+    if (a.pdr != null) {
+      m.push([r.endP >= a.pdr ? 'good' : 'bad', '<b>PDR ≈ ' + fmt(a.pdr, 0) + ' cmH₂O</b> (point of derecruitment on the deflation limb): below it, recruited units start to collapse again. ' + (r.endP >= a.pdr ? 'Your End PEEP of ' + r.endP + ' is above it, so the recruited volume is kept (Vpeep ' + fmt(a.vpeep, 0) + ' mL).' : 'Your End PEEP of ' + r.endP + ' is below it, so part of the recruited lung collapsed again on the way down (Vpeep ' + fmt(a.vpeep, 0) + ' mL kept). An End PEEP above the PDR keeps more of it.')]);
+    }
+    if (a.uip != null) m.push(['mid', '<b>UIP ≈ ' + fmt(a.uip, 0) + ' cmH₂O.</b> Above it compliance falls: each extra mL costs more pressure. Keep tidal breaths (Pplat) below it.']);
+    if (a.lip != null) m.push(['mid', '<b>LIP ≈ ' + fmt(a.lip, 0) + ' cmH₂O</b> on the inflation limb' + (L.pcw ? ', pushed to the right partly by the stiff chest wall' : '') + '. Recruitment continues well above it, so it is not the PEEP to use on its own.']);
+    if (r.pause > 0 && a.pauseGain > 15) m.push(['mid', '<b>Pause at Ptop:</b> volume rose another ' + fmt(a.pauseGain, 0) + ' mL at constant pressure. Recruitment is time-dependent as well as pressure-dependent.']);
+    if (r.Ptop > 45) m.push(['bad', '<b>Ptop ' + r.Ptop + ' cmH₂O.</b> High sustained pressures risk barotrauma and can drop the blood pressure. Prolonged high-pressure recruitment maneuvers were linked to harm in the ART trial (JAMA 2017).']);
+    $('#pvtMsg').innerHTML = m.map(function (x) { return msg(x[0], x[1]); }).join('');
+  }
+  function shown() { return T.refI >= 0 ? T.refs[T.refI] : (T.run ? { inf: T.run.inf, def: T.run.def, an: T.run.an, stamp: T.run.stamp } : null); }
+  function drawPVT() {
+    var cv = $('#pvtPlot'); if (!cv) return;
+    var g = sizeCv(cv), c = g.c, W = g.W, H = g.H, cur = shown(), r = T.run;
+    var vmax = 400; [cur, T.refs[0]].forEach(function (x) { if (x) x.inf.concat(x.def).forEach(function (p) { vmax = Math.max(vmax, p[1]); }); });
+    vmax = Math.ceil(vmax * 1.12 / 200) * 200; var pmax = Math.max(40, Math.ceil(((r && r.Ptop) || T.Ptop) / 10) * 10 + 5);
+    var padL = 50, padB = 34, padT = 12, padR = 14, pw = W - padL - padR, ph = H - padT - padB;
+    var sx = function (P) { return padL + P / pmax * pw; }, sy = function (V) { return padT + ph - (V + 50) / (vmax + 50) * ph; };
+    c.fillStyle = '#e6eaef'; c.fillRect(0, 0, W, H);
+    c.strokeStyle = '#3a4653'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(padL, padT); c.lineTo(padL, padT + ph); c.lineTo(padL + pw, padT + ph); c.stroke();
+    c.font = '11px "IBM Plex Mono", monospace'; c.fillStyle = '#3a4653'; c.textAlign = 'center'; c.textBaseline = 'top';
+    for (var P = 0; P <= pmax; P += 10) { c.fillText(P, sx(P), padT + ph + 4); c.strokeStyle = 'rgba(58,70,83,.12)'; c.beginPath(); c.moveTo(sx(P), padT); c.lineTo(sx(P), padT + ph); c.stroke(); }
+    c.textAlign = 'right'; c.textBaseline = 'middle';
+    for (var V = 0; V <= vmax; V += vmax > 1200 ? 400 : 200) { c.fillText(V, padL - 6, sy(V)); c.strokeStyle = 'rgba(58,70,83,.12)'; c.beginPath(); c.moveTo(padL, sy(V)); c.lineTo(padL + pw, sy(V)); c.stroke(); }
+    c.fillStyle = '#3a4653'; c.font = '600 11px "IBM Plex Sans", sans-serif'; c.textAlign = 'right'; c.textBaseline = 'bottom'; c.fillText('Paw cmH₂O', padL + pw, padT + ph - 4);
+    c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('V  mL', padL + 6, padT + 2);
+    function line(pts, col, w, dash) { if (!pts || pts.length < 2) return; c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.beginPath(); pts.forEach(function (p, i) { if (i) c.lineTo(sx(p[0]), sy(p[1])); else c.moveTo(sx(p[0]), sy(p[1])); }); c.stroke(); c.setLineDash([]); }
+    if (T.refI < 0 && T.refs[0] && $('#pvtRefOn').checked) { line(T.refs[0].inf, 'rgba(90,100,115,.55)', 1.5); line(T.refs[0].def, 'rgba(90,100,115,.55)', 1.5, [5, 4]); }
+    if (cur) { line(cur.inf, '#1f9a3c', 2.2); line(cur.def, '#1f9a3c', 2.2, [6, 4]); }
+    // live point
+    if (r && r.phase !== 'done' && T.refI < 0) { var lp = r.def.length ? r.def[r.def.length - 1] : r.inf[r.inf.length - 1]; if (lp) { c.fillStyle = '#d7263d'; c.beginPath(); c.arc(sx(lp[0]), sy(lp[1]), 5, 0, 7); c.fill(); } }
+    // markers
+    var an = cur && cur.an;
+    function mark(P, limb, shape) { if (P == null) return; var gg = limb === 'i' ? an.gi : an.gd, V2 = vAt(gg, P); if (V2 == null) return; var X = sx(P), Y = sy(V2); c.fillStyle = '#d7263d'; c.beginPath();
+      if (shape === 'down') { c.moveTo(X - 6, Y - 9); c.lineTo(X + 6, Y - 9); c.lineTo(X, Y - 1); } else if (shape === 'up') { c.moveTo(X - 6, Y + 9); c.lineTo(X + 6, Y + 9); c.lineTo(X, Y + 1); } else c.arc(X, Y, 5, 0, 7); c.fill(); }
+    if (an) { mark(an.lip, 'i', 'down'); mark(an.uip, 'i', 'up'); mark(an.pdr, 'd', 'dot'); }
+    // cursors
+    [['c1', T.c1], ['c2', T.c2]].forEach(function (cc) { var X = sx(cc[1]); c.strokeStyle = '#3a4653'; c.lineWidth = 1; c.beginPath(); c.moveTo(X, padT); c.lineTo(X, padT + ph); c.stroke();
+      if (an) ['gi', 'gd'].forEach(function (k) { var v2 = vAt(an[k], cc[1]); if (v2 != null) { c.strokeStyle = 'rgba(58,70,83,.45)'; c.beginPath(); c.moveTo(padL, sy(v2)); c.lineTo(X, sy(v2)); c.stroke(); c.fillStyle = '#3a4653'; c.beginPath(); c.arc(X, sy(v2), 3.5, 0, 7); c.fill(); } });
+      c.fillStyle = '#3a4653'; c.font = '700 10px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(cc[0] === 'c1' ? '1' : '2', X, padT + 10); });
+    T.geom = { sx: sx, padL: padL, pw: pw, pmax: pmax };
+    // Paw-time strip
+    var sc = $('#pvtStrip');
+    if (sc) {
+      var g2 = sizeCv(sc), c2 = g2.c, tot = Math.max(tMan(), r ? r.t : 0) + 2; c2.fillStyle = '#e6eaef'; c2.fillRect(0, 0, g2.W, g2.H);
+      var tx = function (t) { return 50 + t / tot * (g2.W - 64); }, ty = function (P) { return g2.H - 8 - P / pmax * (g2.H - 16); };
+      c2.strokeStyle = 'rgba(58,70,83,.25)'; c2.beginPath(); c2.moveTo(50, ty(0)); c2.lineTo(g2.W - 14, ty(0)); c2.stroke();
+      c2.fillStyle = '#3a4653'; c2.font = '10px "IBM Plex Mono", monospace'; c2.textAlign = 'right'; c2.textBaseline = 'middle'; c2.fillText('Paw', 44, g2.H / 2);
+      if (r && T.refI < 0) { c2.strokeStyle = '#c99a00'; c2.lineWidth = 2; c2.beginPath(); r.strip.forEach(function (p, i) { if (i) c2.lineTo(tx(p[0]), ty(p[1])); else c2.moveTo(tx(p[0]), ty(p[1])); }); c2.stroke(); }
+      c2.textAlign = 'right'; c2.fillText(fmt(r && r.phase !== 'done' ? r.t : tMan(), 0) + ' s', g2.W - 14, 10);
+    }
+    // readouts
+    var f1 = function (x) { return x == null ? '---' : fmt(x, 1); };
+    $('#pvtTop').innerHTML = '<div><span><i class="tri dn"></i>LIP</span><b>' + f1(an && an.lip) + '</b><em>cmH₂O</em></div><div><span><i class="dot"></i>PDR</span><b>' + f1(an && an.pdr) + '</b><em>cmH₂O</em></div><div><span><i class="tri up"></i>UIP</span><b>' + f1(an && an.uip) + '</b><em>cmH₂O</em></div><div><span>Vpeep</span><b>' + (an && an.vpeep != null && Math.abs(an.vpeep) > 15 ? fmt(an.vpeep, 0) : '---') + '</b><em>mL</em></div>';
+    var row = function (P) { return [an ? vAt(an.gi, P) : null, an ? vAt(an.gd, P) : null]; }, a1 = row(T.c1), a2 = row(T.c2);
+    var comp = function (i) { return a1[i] != null && a2[i] != null && T.c2 !== T.c1 ? (a2[i] - a1[i]) / (T.c2 - T.c1) : null; };
+    var v0 = function (x) { return x == null ? '---' : fmt(x, 0); };
+    $('#pvtTbl').innerHTML = '<tr><th></th><th class="g">Inflation limb</th><th class="g">Deflation limb</th><th>Paw</th></tr>' +
+      '<tr><td>Cursor 1</td><td class="g">' + v0(a1[0]) + '<small>mL</small></td><td class="g">' + v0(a1[1]) + '<small>mL</small></td><td>' + T.c1 + '<small>cmH₂O</small></td></tr>' +
+      '<tr><td>Cursor 2</td><td class="g">' + v0(a2[0]) + '<small>mL</small></td><td class="g">' + v0(a2[1]) + '<small>mL</small></td><td>' + T.c2 + '<small>cmH₂O</small></td></tr>' +
+      '<tr><td>Compliance</td><td class="g">' + (comp(0) == null ? '---' : fmt(comp(0), 1)) + '<small>mL/cmH₂O</small></td><td class="g">' + (comp(1) == null ? '---' : fmt(comp(1), 1)) + '<small>mL/cmH₂O</small></td><td></td></tr>';
+    var st2 = cur && cur.stamp; $('#pvtStamp').textContent = st2 ? (T.refI >= 0 ? 'Reference ' + (T.refI + 1) + ' · ' : '') + st2.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' · ' + PVTLungs[(T.refI >= 0 ? T.refs[T.refI].lung : T.lung)].label : 'No maneuver yet';
+    $('#pvtSet').textContent = 'Pstart ' + T.Pst + ' · Ptop ' + T.Ptop + ' · ramp ' + T.ramp + ' cmH₂O/s · pause ' + T.pause + ' s · End PEEP ' + T.endP + ' · Tmaneuver ' + fmt(tMan(), 0) + ' s';
+  }
+  function pvtCard() {
+    var sl = function (id, lab, min, max, step, val) { return '<label><span>' + lab + ' <output id="' + id + 'O">' + val + '</output></span><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></label>'; };
+    return '<div class="bs-card pvt"><h3>P/V Tool <small>a live low-flow inflation–deflation maneuver, like the one on the ventilator</small></h3>' +
+      '<div class="pvt-grid"><div class="pvt-screen"><div class="pvt-top" id="pvtTop"></div><div class="pvt-strip"><canvas id="pvtStrip" aria-label="Airway pressure during the maneuver"></canvas></div><div class="pvt-plot"><canvas id="pvtPlot" aria-label="Pressure-volume curve: inflation and deflation limbs"></canvas></div>' +
+        '<div class="pvt-leg"><span><i></i>Inflation limb</span><span><i class="d"></i>Deflation limb</span><span><i class="r"></i>Reference</span><span class="pvt-hint">Drag on the plot to move the cursors</span></div></div>' +
+      '<div class="pvt-side"><div class="pvt-stamp"><span id="pvtStamp"></span><span class="pvt-ref"><label><input type="checkbox" id="pvtRefOn" checked> show reference</label><button type="button" class="btn" id="pvtRefPrev" aria-label="Previous reference">◀</button><button type="button" class="btn" id="pvtRefNext" aria-label="Next reference">▶</button></span></div>' +
+        '<table class="pvt-tbl" id="pvtTbl"></table>' +
+        '<div class="bs-chips" id="pvtLungs">' + Object.keys(PVTLungs).map(function (k) { return '<button class="chipb' + (T.lung === k ? ' on' : '') + '" type="button" data-lung="' + k + '">' + PVTLungs[k].label + '</button>'; }).join('') + '</div>' +
+        '<div class="bs-ctl">' + sl('pvtPst', 'Pstart (PEEP)', 0, 20, 1, T.Pst) + sl('pvtPtop', 'Ptop', 20, 60, 1, T.Ptop) + sl('pvtEnd', 'End PEEP', 0, 30, 1, T.endP) + sl('pvtC1', 'Cursor 1', 0, 60, 1, T.c1) + sl('pvtC2', 'Cursor 2', 0, 60, 1, T.c2) + '</div>' +
+        '<div class="bs-row"><span class="pvt-lab">Ramp</span><div class="seg" id="pvtRamp">' + [1, 2, 3, 5].map(function (x) { return '<button data-v="' + x + '"' + (T.ramp === x ? ' class="on"' : '') + '>' + x + ' cmH₂O/s</button>'; }).join('') + '</div></div>' +
+        '<div class="bs-row"><span class="pvt-lab">Pause at Ptop</span><div class="seg" id="pvtPause">' + [0, 5, 10, 20, 30].map(function (x) { return '<button data-v="' + x + '"' + (T.pause === x ? ' class="on"' : '') + '>' + x + ' s</button>'; }).join('') + '</div></div>' +
+        '<div class="bs-row"><span class="pvt-lab">Speed</span><div class="seg" id="pvtSpd">' + [1, 2, 5].map(function (x) { return '<button data-v="' + x + '"' + (T.speed === x ? ' class="on"' : '') + '>' + x + '×</button>'; }).join('') + '</div></div>' +
+        '<p class="pvt-set" id="pvtSet"></p>' +
+        '<div class="bs-row"><button class="btn pri" type="button" id="pvtGo">Start maneuver</button><button class="btn" type="button" id="pvtReset" title="Collapse the lung back to its starting state">Reset lung</button></div>' +
+      '</div></div><div id="pvtMsg"></div>' +
+      '<p class="bs-ref" style="margin-top:6px">The ventilator ramps pressure slowly from Pstart to Ptop and back, so flow is tiny and the curve reflects mostly elastic recoil. LIP and UIP come from the inflation limb; PDR (point of derecruitment, maximal curvature on the deflation limb) and Vpeep (volume kept at End PEEP) from the deflation limb. The patient must be passive. The curve describes the whole lung, not its regions, and the lung state carries over between maneuvers: press Reset lung to start collapsed again. Teaching model; values are illustrative.</p></div>';
+  }
+  function pvtWire(el) {
+    var plot = $('#pvtPlot');
+    var drag = function (e) { if (!T.geom) return; var r = plot.getBoundingClientRect(), x = e.clientX - r.left, P = Math.round(Math.max(0, Math.min(T.geom.pmax, (x - T.geom.padL) / T.geom.pw * T.geom.pmax))); if (Math.abs(P - T.c1) <= Math.abs(P - T.c2)) T.c1 = P; else T.c2 = P; $('#pvtC1').value = T.c1; $('#pvtC1O').textContent = T.c1; $('#pvtC2').value = T.c2; $('#pvtC2O').textContent = T.c2; drawPVT(); };
+    plot.addEventListener('pointerdown', function (e) { plot.setPointerCapture(e.pointerId); drag(e); plot.onpointermove = drag; });
+    plot.addEventListener('pointerup', function () { plot.onpointermove = null; });
+    if (el._pvtWired) return; el._pvtWired = true;          // the pane element persists across renders: wire delegated handlers once
+    el.addEventListener('input', function (e) {
+      var id = e.target.id, v = +e.target.value; if (!/^pvt/.test(id)) return;
+      if (id === 'pvtPst') { T.Pst = v; if (!T.run || T.run.phase === 'done') T.L.settle(v); }
+      if (id === 'pvtPtop') T.Ptop = v; if (id === 'pvtEnd') T.endP = v; if (id === 'pvtC1') T.c1 = v; if (id === 'pvtC2') T.c2 = v;
+      var o = $('#' + id + 'O'); if (o) o.textContent = v; drawPVT();
+    });
+    el.addEventListener('change', function (e) { if (e.target.id === 'pvtRefOn') drawPVT(); });
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.id === 'pvtGo') { startMan(); return; }
+      if (b.id === 'pvtReset') { stopMan(true); T.L.reset(T.Pst); T.run = null; T.last = null; T.refI = -1; $('#pvtMsg').innerHTML = msg('mid', 'Lung reset: collapsed units are closed again at ' + T.Pst + ' cmH₂O.'); drawPVT(); return; }
+      if (b.id === 'pvtRefPrev' || b.id === 'pvtRefNext') { if (!T.refs.length) { window.VL.toast('No reference yet: run two maneuvers.'); return; } T.refI = b.id === 'pvtRefPrev' ? Math.min(T.refs.length - 1, T.refI + 1) : Math.max(-1, T.refI - 1); drawPVT(); return; }
+      var lg = b.dataset.lung; if (lg) { stopMan(true); T.lung = lg; T.L = new PVTLung(lg, 7); T.L.reset(T.Pst); T.run = null; T.last = null; T.refI = -1; $$('#pvtLungs .chipb').forEach(function (x) { x.classList.toggle('on', x === b); }); $('#pvtMsg').innerHTML = ''; drawPVT(); return; }
+      var sg = b.parentNode && b.parentNode.id; if (sg === 'pvtRamp' || sg === 'pvtPause' || sg === 'pvtSpd') { var v = +b.dataset.v; if (sg === 'pvtRamp') T.ramp = v; if (sg === 'pvtPause') T.pause = v; if (sg === 'pvtSpd') T.speed = v; $$('#' + sg + ' button').forEach(function (x) { x.classList.toggle('on', x === b); }); drawPVT(); }
+    });
   }
 
   function render(el) {
     el.innerHTML = head('Bedside mechanics', 'Pressure–volume loops',
-      'A pressure–volume loop plots one breath with airway pressure on the x-axis and volume on the y-axis. It shows the same information as the scalars, but some problems (overdistension, a stiff lung, a wide resistive gap, a leak) jump out of a loop at a glance. Turn on <b>Loops</b> in the simulator to watch them live.') +
-      '<div class="bs-grid">' +
+      'Run a slow inflation–deflation maneuver and watch the static pressure–volume curve build in real time, then read the dynamic loops of single breaths below. Turn on <b>Loops</b> in the simulator to watch breath-by-breath loops live.') +
+      pvtCard() +
+      '<div class="bs-grid" style="margin-top:12px">' +
       '<div class="bs-card"><h3>How to read a loop <small>VC breath with an inspiratory pause</small></h3><div class="bs-cv" style="height:300px"><canvas id="pvHow" aria-label="Annotated pressure-volume loop"></canvas></div>' +
         '<ol><li><b>Direction.</b> A ventilator breath runs counter-clockwise: out along the bottom (inspiration), back along the top and down the PEEP line (expiration). A spontaneous breath with no support runs clockwise, to the left of baseline.</li>' +
         '<li><b>Slope = compliance.</b> The line from end-expiration to end-inspiration is dynamic compliance. A loop lying flat toward the x-axis is stiff.</li>' +
         '<li><b>Width = resistance.</b> In volume control, the inspiratory limb sits to the right of the elastic line by R × flow. The pause drops Ppeak to Pplat at constant volume: that horizontal step is the resistive pressure.</li>' +
         '<li><b>Shape.</b> A beak at the top means overdistension; a hook below PEEP at the start is a trigger effort; a limb bowed to the left is flow starvation; a loop that does not close is a leak.</li></ol>' +
         '<div class="bs-row"><button class="btn pri" type="button" data-live>Open live loops in the simulator</button></div></div>' +
-      '<div class="bs-card"><h3>Static P–V curve <small>slow inflation, passive patient</small></h3><div class="bs-chips" id="spvPts">' +
-        Object.keys(SPV).map(function (k) { return '<button class="chipb' + (st.pt === k ? ' on' : '') + '" type="button" data-pt="' + k + '">' + SPV[k].label + '</button>'; }).join('') + '</div>' +
-        '<div class="bs-cv" style="height:300px"><canvas id="pvStat" aria-label="Static pressure-volume curve with the tidal breath"></canvas></div>' +
-        '<div class="bs-legend"><span><i style="background:#3fe0d0"></i>Inflation limb</span><span><i style="background:#e98bff"></i>Deflation limb</span><span><i style="background:#ffc94a;height:5px"></i>Your tidal breath</span></div>' +
-        '<div class="bs-ctl"><label><span>PEEP <output id="spvPeepO"></output></span><input type="range" id="spvPeep" min="0" max="24" step="1" value="' + st.peep + '"></label>' +
-        '<label><span>Tidal volume <output id="spvVtO"></output></span><input type="range" id="spvVt" min="200" max="800" step="10" value="' + st.vt + '"></label></div>' +
-        '<div class="bs-row"><div class="seg" id="spvLimb" role="group" aria-label="Which limb"><button data-l="inf"' + (st.limb === 'inf' ? ' class="on"' : '') + '>Inflation limb</button><button data-l="def"' + (st.limb === 'def' ? ' class="on"' : '') + '>After recruitment (deflation limb)</button></div></div>' +
-        '<div class="bs-read" id="spvRead"></div><div id="spvMsg"></div>' +
-        '<p class="bs-ref" style="margin-top:6px">The static curve is measured with a slow inflation (about 10 L/min or less) in a passive patient, so resistance drops out and only elastic recoil is left. Inflection points are often blurred in real patients, and one curve describes the whole lung, not its regions: use it as a map, not a PEEP rule. PBW 70 kg for mL/kg.</p></div>' +
       '</div>' +
       '<div class="bs-card" style="margin-top:12px"><h3>Loop gallery <small>each loop is computed by the Vent Lab engine</small></h3><div class="bs-gal">' +
         GAL.map(function (g) { return '<div class="bs-gi"><div class="bs-cv"><canvas data-g="' + g.id + '" aria-label="' + g.title + '"></canvas></div><h4>' + g.title + '<em>' + (g.kind === 'PV' ? 'P–V' : 'F–V') + ' · ' + g.tag + '</em></h4><p>' + g.text + '</p><button class="btn" type="button" data-try="' + g.id + '">Try it in the simulator</button></div>'; }).join('') +
       '</div></div>' +
-      '<p class="bs-ref">Loop interpretation follows the waveform method in Mireles-Cabodevila E, Siuba MT, Chatburn RL. Respir Care 2022;67:129-148. Static curve modeled with the sigmoid equation of Venegas JG, et al. J Appl Physiol 1998;84:389-395. Driving pressure: Amato MBP, et al. N Engl J Med 2015;372:747-755.</p>';
+      '<p class="bs-ref">Loop interpretation follows the waveform method in Mireles-Cabodevila E, Siuba MT, Chatburn RL. Respir Care 2022;67:129-148. Driving pressure: Amato MBP, et al. N Engl J Med 2015;372:747-755.</p>';
     el.onclick = function (e) {
       var t = e.target.closest('[data-try]'); if (t) { tryIt(t.dataset.try); return; }
       if (e.target.closest('[data-live]')) { goSim(null); return; }
-      var p = e.target.closest('[data-pt]'); if (p) { st.pt = p.dataset.pt; $$('#spvPts .chipb').forEach(function (x) { x.classList.toggle('on', x === p); }); drawStat(); return; }
-      var l = e.target.closest('#spvLimb [data-l]'); if (l) { st.limb = l.dataset.l; $$('#spvLimb button').forEach(function (x) { x.classList.toggle('on', x === l); }); drawStat(); }
     };
-    el.oninput = function (e) { if (e.target.id === 'spvPeep') st.peep = +e.target.value; if (e.target.id === 'spvVt') st.vt = +e.target.value; drawStat(); };
+    pvtWire(el);
     draw();
   }
   function goSim(g) {
@@ -3309,45 +3540,6 @@ var PV = (function () {
       ]
     });
   }
-  function drawStat() {
-    var cv = $('#pvStat'); if (!cv) return;
-    var o = calc(), M = SPV[st.pt], ymax = Math.ceil((M.inf.b + 100) / 250) * 250;
-    $('#spvPeepO').textContent = st.peep + ' cmH₂O'; $('#spvVtO').textContent = st.vt + ' mL · ' + fmt(st.vt / 70, 1) + ' mL/kg';
-    var g = sizeCv(cv), c = g.c, A = axes(c, g.W, g.H, [0, 45], [0, ymax], { xl: 'Airway pressure (cmH₂O)', yl: 'Volume above ZEEP (mL)', stx: 5 });
-    // zones
-    if (o.lip > 0.5) { c.fillStyle = 'rgba(110,180,255,0.07)'; c.fillRect(A.x0, A.y0, A.sx(o.lip) - A.x0, A.ph); }
-    c.fillStyle = 'rgba(255,84,112,0.08)'; c.fillRect(A.sx(o.uip), A.y0, A.x0 + A.pw - A.sx(o.uip), A.ph);
-    function curve(m, col, dash) { c.strokeStyle = col; c.lineWidth = 2; c.setLineDash(dash || []); c.beginPath(); for (var P = 0; P <= 45; P += 0.25) { var v = f(m, P) - f(M.inf, 0), X = A.sx(P), Y = A.sy(v); if (P) c.lineTo(X, Y); else c.moveTo(X, Y); } c.stroke(); c.setLineDash([]); }
-    curve(M.def, 'rgba(233,139,255,' + (st.limb === 'def' ? 0.95 : 0.45) + ')', [6, 4]);
-    curve(M.inf, 'rgba(63,224,208,' + (st.limb === 'inf' ? 1 : 0.5) + ')');
-    c.font = '700 11px "Saira Semi Condensed", sans-serif'; c.textBaseline = 'top';
-    if (o.lip > 0.5) { c.fillStyle = '#8fc7ff'; c.textAlign = 'center'; c.fillText('LIP ≈ ' + fmt(o.lip, 0), A.sx(o.lip), A.y0 + 4); c.beginPath(); c.arc(A.sx(o.lip), A.sy(vol('inf', o.lip)), 4, 0, 7); c.fill(); }
-    c.fillStyle = '#ff8fa3'; c.textAlign = 'center'; c.fillText('UIP ≈ ' + fmt(o.uip, 0), A.sx(o.uip), A.y0 + 4); c.beginPath(); c.arc(A.sx(o.uip), A.sy(vol('inf', o.uip)), 4, 0, 7); c.fill();
-    c.font = '600 10px "IBM Plex Mono", monospace'; c.fillStyle = 'rgba(143,199,255,.7)'; c.textAlign = 'left';
-    if (o.lip > 6) c.fillText('collapse / reopening', A.x0 + 4, A.y0 + 20);
-    c.fillStyle = 'rgba(255,143,163,.75)'; c.textAlign = 'right'; c.fillText('overdistension', A.x0 + A.pw - 4, A.y0 + 20);
-    // tidal breath along the chosen limb
-    var pe = o.pplat == null ? 45 : o.pplat;
-    c.strokeStyle = '#ffc94a'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath();
-    for (var P = st.peep; P <= pe + 1e-6; P += 0.1) { var X = A.sx(P), Y = A.sy(vol(st.limb, P)); if (P === st.peep) c.moveTo(X, Y); else c.lineTo(X, Y); }
-    c.stroke(); c.lineCap = 'butt';
-    c.fillStyle = '#ffc94a'; [st.peep, pe].forEach(function (P) { c.beginPath(); c.arc(A.sx(P), A.sy(vol(st.limb, P)), 5, 0, 7); c.fill(); });
-    c.font = '600 10.5px "IBM Plex Mono", monospace'; c.textAlign = 'left'; c.textBaseline = 'middle';
-    c.fillText('PEEP', A.sx(st.peep) + 8, A.sy(o.v0) + 10); if (o.pplat != null) c.fillText('Pplat ' + fmt(o.pplat, 0), A.sx(pe) + 8, A.sy(o.v1));
-    // readouts & message
-    var dpw = o.dp != null && o.dp > 15, ppw = o.pplat == null || o.pplat > 30;
-    $('#spvRead').innerHTML = '<div><span>Pplat</span><b class="' + (ppw ? 'warn' : '') + '">' + (o.pplat == null ? '>70' : fmt(o.pplat, 0)) + '<small>cmH₂O</small></b></div>' +
-      '<div><span>Driving P</span><b class="' + (dpw ? 'warn' : 'ok') + '">' + (o.dp == null ? '—' : fmt(o.dp, 0)) + '<small>cmH₂O</small></b></div>' +
-      '<div><span>Crs</span><b>' + fmt(o.crs, 0) + '<small>mL/cmH₂O</small></b></div>' +
-      '<div><span>EELV gain</span><b>' + fmt(o.v0, 0) + '<small>mL</small></b></div>';
-    var m = [];
-    if (st.limb === 'inf' && o.lip > 0.5 && st.peep < o.lip - 0.5) m.push(['bad', '<b>PEEP is below the lower inflection point.</b> Lung units collapse at end-expiration and reopen with every breath (atelectrauma). Notice how flat the curve is down here: little volume for a lot of pressure.']);
-    if (o.pplat == null || o.pplat > o.uip + 0.5) m.push(['bad', '<b>The breath ends past the upper inflection point.</b> Compliance is falling: each extra mL costs more pressure (overdistension). Lower the VT or the PEEP.']);
-    if (dpw) m.push(['mid', '<b>Driving pressure ' + fmt(o.dp, 0) + ' cmH₂O.</b> Above about 15 cmH₂O, driving pressure was the variable most strongly linked to mortality in ARDS (Amato 2015).']);
-    if (st.limb === 'def') m.push(['mid', '<b>Hysteresis.</b> After the lung has been opened, the same PEEP holds much more volume, because you are now on the deflation limb. This is the logic of setting PEEP by stepping down after recruitment. Prolonged high-pressure recruitment maneuvers were linked to harm in the ART trial (JAMA 2017), so treat this as physiology, not a protocol.']);
-    if (!m.length) m.push(['good', '<b>The breath sits on the steep, straight part of the curve:</b> the best compliance and the lowest driving pressure for this VT.']);
-    $('#spvMsg').innerHTML = m.map(function (x) { return msg(x[0], x[1]); }).join('');
-  }
   function drawGal() {
     $$('canvas[data-g]').forEach(function (cv) {
       var g = GAL.filter(function (x) { return x.id === cv.dataset.g; })[0], d = galData(g), notes = [];
@@ -3355,7 +3547,7 @@ var PV = (function () {
       VLScope.loops(cv, [{ pts: d.pts, lw: 2.2, color: g.kind === 'PV' ? '#ffc94a' : '#3fe0d0' }], { kinds: [g.kind], small: true, P: d.r.P, V: d.r.V, F: [-d.r.F, d.r.F], peep: g.cfg.vent.PEEP, notes: notes });
     });
   }
-  function draw() { drawHow(); drawStat(); drawGal(); }
+  function draw() { drawHow(); drawPVT(); drawGal(); }
   return { render: render, draw: draw };
 })();
 
