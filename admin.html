@@ -165,7 +165,7 @@ const OWNER="boardsidereviews@gmail.com";
 const money=c=>"$"+(c/100).toLocaleString(undefined,{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
 const GA_LINK="https://analytics.google.com/analytics/web/";
 const SITE="https://www.boardsidereviews.com";
-let players=[],words=[],accounts=null,q="",mq="",mlView="subs",pending=null,qIndex=null,rcIndex=null,codes=null,openCode=null,members={},editCode=null,me="";
+let players=[],words=[],accounts=null,q="",mq="",mlView="wait",pending=null,qIndex=null,rcIndex=null,codes=null,openCode=null,members={},editCode=null,me="";
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2800)}
 function needSql(x,file){return /Could not find the function|schema cache/i.test((x&&x.message)||"")?`Run supabase/${file} in Supabase first.`:BLB.friendly(x)}
 
@@ -207,7 +207,7 @@ async function boot(){
         <div id="mlconfirm"></div><div id="mlpreview"></div><div id="mlhist"></div>
       </div>
       <div class="card">
-        <div class="row"><div class="seg2" role="group" aria-label="Which list"><button data-mlv="subs" aria-pressed="true">Mailing list</button><button data-mlv="wait" aria-pressed="false">Waitlist</button></div>
+        <div class="row"><div class="seg2" role="group" aria-label="Which list"><button data-mlv="subs" aria-pressed="false">Mailing list</button><button data-mlv="wait" aria-pressed="true">Waitlist</button></div>
           <div class="row" style="gap:6px"><button class="btn ghost sm" data-csv="mailing">Mailing CSV</button><button class="btn ghost sm" data-csv="waitlist">Waitlist CSV</button></div></div>
         <input type="search" id="mq" placeholder="Search name or email" aria-label="Search people">
         <div id="mllist"></div><div id="mlgone"></div>
