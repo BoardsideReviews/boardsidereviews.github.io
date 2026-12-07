@@ -407,7 +407,7 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", reveal); else reveal();
 
   window.BLB = {
-    enabled: enabled, friendly: friendly, user: user, profile: profile,
+    enabled: enabled, client: sb, friendly: friendly, user: user, profile: profile,
     sendCode: sendCode, verify: verify, setName: setName, submit: submit,
     board: board, boardPoints: boardPoints, boardTime: boardTime, rpc: rpc, signOut: signOut, dialog: dialog,
     onAuth: function (fn) { if (sb) sb.auth.onAuthStateChange(function () { fn(); }); }

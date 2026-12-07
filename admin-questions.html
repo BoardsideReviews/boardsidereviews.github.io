@@ -154,7 +154,8 @@ details.dd p{margin:6px 0 0;font-size:14px}
 </style>
 <script src="lb-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script src="lb.js"></script>
+<script src="lb.js?v=20261207"></script>
+<script src="admin-lock.js?v=20261207"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -187,10 +188,7 @@ if([...URLP.keys()].length){try{history.replaceState(null,"",location.pathname)}
 async function boot(){
   const app=$("#app");
   if(!BLB.enabled){app.innerHTML=`<h1>Question editor</h1><div class="card">Not connected.</div>`;return}
-  const u=await BLB.user();
-  if(!u){app.innerHTML=`<h1>Question editor</h1><div class="card"><span>Sign in with your admin email.</span><div><button class="btn" data-a="in">Sign in</button></div></div>`;return}
-  let ok=false;try{ok=await BLB.rpc("is_admin")}catch(e){}
-  if(!ok){app.innerHTML=`<h1>Question editor</h1><div class="card"><span>${esc(u.email)} doesn't have admin access.</span></div>`;return}
+  await AdminLock.ensure(app,"Question editor");
   try{index=await BLB.rpc("admin_q_index")||[]}catch(x){app.innerHTML=`<h1>Question editor</h1><div class="card">${esc(BLB.friendly(x))}</div>`;return}
   await loadRCX();
   const subs=[...new Set(index.map(r=>r.subject))].sort();

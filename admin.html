@@ -37,19 +37,19 @@ h3{margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-size:16px}
 footer{border-top:1px solid #e3ebf3;margin-top:40px;background:#fff}
 footer .wrap{padding-block:20px;font-size:13px;color:var(--muted)}
 .fwrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
-#gamespanel{max-width:460px;margin-left:auto;padding:0 0 20px}
 footer .linkbtn{font-size:13px}
 main .wrap{padding-block:26px 10px;display:flex;flex-direction:column;gap:20px}
 .top{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between}
 
 /* the three columns */
 .tabs{display:none;position:sticky;top:0;z-index:20;background:#f6f9fc;padding:8px 0;margin:-8px 0 -6px}
-.tabs .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#e6edf4;border-radius:12px;padding:4px}
+.tabs .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:#e6edf4;border-radius:12px;padding:4px}
 .tabs button{border:0;background:none;border-radius:9px;padding:9px 6px;font-weight:600;font-size:14px;color:var(--ink2)}
 .tabs button[aria-selected=true]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(11,37,69,.12)}
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
 .col{display:flex;flex-direction:column;gap:14px;min-width:0}
 .colhead{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;border-top:5px solid var(--teal)}
+.col.wide{grid-column:1/-1}#pvbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;align-items:start}.colhead.c4{border-top-color:var(--amber)}.colhead.c4 .eyebrow{color:#7a5200}
 .colhead.c2{border-top-color:var(--navy)}.colhead.c3{border-top-color:var(--violet)}
 .colhead .eyebrow{font-size:11px;font-weight:700;letter-spacing:.09em;color:var(--teal)}
 .colhead.c2 .eyebrow{color:var(--navy)}.colhead.c3 .eyebrow{color:var(--violet)}
@@ -147,7 +147,8 @@ td.acts .btn{margin:2px 4px 2px 0}
 </style>
 <script src="lb-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script src="lb.js"></script>
+<script src="lb.js?v=20261207"></script>
+<script src="admin-lock.js?v=20261207"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -155,7 +156,7 @@ td.acts .btn{margin:2px 4px 2px 0}
 <div class="who" id="who"></div>
 </div></header>
 <main><div class="wrap" id="app"><div class="card"><b>Loading…</b></div></div></main>
-<footer><div class="wrap fwrap"><span>Admin · only accounts on the admin list can see this page.</span><button class="linkbtn small" type="button" data-games-toggle hidden aria-expanded="false" aria-controls="gamespanel">Private games</button></div><div class="wrap"><div id="gamespanel" hidden></div></div></footer>
+<footer><div class="wrap fwrap"><span>Admin · only accounts on the admin list can see this page.</span></div></footer>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -172,16 +173,15 @@ function needSql(x,file){return /Could not find the function|schema cache/i.test
 async function boot(){
   const app=$("#app");
   if(!BLB.enabled){app.innerHTML=`<h1>Admin</h1><div class="card">The site isn't connected to the database yet.</div>`;return}
+  $("#who").innerHTML="";
+  await AdminLock.ensure(app,"Admin");
   const u=await BLB.user();
-  if(!u){$("#who").innerHTML="";$("#gamespanel").innerHTML="";$("[data-games-toggle]").hidden=true;app.innerHTML=`<h1>Admin</h1><div class="card"><span>Sign in with your admin email.</span><div><button class="btn" data-a="in">Sign in</button></div></div>`;return}
-  let ok=false;try{ok=await BLB.rpc("is_admin")}catch(e){}
-  if(!ok){app.innerHTML=`<h1>Admin</h1><div class="card"><span>${esc(u.email)} doesn't have admin access.</span><div><button class="btn ghost" data-a="out">Sign out</button></div></div>`;return}
   me=String(u.email||"").toLowerCase();
-  $("#who").innerHTML=`<span>${esc(u.email)}</span><button class="linkbtn" data-a="out">Sign out</button>`;
+  $("#who").innerHTML=`<span>${esc(u.email)}</span><button class="linkbtn" data-a="lock">Lock</button><button class="linkbtn" data-a="out">Sign out</button>`;
   const tab=localStorage.getItem("bsr-admin-tab")||"q";
   app.innerHTML=`<div class="top"><h1>Admin</h1><span class="muted small" id="acctline"></span></div>
   <div class="tabs" role="tablist" aria-label="Admin sections"><div class="seg">
-    <button role="tab" data-tab="q">Questions</button><button role="tab" data-tab="m">Mailing list</button><button role="tab" data-tab="p">Promo codes</button></div></div>
+    <button role="tab" data-tab="q">Questions</button><button role="tab" data-tab="m">Mailing list</button><button role="tab" data-tab="p">Promo codes</button>${me===OWNER?`<button role="tab" data-tab="x">Personal</button>`:""}</div></div>
   <div class="cols">
     <!-- 1. QUESTION EDITOR -->
     <section class="col" id="col-q" aria-labelledby="h-q">
@@ -225,6 +225,11 @@ async function boot(){
       </div>
       <div class="card"><div class="row"><h3>Your codes</h3><span class="muted small" id="pcount"></span></div><div id="plist"><p class="muted small" style="margin:0">Loading…</p></div></div>
     </section>
+    <!-- 4. PERSONAL (owner only; contents come from the locked database, never from this file) -->
+    ${me===OWNER?`<section class="col wide" id="col-x" aria-labelledby="h-x">
+      <div class="colhead c4"><span class="eyebrow">ONLY YOU</span><h2 id="h-x">Personal</h2><p>Stored in the locked database. No other account, including other admins, can open these.</p></div>
+      <div id="pvbox"><div class="card"><span class="muted small">Loading…</span></div></div>
+    </section>`:""}
   </div>
 
   <div class="more">
@@ -235,29 +240,20 @@ async function boot(){
         <form id="wf" class="row l"><input type="text" id="w" placeholder="Add a word" aria-label="Word to block" maxlength="30"><label class="chk"><input type="checkbox" id="wany"> Also inside longer words</label><button class="btn sm">Add</button></form><div class="words" id="words"></div></div>
     </details>
   </div>`;
-  $("#gamespanel").innerHTML=`<div class="card" id="mygames"><div class="row"><h3>Private games</h3><span class="muted small">Only you</span></div>
-      <div class="games">
-        <div class="game"><div class="gt"><b>The Way I Remember It</b><small id="gi-remember-it">…</small></div><div class="ga"><button class="btn sm" data-play="remember-it">Play</button><label class="btn ghost sm" style="cursor:pointer" title="Upload a new version">Upload<input type="file" data-up="remember-it" accept=".html,text/html" hidden></label></div></div>
-        ${me===OWNER?`<div class="game"><div class="gt"><b>Baby Shower Showdown</b><small id="gi-baby-shower">…</small></div><div class="ga"><button class="btn sm" data-play="baby-shower">Play</button><label class="btn ghost sm" style="cursor:pointer" title="Upload a new version">Upload<input type="file" data-up="baby-shower" accept=".html,text/html" hidden></label></div></div>`:""}
-      </div>
-      <p class="howto">The game files live privately in the database, not on the public site or in the code. Saves stay in the browser you play on.</p>
-    </div>`;
-  $("[data-games-toggle]").hidden=false;
   setTab(location.hash==="#mailing"?"m":location.hash==="#promo"?"p":tab);
   $("#q").addEventListener("input",e=>{q=e.target.value.toLowerCase();drawPlayers()});
   $("#mq").addEventListener("input",e=>{mq=e.target.value.toLowerCase();drawMailing()});
   $("#qfind").addEventListener("submit",e=>{e.preventDefault();const v=$("#qq").value.trim();location.href="admin-questions.html"+(v?"?q="+encodeURIComponent(v):"")});
   $("#wf").addEventListener("submit",async e=>{e.preventDefault();const v=$("#w").value.trim().toLowerCase();if(!/^[a-z]{2,30}$/.test(v)){toast("Use 2–30 letters, no spaces.");return}
     try{await BLB.rpc("admin_add_blocked_word",{p_word:v,p_anywhere:$("#wany").checked});$("#w").value="";toast("Blocked “"+v+"”");await loadPlayers()}catch(x){toast(BLB.friendly(x))}});
-  document.querySelectorAll("[data-up]").forEach(i=>i.addEventListener("change",uploadPrivate));
   drawNewForm();
-  fileInfo("remember-it");if(me===OWNER)fileInfo("baby-shower");
+  if(me===OWNER)loadPersonal();
   loadQuestions();loadCodes();loadPlayers();
   try{accounts=await BLB.rpc("admin_accounts")}catch(e){accounts=null}
   drawAccounts();
 }
 function setTab(t){
-  if(!["q","m","p"].includes(t))t="q";
+  if(!["q","m","p","x"].includes(t)||!document.getElementById("col-"+t))t="q";
   try{localStorage.setItem("bsr-admin-tab",t)}catch(e){}
   document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===t)));
   document.querySelectorAll(".col").forEach(c=>c.classList.toggle("on",c.id==="col-"+t));
@@ -458,26 +454,33 @@ const ACTIONS={
   clear:{fn:"admin_clear_scores",args:id=>({p_user:id}),msg:"Delete all of this player's scores? This can't be undone.",done:"Scores cleared"}
 };
 
-// ───────── Private games: stored privately in Supabase (admin_private_files), never in this repo ─────────
-const GAMES={"remember-it":{title:"The Way I Remember It",ok:h=>/<canvas id="c"/.test(h)&&/THE WAY I/.test(h),bg:"#0d0a14",fg:"#b9b4c9"},
-  "baby-shower":{title:"Baby Shower Showdown",ok:h=>/Baby Shower Showdown/.test(h)&&/QUESTIONS/.test(h),bg:"#fdf7f2",fg:"#8a819c"}};
-function gameMsg(x){const m=(x&&x.message)||"";if(/Could not find the function/i.test(m))return "Run supabase/admin-private-game.sql in Supabase first.";if(/too_big/.test(m))return "That file is too big.";return BLB.friendly(x)}
-async function fileInfo(name){const el=document.getElementById("gi-"+name);if(!el)return;try{const r=await BLB.rpc("admin_private_file_info",{p_name:name});const i=r&&r[0];el.textContent=i?`Updated ${dt(i.updated_at)} · ${Math.round(i.bytes/1024)} KB`:"Not uploaded yet"}catch(x){el.textContent=gameMsg(x)}}
-async function playPrivate(name){
-  const g=GAMES[name],w=window.open("","_blank");
-  if(w){w.document.write(`<body style="margin:0;background:${g.bg};color:${g.fg};font:20px system-ui;display:grid;place-items:center;height:100vh">Loading ${esc(g.title)}…</body>`)}
-  try{
-    const html=await BLB.rpc("admin_get_private_file",{p_name:name});
-    if(!html){if(w)w.close();toast("Upload the game file first.");return}
-    if(w){w.document.open();w.document.write(html);w.document.close()}
-    else{location.href=URL.createObjectURL(new Blob([html],{type:"text/html"}))}
-  }catch(x){if(w)w.close();toast(gameMsg(x))}
+// ───────── 4. Personal: everything here, even the titles, is stored in the locked database (admin_private_files) ─────────
+let pv=[];
+function pvMsg(x){const m=(x&&x.message)||"";if(/not_admin/.test(m))return "Locked. Reload this page and unlock it again.";if(/too_big/.test(m))return "That file is too big.";return BLB.friendly(x)}
+async function loadPersonal(){
+  const box=$("#pvbox");
+  try{pv=JSON.parse(await BLB.rpc("admin_get_private_file",{p_name:"personal-index"})||"[]")}catch(x){box.innerHTML=`<div class="card">${esc(pvMsg(x))}</div>`;return}
+  const groups=[...new Set(pv.map(p=>p.group))];
+  box.innerHTML=groups.map(g=>`<div class="card"><h3>${esc(g)}</h3><div class="games">${pv.filter(p=>p.group===g).map(p=>`<div class="game"><div class="gt"><b>${esc(p.title)}</b><small>${esc(p.note||"")}</small><small id="gi-${esc(p.name)}" style="display:block"></small></div><div class="ga"><button class="btn sm${p.main?" teal":""}" data-play="${esc(p.name)}">${esc(p.verb||"Open")}</button><label class="btn ghost sm" style="cursor:pointer" title="Replace this file">Update<input type="file" accept=".html,text/html" data-up="${esc(p.name)}" hidden></label></div></div>`).join("")}</div></div>`).join("")+
+    `<div class="card"><h3>Add a package</h3><p class="howto">Choose a .json package to add a new section. It replaces files with the same name and leaves everything else, including your progress, alone.</p><div><label class="btn ghost sm" style="cursor:pointer">Choose package<input type="file" accept=".json,application/json" id="pvpack" hidden></label></div></div>`;
+  box.querySelectorAll("[data-up]").forEach(i=>i.addEventListener("change",uploadPrivate));
+  $("#pvpack").addEventListener("change",uploadPack);
+  pv.forEach(p=>fileInfo(p.name));
 }
+async function fileInfo(name){const el=document.getElementById("gi-"+name);if(!el)return;try{const r=await BLB.rpc("admin_private_file_info",{p_name:name});const i=r&&r[0];el.textContent=i?`Updated ${dt(i.updated_at)} · ${Math.round(i.bytes/1024)} KB`:"Not uploaded yet"}catch(x){el.textContent=pvMsg(x)}}
+function playPrivate(name){const u="personal.html#"+name;if(!window.open(u,"_blank"))location.href=u}
 async function uploadPrivate(e){
   const name=e.target.dataset.up,f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
-  const html=await f.text();
-  if(!GAMES[name].ok(html)){toast("That doesn't look like the "+GAMES[name].title+" file.");return}
-  try{await BLB.rpc("admin_set_private_file",{p_name:name,p_body:html});toast(GAMES[name].title+" uploaded.");fileInfo(name)}catch(x){toast(gameMsg(x))}
+  const p=pv.find(x=>x.name===name),html=await f.text();
+  if(!/^\s*<(!doctype|html)/i.test(html)||(p.has||[]).some(t=>!html.includes(t))){toast("That doesn't look like the right file for "+p.title+".");return}
+  try{await BLB.rpc("admin_set_private_file",{p_name:name,p_body:html});toast(p.title+" updated.");fileInfo(name)}catch(x){toast(pvMsg(x))}
+}
+async function uploadPack(e){
+  const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+  let d;try{d=JSON.parse(await f.text())}catch(x){d=null}
+  const names=d&&d.boardside_package===1&&d.files?Object.keys(d.files):[];
+  if(!names.length||names.some(n=>!/^[a-z0-9-]{1,40}$/.test(n)||typeof d.files[n]!=="string"||n==="pv-progress")){toast("That isn't a Boardside package.");return}
+  try{for(const n of names)await BLB.rpc("admin_set_private_file",{p_name:n,p_body:d.files[n]});toast("Added "+names.length+" file"+(names.length>1?"s":"")+".");loadPersonal()}catch(x){toast(pvMsg(x))}
 }
 
 // ───────── clicks ─────────
@@ -506,7 +509,6 @@ document.addEventListener("click",async e=>{
     t.disabled=true;
     try{members[d.pban]=await BLB.rpc("admin_promo_ban",{p_code:d.pban,p_user:d.u,p_ban:d.v==="1"});toast(d.v==="1"?"Banned.":"Unbanned.");codes=await BLB.rpc("admin_promo_codes");drawCodes()}catch(x){toast(promoMsg(x));t.disabled=false}return}
   if(d.mlv){mlView=d.mlv;drawMailing();return}
-  if(t.hasAttribute("data-games-toggle")){const g=$("#gamespanel");g.hidden=!g.hidden;t.setAttribute("aria-expanded",String(!g.hidden));if(!g.hidden)g.scrollIntoView({block:"end",behavior:"smooth"});return}
   if(d.play){playPrivate(d.play);return}
   if(d.csv){csv(d.csv);return}
   if(d.ml==="preview"){t.disabled=true;await mlPreview();t.disabled=false;return}
@@ -520,8 +522,8 @@ document.addEventListener("click",async e=>{
   if(t.hasAttribute("data-mlgo")){const f=mlFields();t.disabled=true;
     try{const r=await BLB.rpc("admin_mailing_send",{p_subject:f.s,p_body:f.b,p_test:false});$("#mlconfirm").innerHTML="";toast("Sent to "+r.sent+(r.sent===1?" person.":" people."));loadHistory()}
     catch(x){toast(BLB.friendly(x));t.disabled=false}return}
-  if(d.a==="in"){await BLB.dialog({title:"Admin sign-in",intro:"Enter your admin email. We'll send a 6-digit code."});boot();return}
-  if(d.a==="out"){await BLB.signOut();boot();return}
+  if(d.a==="lock"){AdminLock.lock();return}
+  if(d.a==="out"){try{await BLB.rpc("admin_gate_lock")}catch(x){}try{sessionStorage.removeItem("bsr-admin-open")}catch(x){}await BLB.signOut();location.reload();return}
   if(d.word){try{await BLB.rpc("admin_remove_blocked_word",{p_word:d.word});toast("Unblocked “"+d.word+"”");await loadPlayers()}catch(x){toast(BLB.friendly(x))}return}
   if(d.act){const a=ACTIONS[d.act],p=players.find(x=>x.user_id===d.id);pending={a,id:d.id};
     $("#confirm").innerHTML=`<div class="confirm"><span><b>${esc(p.display_name||p.email)}</b>: ${esc(a.msg)}</span><div class="row l"><button class="btn danger sm" data-go>Confirm</button><button class="btn ghost sm" data-cancel>Cancel</button></div></div>`;$("#confirm").scrollIntoView({block:"nearest"});return}
