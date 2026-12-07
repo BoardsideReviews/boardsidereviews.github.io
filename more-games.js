@@ -16,9 +16,9 @@
     { id: 'endemic', name: 'Endemic', tag: 'Daily one-pin pathogen map', href: 'endemic.html',
       bg: '#0e2b3d', fg: '#f2a516', art:
       '<svg viewBox="0 0 96 56" width="96" height="56" aria-hidden="true"><path d="M8 18c6-6 18-8 26-6 7 2 8 6 14 6 6 0 8-4 13-3 5 1 4 6 1 9-3 4-9 3-11 7-2 4 4 9 2 14-2 4-8 4-11 2-4-3-3-8-7-10-5-2-10 1-15-1-6-3-8-7-10-11-2-3-5-4-2-7z" fill="#efe5cf"/><circle cx="26" cy="22" r="8" fill="#f2a516" fill-opacity=".75" stroke="#b36f00"/><g transform="translate(62 40)"><path d="M0 0 C-5 -6 -7 -9 -7 -13 A7 7 0 1 1 7 -13 C7 -9 5 -6 0 0Z" fill="#e0362c"/><circle cx="0" cy="-13" r="2.8" fill="#fff"/></g></svg>' },
-    { id: 'bundle-branch', name: 'Bundle Branch', tag: 'Daily medical word search', href: 'bundle-branch.html',
-      bg: '#eef3f1', fg: '#10302c', light: true, art:
-      '<svg viewBox="0 0 96 56" width="96" height="56" aria-hidden="true"><g font-family="Bricolage Grotesque,Inter,sans-serif" font-weight="800" font-size="9" text-anchor="middle"><path d="M10 12H86" stroke="#e9a21b" stroke-width="11" stroke-linecap="round"/><path d="M10 28L26 28L42 44L58 44" stroke="#1aa39a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/><text x="10" y="15" fill="#3b2600">B</text><text x="25" y="15" fill="#3b2600">U</text><text x="40" y="15" fill="#3b2600">N</text><text x="55" y="15" fill="#3b2600">D</text><text x="70" y="15" fill="#3b2600">L</text><text x="86" y="15" fill="#3b2600">E</text><text x="10" y="31" fill="#fff">A</text><text x="26" y="31" fill="#fff">V</text><text x="42" y="47" fill="#fff">N</text><text x="58" y="47" fill="#fff">D</text><text x="58" y="31" fill="#10302c">O</text><text x="74" y="31" fill="#10302c">E</text><text x="74" y="47" fill="#10302c">R</text><text x="86" y="31" fill="#10302c">S</text></g></svg>' },
+    { id: 'fact-or-fiction', name: 'Fact or Fiction', tag: 'Daily: two truths, one fiction', href: 'fact-or-fiction.html',
+      bg: '#211828', fg: '#f2c14e', art:
+      '<svg viewBox="0 0 96 56" width="96" height="56" aria-hidden="true"><rect x="6" y="3" width="84" height="14" rx="3" fill="#fbf6ec"/><rect x="6" y="21" width="84" height="14" rx="3" fill="#fbf6ec"/><rect x="6" y="39" width="84" height="14" rx="3" fill="#fbf6ec"/><rect x="10" y="6" width="8" height="8" rx="2" fill="#1e8758"/><rect x="10" y="24" width="8" height="8" rx="2" fill="#c3302a"/><rect x="10" y="42" width="8" height="8" rx="2" fill="#1e8758"/><rect x="22" y="9" width="40" height="2.5" rx="1.2" fill="#d9cfbd"/><rect x="22" y="27" width="34" height="2.5" rx="1.2" fill="#e9b8b2"/><rect x="22" y="45" width="44" height="2.5" rx="1.2" fill="#d9cfbd"/><g transform="rotate(-9 77 28)"><rect x="60" y="22" width="34" height="12" rx="2" fill="#fff" fill-opacity=".85" stroke="#c3302a" stroke-width="1.8"/><text x="77" y="30.8" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="6.4" fill="#c3302a" letter-spacing=".6">FICTION</text></g></svg>' },
     { id: 'rhythm-rush', name: 'Rhythm Rush', tag: '60-second ECG challenge', href: 'rhythm-rush.html',
       bg: '#fff5f3', fg: '#23272b', light: true, art:
       '<svg viewBox="0 0 60 40" width="72" height="48" aria-hidden="true"><rect width="60" height="40" fill="#fff5f3"/><path d="M0 10h60M0 20h60M0 30h60M10 0v40M20 0v40M30 0v40M40 0v40M50 0v40" stroke="rgba(214,72,72,.35)" stroke-width=".8"/><path d="M0 26h10l2-2 2 2h4l2-16 3 20 2-4h6l3-3 3 3h20" fill="none" stroke="#1d1d1d" stroke-width="1.6" stroke-linejoin="round"/></svg>' },
@@ -42,7 +42,7 @@
       '<svg viewBox="0 0 30 20" width="96" height="56" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 14h4v-9h7v9h3" stroke="#ffc94a" stroke-width="1.6"/><path d="M16 14h2l1.5-9 2 9h6.5" stroke="#3fe0d0" stroke-width="1.6"/></svg>' }
   ];
   // Pages name some games differently from their leaderboard ids.
-  var ALIAS = { 'copay': 'copay-noway', 'hemodynamic-roulette': 'hemo-roulette', 'shrug-the-bug': 'bug-drug', 'crossword': 'cross-cover' };
+  var ALIAS = { 'bundle-branch': 'fact-or-fiction', 'copay': 'copay-noway', 'hemodynamic-roulette': 'hemo-roulette', 'shrug-the-bug': 'bug-drug', 'crossword': 'cross-cover' };
 
   var css = '\
 .bmg{margin:22px auto 4px;width:100%;max-width:720px;text-align:center;box-sizing:border-box}\

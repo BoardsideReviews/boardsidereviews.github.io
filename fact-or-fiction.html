@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LJQ2NG232B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-LJQ2NG232B');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fact or Fiction | Daily internal medicine game | Boardside Reviews</title>
+<meta name="description" content="A daily internal medicine game. Three rounds a day: each round has three statements, two true and one made up. Find the fiction, then learn why.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2242%22%20fill%3D%22%23fff%22%20stroke%3D%22%230B2545%22%20stroke-width%3D%227%22/%3E%3Cpath%20fill%3D%22%230B2545%22%20d%3D%22M35.326%2C27.0%20H51.38%20A11.5%2C11.5%200%200%201%2051.38%2C50%20H43.008%20V73.0%20H35.326%20Q34.59%2C73.0%2034.59%2C72.264%20V27.736%20Q34.59%2C27.0%2035.326%2C27.0%20Z%22/%3E%3Cpath%20fill%3D%22%230D7070%22%20d%3D%22M43.008%2C50%20H53.91%20A11.5%2C11.5%200%200%201%2053.91%2C73.0%20H43.008%20Z%22/%3E%3C/svg%3E">
+<script src="fof-data.js"></script>
+<script src="lb-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
+<script src="lb.js"></script>
+<script src="game-gate.js"></script>
+<script src="more-games.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,600&family=Public+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* An evidence table at night: aubergine felt, cream case cards, rubber stamps.
+     FACT = green ink, FICTION = red ink. The selection colour is gold so it hints at neither. */
+  --felt:#211828;
+  --felt-2:#2d2236;
+  --card:#fbf6ec;
+  --card-2:#f3ecdd;
+  --ink:#241b2e;
+  --ink-2:#4a3f55;
+  --muted:#7a6f84;
+  --rule:#e3d9c6;
+  --fact:#1e8758;   --fact-bg:#e4f3ea;
+  --fic:#c3302a;    --fic-bg:#fbe4e1;
+  --gold:#f2c14e;
+  --display:"Fraunces", Georgia, "Times New Roman", serif;
+  --body:"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"Space Mono", ui-monospace, Menlo, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--felt);background-image:radial-gradient(900px 500px at 50% -10%,#3a2b47 0,transparent 70%),radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:auto,18px 18px;color:#f4eee6;font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:inherit}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{max-width:860px;margin:0 auto;padding:18px 16px 36px;display:flex;flex-direction:column;gap:18px;min-height:100vh}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.home{display:block;width:40px;height:40px;flex:0 0 40px}
+.home svg{width:40px;height:40px;display:block}
+.logo{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(28px,5.4vw,40px);letter-spacing:-.02em;line-height:1}
+.logo i{font-style:italic;font-weight:600;color:#cdbfdc;font-size:.72em;margin:0 .08em}
+.logo .fic{color:#ff8a80}
+.sub{color:#b5a8c2;font-size:13px;margin-top:5px}
+.hud{display:flex;gap:8px;align-items:center}
+.pill{font-family:var(--mono);font-size:13px;background:var(--felt-2);border:1px solid rgba(255,255,255,.12);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.dots{display:flex;gap:6px;padding:9px 11px}
+.dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.16);display:block}
+.dots i.ok{background:var(--fact)}.dots i.bad{background:var(--fic)}.dots i.now{background:var(--gold)}
+.iconbtn{background:var(--felt-2);border:1px solid rgba(255,255,255,.12);border-radius:999px;width:34px;height:34px;display:grid;place-items:center;font-weight:700}
+
+main{display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--card);color:var(--ink);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.panel h2{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(22px,3.6vw,28px);letter-spacing:-.01em;line-height:1.15}
+.rules{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:r}
+.rules li{display:flex;gap:12px;align-items:flex-start;color:var(--ink-2)}
+.rules li::before{counter-increment:r;content:counter(r);flex:0 0 26px;height:26px;border-radius:50%;background:var(--ink);color:var(--card);font:700 13px/26px var(--mono);text-align:center}
+.rules b{color:var(--ink)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--ink);color:var(--card);border:0;border-radius:11px;padding:13px 22px;font-weight:700;font-size:16px;box-shadow:0 4px 0 #0e0a12;transition:transform .08s ease,box-shadow .08s ease}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0e0a12}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:0 4px 0 #0e0a12}
+.btn.gold{background:var(--gold);color:#2b1d00;box-shadow:0 4px 0 #a37a1b}
+.btn.gold:active{box-shadow:0 1px 0 #a37a1b}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.fine{font-size:13px;color:var(--muted)}
+
+/* the round */
+.prompt{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin-top:4px}
+.eyebrow{font:700 12px/1 var(--mono);letter-spacing:.14em;color:#cdbfdc;text-transform:uppercase}
+.eyebrow b{color:var(--gold)}
+.prompt h2{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(24px,4.4vw,34px);letter-spacing:-.015em;line-height:1.1}
+.prompt h2 em{font-style:italic;color:#ff8a80}
+.prompt small{color:#b5a8c2;font-size:14px}
+
+.cards{display:flex;flex-direction:column;gap:12px}
+.st{position:relative;display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start;text-align:left;width:100%;background:var(--card);color:var(--ink);border:0;border-radius:14px;padding:18px 18px 18px 16px;box-shadow:0 8px 0 rgba(0,0,0,.28);transition:transform .15s ease,box-shadow .15s ease,background .2s ease;overflow:hidden}
+.st::after{content:"";position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 0 var(--gold);transition:box-shadow .15s ease;pointer-events:none}
+button.st:hover{transform:translateY(-2px);box-shadow:0 10px 0 rgba(0,0,0,.28)}
+.st[aria-pressed="true"]{background:#fff8e2}
+.st[aria-pressed="true"]::after{box-shadow:inset 0 0 0 3px var(--gold)}
+.st .k{width:40px;height:40px;border-radius:10px;background:var(--card-2);border:1.5px solid var(--rule);display:grid;place-items:center;font:700 17px/1 var(--mono);color:var(--ink)}
+.st[aria-pressed="true"] .k{background:var(--gold);border-color:#c99a2a}
+.st .t{font-size:clamp(16px,2.4vw,18px);line-height:1.45;font-weight:500;padding-top:7px}
+.st .why{grid-column:2;font-size:14.5px;line-height:1.5;color:var(--ink-2);border-top:1px dashed var(--rule);padding-top:10px;margin-top:-2px;animation:fade .35s ease both}
+.st .why b{color:var(--ink)}
+.st.isfact{background:var(--card)}
+.st.isfic{background:#fff6f4}
+.st.isfic .k{background:var(--fic);border-color:var(--fic);color:#fff}
+.st.isfact .k{background:var(--fact);border-color:var(--fact);color:#fff}
+.st.isfic .t{text-decoration:line-through;text-decoration-color:rgba(195,48,42,.55);text-decoration-thickness:2px}
+.st.mine::before{content:"YOUR PICK";position:absolute;left:16px;bottom:-1px;font:700 10px/1 var(--mono);letter-spacing:.12em;background:var(--gold);color:#2b1d00;padding:4px 7px 3px;border-radius:6px 6px 0 0}
+.st.mine{padding-bottom:26px}
+.stamp{position:absolute;right:14px;top:12px;font:700 14px/1 var(--mono);letter-spacing:.14em;padding:6px 10px 5px;border:3px solid currentColor;border-radius:6px;transform:rotate(-9deg);background:rgba(255,255,255,.75);animation:stamp .32s cubic-bezier(.2,1.6,.4,1) both;pointer-events:none}
+.stamp.fact{color:var(--fact)}
+.stamp.fic{color:var(--fic)}
+.st.revealed .t{padding-right:96px}
+@keyframes stamp{0%{opacity:0;transform:rotate(-9deg) scale(2.2)}100%{opacity:1;transform:rotate(-9deg) scale(1)}}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.stamp,.st .why{animation:none}}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--felt-2);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px}
+.bar .msg{font-size:15px;color:#e8def0}
+.bar .msg b.ok{color:#7fe0ad}.bar .msg b.bad{color:#ff9a90}
+
+/* results */
+.big{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.big .n{font-family:var(--display);font-weight:800;font-size:64px;line-height:.9;letter-spacing:-.03em}
+.big .l{font-size:17px;color:var(--ink-2);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:var(--card-2);border-radius:12px;padding:10px 12px}
+.stat .k{font:700 10.5px/1 var(--mono);letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.stat .v{font-family:var(--display);font-weight:800;font-size:22px;margin-top:6px}
+.review{display:flex;flex-direction:column;gap:12px}
+.rv{border:1px solid var(--rule);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;background:#fffdf8}
+.rv .h{display:flex;align-items:center;gap:8px;font:700 11.5px/1 var(--mono);letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.rv .m{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;letter-spacing:0}
+.rv .m.ok{background:var(--fact)}.rv .m.bad{background:var(--fic)}
+.rv .lie{font-weight:600;text-decoration:line-through;text-decoration-color:rgba(195,48,42,.55)}
+.rv .fix{color:var(--ink-2);font-size:14.5px}
+.rv .fix b{color:var(--fact)}
+table.lb{width:100%;border-collapse:collapse;font-size:15px}
+table.lb th{text-align:left;font:700 11px/1 var(--mono);letter-spacing:.1em;color:var(--muted);padding:6px 4px;border-bottom:1px solid var(--rule)}
+table.lb td{padding:8px 4px;border-bottom:1px solid var(--rule)}
+table.lb td.num,table.lb th.num{text-align:right;font-family:var(--mono)}
+.posted{color:var(--fact);font-weight:700}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border:1px solid rgba(255,255,255,.2);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+.toast.on{opacity:1}
+footer{margin-top:auto;color:#9a8ea6;font-size:12px;text-align:center;line-height:1.6}
+footer a{color:#cdbfdc}
+#more{color:#f4eee6}
+
+@media (max-width:620px){
+  .wrap{padding:14px 12px 30px;gap:14px}
+  .panel{padding:18px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .st{grid-template-columns:34px 1fr;gap:12px;padding:15px 14px}
+  .st .k{width:34px;height:34px;font-size:15px}
+  .st .t{padding-top:5px}
+  .st.revealed .t{padding-right:0;padding-top:34px}
+  .stamp{font-size:12px;top:10px;right:10px}
+  .big .n{font-size:54px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <a class="home" href="games.html" aria-label="Boardside Reviews games"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="#fff" stroke="#0B2545" stroke-width="7"/><path fill="#0B2545" d="M35.326,27.0 H51.38 A11.5,11.5 0 0 1 51.38,50 H43.008 V73.0 H35.326 Q34.59,73.0 34.59,72.264 V27.736 Q34.59,27.0 35.326,27.0 Z"/><path fill="#0D7070" d="M43.008,50 H53.91 A11.5,11.5 0 0 1 53.91,73.0 H43.008 Z"/></svg></a>
+      <div>
+        <h1 class="logo">Fact <i>or</i> <span class="fic">Fiction</span></h1>
+        <div class="sub">Two truths, one fiction · 3 rounds a day · Boardside Reviews</div>
+      </div>
+    </div>
+    <div class="hud">
+      <span class="pill" id="pzl">#1</span>
+      <span class="pill dots" id="dots" aria-label="Rounds"><i></i><i></i><i></i></span>
+      <button class="iconbtn" id="mute" type="button" aria-label="Mute sounds" title="Sound on/off">♪</button>
+    </div>
+  </header>
+  <main id="app" aria-live="polite"></main>
+  <footer>
+    Statements are written by Boardside Reviews for teaching and reviewed by a board-certified internal medicine physician. Not medical advice.<br>
+    © 2026 Boardside Reviews™ · Not affiliated with or endorsed by ABIM. Boardside Reviews™ is a trademark of Khaled M. Abdullah, MD. · <a href="terms.html">Terms of Use</a> · <a href="privacy.html">Privacy Policy</a>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ---------- settings ---------- */
+const GAME = "fact-or-fiction";   // leaderboard id (one board per California date)
+const CONFIG = { launchDay: "2026-12-06", timeZone: "America/Los_Angeles" };
+const LETTERS = ["A", "B", "C"];
+// Leaderboard score: correct answers first, then speed. score = correct*1000 + (999 - seconds).
+const TOTAL = 3999;
+
+/* ---------- storage (safe) ---------- */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+
+/* ---------- dates ---------- */
+function dayKey(d = new Date()){
+  return new Intl.DateTimeFormat("en-CA",{timeZone:CONFIG.timeZone,year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+}
+function dayNum(key){ const [a,b,c] = key.split("-").map(Number); return Date.UTC(a,b-1,c) / 864e5; }
+function puzzleNo(key){ return Math.max(1, dayNum(key) - dayNum(CONFIG.launchDay) + 1); }
+function msToNext(){
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:CONFIG.timeZone,hour12:false,hour:"2-digit",minute:"2-digit",second:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  const s = (+p.hour % 24) * 3600 + (+p.minute) * 60 + (+p.second);
+  return (86400 - s) * 1000;
+}
+function hms(ms){ const s = Math.max(0, Math.floor(ms/1000)); return [Math.floor(s/3600), Math.floor(s%3600/60), s%60].map(n=>String(n).padStart(2,"0")).join(":"); }
+function mss(sec){ sec = Math.max(0, Math.round(sec)); return Math.floor(sec/60) + ":" + String(sec%60).padStart(2,"0"); }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- today's three rounds (same for everyone) ---------- */
+const KEY = dayKey();
+const PZL = puzzleNo(KEY);
+const DAY = FOF.days[(PZL - 1) % FOF.days.length];
+const RUN = DAY.map(i => FOF.rounds[i]);
+
+/* ---------- sound (soft, optional) ---------- */
+let AC = null, muted = store.get("fof:muted", false);
+function tone(freq, dur, type="sine", when=0, vol=.10){
+  if (muted) return;
+  try{
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur);
+  }catch(e){}
+}
+const sfx = {
+  pick(){ tone(520,.06,"triangle",0,.05); },
+  ok(){ tone(392,.12,"sine",0,.09); tone(587,.22,"sine",.1,.08); },
+  bad(){ tone(220,.18,"sine",0,.09); tone(165,.3,"sine",.12,.08); }
+};
+
+/* ---------- state ---------- */
+let S = store.get("fof:day:" + KEY, null) || { key: KEY, r: 0, picks: [], started: null, ended: null, done: false };
+const save = () => store.set("fof:day:" + KEY, S);
+const stats = store.get("fof:stats", { played: 0, perfect: 0, streak: 0, best: 0, last: null });
+const correct = () => S.picks.filter(p => p.ok).length;
+const seconds = () => S.started && S.ended ? Math.round((S.ended - S.started) / 1000) : 0;
+let sel = null;
+
+const $ = s => document.querySelector(s);
+const app = $("#app");
+$("#pzl").textContent = "#" + PZL;
+function hud(){
+  const dots = $("#dots").children;
+  for (let i = 0; i < 3; i++){
+    const p = S.picks[i];
+    dots[i].className = p ? (p.ok ? "ok" : "bad") : (!S.done && S.started && i === S.r ? "now" : "");
+  }
+  $("#dots").setAttribute("aria-label", `Round ${Math.min(S.r + 1, 3)} of 3, ${correct()} correct`);
+  $("#mute").textContent = muted ? "×" : "♪";
+  $("#mute").setAttribute("aria-label", muted ? "Turn sound on" : "Mute sounds");
+}
+$("#mute").onclick = () => { muted = !muted; store.set("fof:muted", muted); hud(); };
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove("on"), 1800); }
+
+/* ---------- screens ---------- */
+function intro(){
+  app.innerHTML = `
+  <section class="panel">
+    <h2>Two of these are true. One is made up.</h2>
+    <ol class="rules">
+      <li><span>Each round gives you <b>three statements</b> from internal medicine: high-yield board facts and the odd obscure one.</span></li>
+      <li><span><b>Two are true and one is fiction.</b> The fiction is written to sound just as real, so read carefully.</span></li>
+      <li><span>Tap the one you think is fiction, then lock it in. You'll see which is which, and why.</span></li>
+      <li><span>Three rounds a day, the same for everyone. A new set starts at midnight Pacific.</span></li>
+    </ol>
+    <div class="row"><button class="btn gold" id="go" type="button">Start today's 3 rounds</button><span class="fine">Puzzle #${PZL} · the clock runs until your last answer</span></div>
+  </section>`;
+  $("#go").onclick = () => { S.started = Date.now(); save(); sfx.pick(); play(); };
+}
+
+function cardsHTML(rd, reveal, mine){
+  return rd.s.map((txt, i) => {
+    const isFic = i === rd.x;
+    if (!reveal){
+      return `<button class="st" type="button" data-i="${i}" aria-pressed="false"><span class="k">${LETTERS[i]}</span><span class="t">${esc(txt)}</span></button>`;
+    }
+    const why = isFic ? `<div class="why"><b>The truth:</b> ${esc(rd.n[i])}</div>` : `<div class="why">${esc(rd.n[i])}</div>`;
+    return `<div class="st revealed ${isFic ? "isfic" : "isfact"}${mine === i ? " mine" : ""}"><span class="k">${LETTERS[i]}</span><span class="t">${esc(txt)}</span>${why}<span class="stamp ${isFic ? "fic" : "fact"}">${isFic ? "FICTION" : "FACT"}</span></div>`;
+  }).join("");
+}
+
+function play(){
+  if (S.r >= RUN.length){ finish(); return; }
+  hud();
+  sel = null;
+  const rd = RUN[S.r];
+  app.innerHTML = `
+    <div class="prompt">
+      <span class="eyebrow">Round <b>${S.r + 1}</b> of ${RUN.length} · ${esc(rd.c)}</span>
+      <h2>Which one is <em>fiction</em>?</h2>
+      <small>Two are true. Tap the one that isn't.</small>
+    </div>
+    <div class="cards" id="cards" role="group" aria-label="Three statements">${cardsHTML(rd, false)}</div>
+    <div class="bar" id="bar"><span class="msg">Pick a statement, then lock it in.</span><button class="btn gold" id="lock" type="button" disabled>Call it fiction</button></div>`;
+  app.querySelectorAll("button.st").forEach(el => el.onclick = () => {
+    sel = +el.dataset.i;
+    app.querySelectorAll("button.st").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.i === sel)));
+    $("#lock").disabled = false;
+    $("#bar .msg").innerHTML = `You think <b>${LETTERS[sel]}</b> is the fiction.`;
+    sfx.pick();
+  });
+  $("#lock").onclick = lockIn;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function lockIn(){
+  if (sel === null || S.done || S.picks.length > S.r) return;
+  const rd = RUN[S.r], ok = sel === rd.x;
+  S.picks.push({ r: S.r, s: sel, ok });
+  S.r += 1;
+  const last = S.r >= RUN.length;
+  if (last){ S.done = true; S.ended = Date.now(); recordStats(); }
+  save();
+  hud();
+  showReveal(S.r - 1, sel, ok, last);
+}
+
+function showReveal(r, mine, ok, last){
+  const rd = RUN[r];
+  $("#cards").innerHTML = cardsHTML(rd, true, mine);
+  ok ? sfx.ok() : sfx.bad();
+  $("#bar").innerHTML = `<span class="msg">${ok ? '<b class="ok">You caught it.</b>' : `<b class="bad">Fooled you.</b> The fiction was ${LETTERS[rd.x]}.`}</span><button class="btn gold" id="next" type="button">${last ? "See your score" : "Next round"}</button>`;
+  const nx = $("#next"); nx.focus({ preventScroll: true });
+  nx.onclick = () => last ? finish() : play();
+}
+
+function recordStats(){
+  if (stats.last === KEY) return;
+  const yesterday = new Date((dayNum(KEY) - 1) * 864e5).toISOString().slice(0, 10);
+  stats.streak = stats.last === yesterday ? stats.streak + 1 : 1;
+  stats.played += 1;
+  if (correct() === RUN.length) stats.perfect += 1;
+  stats.best = Math.max(stats.best || 0, stats.streak);
+  stats.last = KEY;
+  store.set("fof:stats", stats);
+}
+
+function shareText(){
+  const n = correct();
+  return `Fact or Fiction #${PZL} 🕵️ ${n}/${RUN.length}${n === RUN.length ? " (caught every lie)" : ""}\n${S.picks.map(p => p.ok ? "🟩" : "🟥").join("")}\nboardsidereviews.com`;
+}
+function verdictLine(n){
+  return n === 3 ? "Caught every fiction. Sharp." : n === 2 ? "Two out of three. One slipped past you." : n === 1 ? "The fiction got you twice. Read the 'why' below." : "Fooled three times. That's the point. Tomorrow's a new set.";
+}
+const lbScore = () => correct() * 1000 + Math.max(0, 999 - Math.min(999, seconds()));
+
+function finish(){
+  if (!S.done){ S.done = true; S.ended = S.ended || Date.now(); save(); recordStats(); }
+  hud();
+  const n = correct();
+  const rows = S.picks.map(p => {
+    const rd = RUN[p.r];
+    return `<div class="rv"><div class="h"><span class="m ${p.ok ? "ok" : "bad"}">${p.ok ? "✓" : "✗"}</span>Round ${p.r + 1} · ${esc(rd.c)}${p.ok ? "" : ` · you picked ${LETTERS[p.s]}`}</div>
+      <div class="lie">${esc(rd.s[rd.x])}</div>
+      <div class="fix"><b>The truth:</b> ${esc(rd.n[rd.x])}</div></div>`;
+  }).join("");
+  app.innerHTML = `
+  <section class="panel">
+    <div class="big"><span class="n">${n}/${RUN.length}</span><span class="l">${verdictLine(n)}</span></div>
+    <div class="stats">
+      <div class="stat"><div class="k">Puzzle</div><div class="v">#${PZL}</div></div>
+      <div class="stat"><div class="k">Time</div><div class="v">${mss(seconds())}</div></div>
+      <div class="stat"><div class="k">Day streak</div><div class="v">${stats.streak || 1}</div></div>
+      <div class="stat"><div class="k">Next set in</div><div class="v" id="cd">${hms(msToNext())}</div></div>
+    </div>
+    <div class="row"><button class="btn" id="share" type="button">Copy result</button><span class="fine">${stats.perfect} perfect day${stats.perfect === 1 ? "" : "s"} so far</span></div>
+  </section>
+  <section class="panel">
+    <h2>Today's leaderboard</h2>
+    <p class="fine" style="margin:0">Most fictions caught wins. Ties go to the faster time. Your first game of the day is the one that counts.</p>
+    <div class="row" id="postRow"><button class="btn" type="button" id="lbsubmit">Post my score</button><span class="fine" id="postNote"></span></div>
+    <div id="lb" class="fine">Loading…</div>
+    <a class="fine" href="leaderboard.html#fact-or-fiction">Full leaderboard →</a>
+  </section>
+  <section class="panel">
+    <h2>Today's fictions</h2>
+    <div class="review">${rows || '<span class="fine">No answers yet.</span>'}</div>
+  </section>
+  <div id="more"></div>`;
+  $("#share").onclick = async () => { try{ await navigator.clipboard.writeText(shareText()); toast("Result copied"); }catch(e){ toast("Copy blocked here. Select and copy: " + shareText().split("\n")[0]); } };
+  clearInterval(finish.iv); finish.iv = setInterval(() => { const el = $("#cd"); if (!el) return clearInterval(finish.iv); el.textContent = hms(msToNext()); if (dayKey() !== KEY) location.reload(); }, 1000);
+  const pb = $("#lbsubmit");
+  if (!hasLB()) { $("#postRow").hidden = true; }
+  else if (store.get("fof:posted:" + KEY, false)) { pb.outerHTML = '<span class="posted fine">Posted</span>'; }
+  else pb.onclick = () => postScore();
+  if (window.BoardsideMore) BoardsideMore.mount($("#more"), GAME);
+  loadLB();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ---------- leaderboard (shared Boardside board, lb.js) ---------- */
+const hasLB = () => !!(window.BLB && BLB.enabled && BLB.boardPoints);
+const fmtLB = v => `${Math.floor(v / 1000)}/3 · ${mss(999 - (v % 1000))}`;
+async function postScore(){
+  const b = $("#lbsubmit"), note = $("#postNote");
+  b.disabled = true; b.textContent = "Posting…"; note.textContent = "";
+  try{
+    const name = await BLB.dialog({ title: "Post your score" });
+    if (!name){ b.disabled = false; b.textContent = "Post my score"; return; }
+    await BLB.submit(GAME, KEY, lbScore(), TOTAL);
+    store.set("fof:posted:" + KEY, true);
+    b.outerHTML = '<span class="posted fine">Posted as ' + esc(name) + '</span>';
+    loadLB();
+  }catch(e){
+    b.disabled = false; b.textContent = "Post my score";
+    note.textContent = BLB.friendly(e);
+  }
+}
+async function loadLB(){
+  const box = $("#lb"); if (!box) return;
+  if (!hasLB()){ box.textContent = "The leaderboard couldn't load. Refresh to try again."; return; }
+  try{
+    const rows = await BLB.boardPoints(GAME, KEY, null, 10);
+    if (!rows.length){ box.textContent = "No one has posted yet today. Be first."; return; }
+    box.innerHTML = `<table class="lb"><thead><tr><th>#</th><th>Player</th><th class="num">Score · time</th></tr></thead><tbody>${
+      rows.map(r => `<tr${r.is_me ? ' style="font-weight:700"' : ""}><td>${r.rank}</td><td>${esc(r.display_name)}${r.is_me ? " (you)" : ""}</td><td class="num">${fmtLB(r.best_score)}</td></tr>`).join("")}</tbody></table>`;
+  }catch(e){ box.textContent = BLB.friendly(e); }
+}
+
+/* ---------- boot ---------- */
+hud();
+if (S.done) finish();
+else if (S.started){
+  // Mid-round reload: if the current round was already answered, show its reveal; otherwise replay it.
+  play();
+}
+else intro();
+</script>
+</body>
+</html>

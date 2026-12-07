@@ -23,7 +23,8 @@
     too_quick: "That time is too fast to post.",
     bad_time: "That time couldn't be posted.",
     copay_once: "You've already posted today's score. Your first game of the day is the one that counts.",
-    endemic_once: "You've already posted today's score. Your first pin of the day is the one that counts."
+    endemic_once: "You've already posted today's score. Your first pin of the day is the one that counts.",
+    fof_once: "You've already posted today's score. Your first game of the day is the one that counts."
   };
   function friendly(err) {
     if (!err) return "";
@@ -31,6 +32,7 @@
     if (/scores_cross_cover_once|scores_bundle_branch_once/.test(m)) return MESSAGES.already_posted;
     if (/scores_copay_once|copay_once/.test(m)) return MESSAGES.copay_once;
     if (/scores_endemic_once|endemic_once/.test(m)) return MESSAGES.endemic_once;
+    if (/scores_fof_once|fof_once/.test(m)) return MESSAGES.fof_once;
     if (/profiles_name_key_key|duplicate key/.test(m)) return "Someone already has that name. Try another.";
     if (/Token has expired|invalid|otp/i.test(m) && /token|otp|code/i.test(m)) return "That code didn't work. Check it, or send a new one.";
     if (/rate limit|security purposes|seconds/i.test(m)) return "Too many codes requested. Wait a minute, then try again.";

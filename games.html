@@ -12,7 +12,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gamified Learning | Boardside Reviews</title>
-<meta name="description" content="Free internal medicine games from Boardside Reviews: a daily medical crossword, a daily drug-price higher-or-lower game, a daily endemic-disease map game, a daily medical word search, a 60-second ECG rhythm challenge, a night float simulator, ABG and hemodynamics challenges, a bug-drug game, CPAP titration, and a ventilator lab.">
+<meta name="description" content="Free internal medicine games from Boardside Reviews: a daily medical crossword, a daily drug-price higher-or-lower game, a daily endemic-disease map game, a daily two-truths-and-a-lie medicine game, a 60-second ECG rhythm challenge, a night float simulator, ABG and hemodynamics challenges, a bug-drug game, CPAP titration, and a ventilator lab.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%20role%3D%22img%22%20aria-label%3D%22Boardside%20Reviews%20mark%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2242%22%20fill%3D%22%23fff%22%20stroke%3D%22%230B2545%22%20stroke-width%3D%227%22/%3E%3Cpath%20fill%3D%22%230B2545%22%20d%3D%22M35.326%2C27.0%20H51.38%20A11.5%2C11.5%200%200%201%2051.38%2C50%20H43.008%20V73.0%20H35.326%20Q34.59%2C73.0%2034.59%2C72.264%20V27.736%20Q34.59%2C27.0%2035.326%2C27.0%20Z%22/%3E%3Cpath%20fill%3D%22%230D7070%22%20d%3D%22M43.008%2C50%20H53.91%20A11.5%2C11.5%200%200%201%2053.91%2C73.0%20H43.008%20Z%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;700;800&family=Fraunces:opsz,wght@9..144,800&family=Fredoka:wght@600&family=IBM+Plex+Mono:wght@700&family=IBM+Plex+Sans:wght@600&family=JetBrains+Mono:wght@600;700&family=Libre+Franklin:wght@700&family=Newsreader:ital,opsz,wght@0,6..72,800;1,6..72,700&family=Archivo:wght@900&display=swap" rel="stylesheet">
@@ -174,12 +174,15 @@ footer a{text-decoration:none;color:var(--ink2)}
 .en{width:88%;display:flex;flex-direction:column;align-items:center;gap:8px}
 .en-t{font:900 20px/1 Archivo,Inter,sans-serif;letter-spacing:.08em;color:#eef3f6;text-transform:uppercase}
 .en-t b{color:#f2a516}
-.t-bb{background:#eef3f1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cpath d='M0 80c26 0 40-20 60-20s26 34 54 34 26-26 46-26' fill='none' stroke='%23d6e3df' stroke-width='2'/%3E%3C/svg%3E")}
-.bb{position:relative;width:76%;display:flex;flex-direction:column;align-items:center;gap:8px}
-.bb-g{position:relative;display:grid;grid-template-columns:repeat(6,30px);grid-auto-rows:30px;gap:4px}
-.bb-g i{font:800 15px/30px 'Bricolage Grotesque',Inter,sans-serif;font-style:normal;text-align:center;border-radius:50%;color:#10302c}
-.bb-g i.w{background:#1aa39a;color:#fff}.bb-g i.b{background:#e9a21b;color:#3b2600}
-.bb-t{font:800 22px/1 'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-.02em;color:#10302c}.bb-t b{color:#1aa39a}
+.t-fof{background:#211828;background-image:radial-gradient(360px 180px at 50% 0,#3a2b47,transparent 70%)}
+.fof{width:80%;display:flex;flex-direction:column;gap:7px;margin-top:16px}
+.fof-c{position:relative;display:flex;flex-direction:column;gap:5px;background:#fbf6ec;border-radius:8px;padding:9px 12px 9px 44px;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.fof-c i{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:6px;background:#1e8758;color:#fff;font:700 12px/24px 'JetBrains Mono',monospace;font-style:normal;text-align:center}
+.fof-c.fic i{background:#c3302a}
+.fof-c span{display:block;height:5px;border-radius:3px;background:#d9cfbd;width:88%}
+.fof-c.fic span{background:#e9b8b2}
+.fof-c b{position:absolute;right:10px;top:50%;font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:.12em;padding:4px 6px 3px;border:2px solid currentColor;border-radius:4px;transform:translateY(-50%) rotate(-9deg);background:rgba(255,255,255,.8)}
+.fof-c b.fact{color:#1e8758}.fof-c b.fic{color:#c3302a}
 @keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.card,.thumb > *{transition:none}.nf-lcd i{animation:none}}
 </style>
@@ -223,14 +226,15 @@ footer a{text-decoration:none;color:var(--ink2)}
 <div class="play">Play today's 10<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></div></div>
 </a>
 
-<a class="card" href="bundle-branch.html">
-<div class="thumb t-bb"><span class="badge">NEW · DAILY</span><div class="art bb" aria-hidden="true">
-<div class="bb-g"><i class="b">B</i><i class="b">U</i><i class="b">N</i><i class="b">D</i><i class="b">L</i><i class="b">E</i><i class="w">A</i><i class="w">V</i><i>N</i><i>O</i><i>D</i><i>E</i><i>H</i><i class="w">I</i><i class="w">S</i><i class="w">P</i><i class="w">U</i><i class="w">R</i></div>
-<div class="bb-t">Bundle <b>Branch</b></div>
+<a class="card" href="fact-or-fiction.html">
+<div class="thumb t-fof"><span class="badge">NEW · DAILY</span><div class="art fof" aria-hidden="true">
+<div class="fof-c"><i>A</i><span></span><span style="width:70%"></span><b class="fact">FACT</b></div>
+<div class="fof-c fic"><i>B</i><span></span><span style="width:58%"></span><b class="fic">FICTION</b></div>
+<div class="fof-c"><i>C</i><span></span><span style="width:76%"></span><b class="fact">FACT</b></div>
 </div></div>
-<div class="body"><h2>Bundle Branch</h2><p>A daily medical word search with a twist. Trace the hidden theme words, find the Bundle that runs edge to edge, and use every letter on the board.</p>
-<div class="meta"><span>Daily board</span><span>No-hint leaderboard</span></div>
-<div class="play">Play today's board<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></div></div>
+<div class="body"><h2>Fact or Fiction</h2><p>Three rounds a day. Each round has three internal medicine statements: two are true and one is made up to sound just as real. Find the fiction, then learn why.</p>
+<div class="meta"><span>Daily 3 rounds</span><span>Day streak</span></div>
+<div class="play">Play today's rounds<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></div></div>
 </a>
 
 

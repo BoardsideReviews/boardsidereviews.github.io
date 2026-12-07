@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
 <title>Leaderboard | Boardside Reviews</title>
-<meta name="description" content="Top scores from Boardside Reviews games, including the Cross-Cover daily crossword, Co-Pay or No Way, Endemic, IM Night Float, ABG Blitz, and Hemodynamic Roulette.">
+<meta name="description" content="Top scores from Boardside Reviews games, including the Cross-Cover daily crossword, Co-Pay or No Way, Fact or Fiction, Endemic, IM Night Float, ABG Blitz, and Hemodynamic Roulette.">
 <style>
 :root{--navy:#0b2545;--teal:#0d7070;--teal-bright:#3cc4b4;--teal-soft:#e2f3f1;--coral:#b9432c;--coral-soft:#fdece7;--ink2:#33465f;--muted:#52627a;--line:#dce3ea;--sky:#eef5fc;--sky2:#f5f9fd;--amber:#f0b54a}
 *{box-sizing:border-box}
@@ -106,7 +106,7 @@ tr.mine td{background:var(--teal-soft)}
 const BOARDS=[
   {id:"cross-cover",group:"CROSS-COVER",label:"Cross-Cover",game:"cross-cover",play:"crossword.html",time:true},
   {id:"copay-noway",group:"CO-PAY OR NO WAY",label:"Co-Pay or No Way",game:"copay-noway",play:"copay.html",daily:true,unit:"Score",noun:"scores",fmt:v=>v+"/10",rule:"Highest score out of 10 wins; each player's first game of the day counts."},
-  {id:"bundle-branch",group:"BUNDLE BRANCH",label:"No-hint solves",game:"bundle-branch",play:"bundle-branch.html",time:true,rule:"Fastest solve without a hint wins; each player's first board of the day counts."},
+  {id:"fact-or-fiction",group:"FACT OR FICTION",label:"Fact or Fiction",game:"fact-or-fiction",play:"fact-or-fiction.html",daily:true,unit:"Score · time",noun:"scores",fmt:v=>Math.floor(v/1000)+"/3 · "+fmtTime(999-(v%1000)),rule:"Most fictions caught wins; ties go to the faster time. Each player's first game of the day counts."},
   {id:"endemic",group:"ENDEMIC",label:"Endemic",game:"endemic",play:"endemic.html",daily:true,unit:"Score",noun:"scores",what:"pin",fmt:v=>Number(v).toLocaleString(),rule:"Highest score wins; each player's first pin of the day counts."},
   {id:"rhythm-rush",group:"RHYTHM RUSH",label:"Rhythm Rush",game:"rhythm-rush",variant:"1-min",play:"rhythm-rush.html",points:true},
   {id:"night-float-standard",group:"IM NIGHT FLOAT",label:"Standard night",game:"night-float",variant:"standard",play:"night-float.html"},
