@@ -3633,7 +3633,9 @@ async function boot() {
   }
   if (SAMPLE) return freeBoot().then(openAccountFromLink);
   if (!user) return showLogin();
-  if (!allowed(S.email) || !S.me || !S.me.access) return freeBoot().then(openAccountFromLink);   // free accounts (and everyone before launch) get the free sample
+  var subOK = false;                                   // an unlocked subspecialty bank (early access code) opens the full bank too
+  if (user) { var mb = await rpcQuiet("qb_my_banks"); subOK = !!(mb && mb.some(function (b) { return b.bank !== "im"; })); }
+  if (!subOK && (!allowed(S.email) || !S.me || !S.me.access)) return freeBoot().then(openAccountFromLink);   // free accounts (and everyone before launch) get the free sample
   showHome().then(openAccountFromLink);
 }
 // homepage account menu links (qbank.html?account=profile|password|payments) open that panel once

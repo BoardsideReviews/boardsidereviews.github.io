@@ -188,7 +188,8 @@ async function boot(){
       <div class="colhead"><span class="eyebrow">QUESTION BANK</span><h2 id="h-q">Question editor</h2><p>Edit questions, explanations, pearls, references and images. Changes go live when you confirm.</p></div>
       <div class="card">
         <div class="row"><span class="muted small" style="font-weight:600">Question bank</span><div class="seg2" role="group" aria-label="Question bank" id="qbanks"><button data-qbank="im" aria-pressed="true">Internal Medicine</button><button data-qbank="pulm" aria-pressed="false">Pulmonary</button><button data-qbank="ccm" aria-pressed="false">Critical Care</button></div></div>
-        <div class="row l"><a class="btn teal" href="admin-questions.html" id="qopen">Open the editor</a><a class="btn ghost" href="admin-questions.html?new=1">+ New question</a></div>
+        <div class="row l"><a class="btn teal" href="admin-questions.html" id="qopen">Open the editor</a><a class="btn ghost" href="admin-questions.html?new=1" id="qnew">+ New question</a></div>
+        <div class="row l" id="qimp" hidden><label class="btn ghost" style="cursor:pointer">Import a bank package<input type="file" accept=".json,application/json" id="qimpf" hidden></label><span class="muted small" id="qimps">Owner only. Adds or updates this bank's questions.</span></div>
         <form id="qfind" class="row l" style="flex-wrap:nowrap"><input type="search" id="qq" placeholder="Find an ID (Pulm-1-09) or QID (849)" aria-label="Find a question"><button class="btn">Go</button></form>
         <div class="stats" id="qstats"><div class="stat"><b>…</b><span>Loading</span></div></div>
       </div>
@@ -267,6 +268,7 @@ async function boot(){
   drawNewForm();
   if(me===OWNER)loadPersonal();
   document.querySelectorAll("#qbanks [data-qbank]").forEach(b=>b.addEventListener("click",()=>pickQBank(b.dataset.qbank,true)));
+  $("#qimpf").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)importBank(f)});
   $("#ef").addEventListener("submit",saveECode);
   await pickQBank("im",false);
   loadQuestions();loadCodes();loadECodes();loadPlayers();
@@ -290,7 +292,25 @@ async function pickQBank(b,reload){
   qBank=b;
   document.querySelectorAll("#qbanks [data-qbank]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.qbank===b)));
   $("#qopen").href="admin-questions.html?bank="+b;
+  $("#qnew").href="admin-questions.html?new=1&bank="+b;
+  $("#qimp").hidden=!(me===OWNER&&b!=="im");
   if(reload)loadQuestions();
+}
+// Owner: import a subspecialty bank package (a JSON file from Claude) in batches
+async function importBank(file){
+  const st=$("#qimps"),inp=$("#qimpf");
+  let d;try{d=JSON.parse(await file.text())}catch(x){toast("That file isn't a bank package.");return}
+  if(!d||!Array.isArray(d.rows)||!d.boardside_bank){toast("That file isn't a bank package.");return}
+  if(d.boardside_bank!==qBank){toast(`That package is for ${BANKS[d.boardside_bank]||d.boardside_bank}. Pick that bank first.`);return}
+  if(!confirm(`Import ${d.rows.length} questions into the ${BANKS[qBank]} bank? Questions with the same ID are updated.`))return;
+  inp.disabled=true;let done=0,batch=[],size=0,res=null;
+  const send=async()=>{res=await BLB.rpc("admin_bank_import",{p_bank:qBank,p_rows:batch});done+=batch.length;st.textContent=`Imported ${done} of ${d.rows.length}…`;batch=[];size=0};
+  try{
+    for(const r of d.rows){const n=JSON.stringify(r).length;if(batch.length&&size+n>1500000)await send();batch.push(r);size+=n}
+    if(batch.length)await send();
+    st.textContent=`Done: ${done} questions imported. ${BANKS[qBank]} now has ${res&&res.total} questions.`;toast("Import finished.");loadQuestions();
+  }catch(x){st.textContent=`Stopped after ${done} questions: ${x.message||x}. Run it again to finish (it's safe to repeat).`;toast(BLB.friendly?BLB.friendly(x):String(x))}
+  inp.disabled=false;inp.value="";
 }
 // ───────── Early access codes (subspecialty banks) ─────────
 let ecodes=null;
