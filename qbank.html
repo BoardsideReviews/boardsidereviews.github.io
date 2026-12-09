@@ -177,6 +177,7 @@ main.page{padding:28px 0 60px}
 /* home */
 .hello{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .hello h1{font-size:clamp(26px,4vw,34px)}
+.figread{border-left:3px solid var(--teal);padding:2px 0 2px 14px;margin:4px 0 14px}.figread h3{margin:0 0 6px}.figread p{margin:0 0 6px}
 .banks{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;padding:4px;background:var(--sky2,#f5f9fd);border:1px solid var(--line,#dce3ea);border-radius:999px;width:max-content;max-width:100%}
 .banks button{border:0;background:none;border-radius:999px;padding:8px 14px;font:600 14px Inter,system-ui,sans-serif;color:var(--ink2,#33465f);cursor:pointer}
 .banks button[aria-pressed=true]{background:var(--navy,#0b2545);color:#fff}
@@ -2679,6 +2680,8 @@ function explanationEl(q) {
         (sureWrong ? " You were sure but got this wrong, so it's worth a second look." : luckyGuess ? " You guessed right, so review it until you know why." : ""));
     })(),
     narr,
+    figReadEl(ex),
+    xfigEl(q, ex),
     h("h3", null, "Why each choice is right or wrong"),
     (ex.details && Object.keys(ex.details).length) ? h("p", { class: "reasons-hint" }, SET.expand ? "In-depth explanations are expanded (change this in Settings). Tap a choice to collapse it." : "Tap any choice to see the in-depth explanation, or turn on \u201cExpand in-depth explanations\u201d in Settings.") : null,
     reasons,
@@ -2687,6 +2690,21 @@ function explanationEl(q) {
     ex.references ? h("div", { class: "refs" }, [h("b", null, "References: ")].concat(linkRefs(ex.references, ex.ref_links))) : null,
     concernEl(q)
   ]));
+}
+// Subspecialty banks: "What the image shows" walkthrough and an optional explanation figure (fetched only after answering).
+function figReadEl(ex) {
+  if (!ex.figread || !ex.figread.length) return null;
+  return h("div", { class: "figread" }, [h("h3", null, "What the image shows")].concat(ex.figread.map(function (r) { return h("p", null, r[0] ? [h("b", null, r[0] + ". "), r[1]] : r[1]); })));
+}
+function xfigEl(q, ex) {
+  if (!ex.xfig) return null;
+  var im = h("img", { alt: ex.xfig.cap || "Explanation figure" }), fg = h("figure", { class: "ex" }, [im, h("figcaption", null, (ex.xfig.cap || "") + (ex.xfig.credit ? " (Image: " + ex.xfig.credit + ")" : ""))]);
+  rpcQuiet("qb_ximage", { p_qid: q.id }).then(function (d) {
+    if (!d || !d.data) { fg.remove(); return; }
+    im.src = "data:" + d.mime + ";base64," + d.data;
+    im.onclick = function () { var lb = h("div", { class: "lightbox", onclick: function () { lb.remove(); } }, h("img", { src: im.src, alt: "" })); document.body.appendChild(lb); };
+  });
+  return fg;
 }
 function concernEl(q) {
   var rv = q.reveal, r = q.response || {};
