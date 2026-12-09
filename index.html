@@ -554,6 +554,32 @@ nav.open .nav-toggle span:nth-child(3){transform:translateY(-7px) rotate(-45deg)
 </script>
 
 <style>
+.ss{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--sky2)}
+.ss .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px 32px;padding-top:26px;padding-bottom:26px;flex-wrap:wrap}
+.ss-t{display:flex;flex-direction:column;gap:6px;min-width:240px;flex:1 1 300px}
+.ss-t h2{margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-size:21px;letter-spacing:-.01em;color:var(--navy)}
+.ss-t p{margin:0;color:var(--muted);font-size:15px;line-height:22px}
+.ss-l{display:flex;gap:10px;flex-wrap:wrap}
+.ss-c{display:flex;flex-direction:column;gap:3px;min-width:200px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;text-decoration:none;color:var(--navy);transition:border-color .15s,transform .15s}
+a.ss-c:hover{border-color:#b9d9d6;transform:translateY(-1px)}
+.ss-c b{font-size:15.5px;font-weight:700}
+.ss-c small{font-size:12.5px;font-weight:600;color:var(--teal)}
+.ss-c.soon{color:#8a97a8;background:transparent;border-style:dashed}.ss-c.soon small{color:#8a97a8}
+@media (max-width:640px){.ss-c{flex:1 1 100%}}
+</style>
+<section class="ss" id="subspecialties" aria-labelledby="ss-h">
+<div class="wrap">
+<div class="ss-t"><span class="eyebrow">SUBSPECIALTY BANKS &middot; COMING SOON</span>
+<h2 id="ss-h">Add-on question banks for fellows.</h2>
+<p>Built the same way as the internal medicine bank, sold separately.</p></div>
+<div class="ss-l">
+<a class="ss-c" href="subspecialty.html#pulmonary"><b>Pulmonary Medicine</b><small>Coming in 2028</small></a>
+<a class="ss-c" href="subspecialty.html#critical-care"><b>Critical Care Medicine</b><small>Coming in 2028</small></a>
+<span class="ss-c soon"><b>More specialties</b><small>Coming soon</small></span>
+</div>
+</div>
+</section>
+<style>
 .pz{border-bottom:1px solid #e3ebf3;background:#fff}
 .pz .wrap{padding-top:72px;padding-bottom:72px;display:flex;flex-direction:column;gap:32px}
 .pz-head{display:flex;flex-direction:column;gap:12px;max-width:880px}

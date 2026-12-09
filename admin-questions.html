@@ -151,6 +151,9 @@ details.dd p{margin:6px 0 0;font-size:14px}
 .imgedit img{max-width:180px;max-height:140px;border-radius:8px;border:1px solid var(--line)}
 .more{align-self:center}
 @media (max-width:860px){.cols{grid-template-columns:1fr}}
+.seg2{display:inline-grid;grid-auto-flow:column;gap:2px;background:#eef2f6;border-radius:9px;padding:3px}
+.seg2 a,.seg2 button{border:0;background:none;border-radius:7px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink2,#33465f)}
+.seg2 [aria-pressed=true]{background:#fff;color:var(--navy,#0b2545);box-shadow:0 1px 2px rgba(11,37,69,.1)}
 </style>
 <script src="lb-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
@@ -179,6 +182,7 @@ try{const s=JSON.parse(localStorage.getItem("bsr-qed-f")||"null");if(s)F=Object.
 const saveF=()=>{try{localStorage.setItem("bsr-qed-f",JSON.stringify(F))}catch(e){}};
 // links from the admin page: ?q=Pulm-1-09, ?show=rc-high|change|removed|all, ?subject=Cardiology, ?new=1
 const URLP=new URLSearchParams(location.search),OPEN_NEW=URLP.get("new")==="1";
+const BANK_ARG=URLP.get("bank");
 if(URLP.has("q")||URLP.has("show")||URLP.has("subject")){
   F.q=URLP.get("q")||"";F.subject=URLP.get("subject")||"";
   F.tag=URLP.has("show")?(URLP.get("show")==="all"?"":URLP.get("show")):(F.q||F.subject?"":F.tag);
@@ -189,10 +193,16 @@ async function boot(){
   const app=$("#app");
   if(!BLB.enabled){app.innerHTML=`<h1>Question editor</h1><div class="card">Not connected.</div>`;return}
   await AdminLock.ensure(app,"Question editor");
+  // Which bank to edit: ?bank= from the admin page, else the last one picked (stored on the account).
+  const BANKS={im:"Internal Medicine",pulm:"Pulmonary",ccm:"Critical Care"};
+  if(BANK_ARG&&BANKS[BANK_ARG]){try{await BLB.rpc("qb_set_bank",{p_bank:BANK_ARG})}catch(x){if(BANK_ARG!=="im"){app.innerHTML=`<h1>Question editor</h1><div class="card">Subspecialty banks need the database update first.</div>`;return}}}
+  let curBank="im";try{const bs=await BLB.rpc("qb_my_banks");const a=(bs||[]).find(b=>b.active);if(a)curBank=a.bank}catch(x){}
+  window.QB_BANK=curBank;
   try{index=await BLB.rpc("admin_q_index")||[]}catch(x){app.innerHTML=`<h1>Question editor</h1><div class="card">${esc(BLB.friendly(x))}</div>`;return}
   await loadRCX();
   const subs=[...new Set(index.map(r=>r.subject))].sort();
-  app.innerHTML=`<div class="row"><h1>Question editor</h1><span class="acts"><button class="btn" data-new>+ New question</button><button class="linkbtn" type="button" id="shrinkall" title="Re-compress every question image so it loads faster and uses less bandwidth">Shrink images</button><a class="linkbtn" href="admin.html">← Admin</a></span></div>
+  const bankSel=`<div class="seg2" role="group" aria-label="Question bank" style="margin:0 0 6px">${Object.keys(BANKS).map(k=>`<a href="admin-questions.html?bank=${k}" role="button" aria-pressed="${k===curBank}" style="text-decoration:none">${BANKS[k]}</a>`).join("")}</div>`;
+  app.innerHTML=bankSel+`<div class="row"><h1>Question editor${curBank!=="im"?` <span class="muted" style="font-size:.6em">· ${BANKS[curBank]}</span>`:""}</h1><span class="acts"><button class="btn" data-new>+ New question</button><button class="linkbtn" type="button" id="shrinkall" title="Re-compress every question image so it loads faster and uses less bandwidth">Shrink images</button><a class="linkbtn" href="admin.html">← Admin</a></span></div>
   <p class="muted" style="margin:0;max-width:78ch">Go through the audit comments by priority. Write your own comment under any of mine, or add one to any question, then send me the QID and I make the change. Mark each question <b>Good</b> or <b>Bad</b>; tap it again to clear. <b>Edit</b> still lets you change anything yourself.</p>
   <div class="stats" id="stats"></div>
   <div class="filters">

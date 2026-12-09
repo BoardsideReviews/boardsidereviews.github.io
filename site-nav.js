@@ -13,9 +13,17 @@
     { label: 'Home', href: onHome ? '#top' : 'index.html', match: ['index.html', ''] },
     { label: 'Free Material', href: onHome ? '#free' : 'index.html#free' },
     { label: 'Question Bank', href: 'qbank.html' },
+    { label: 'Subspecialties', menu: true, match: ['subspecialty.html'] },
     { label: 'Pricing', href: 'pricing.html', match: ['pricing.html'] },
     { label: 'Games', href: 'games.html', match: ['games.html', 'leaderboard.html', 'abg-blitz.html', 'bug-drug.html', 'bundle-branch.html', 'fact-or-fiction.html', 'copay.html', 'crossword.html', 'endemic.html', 'hemodynamic-roulette.html', 'night-float.html', 'rhythm-rush.html', 'titrate-tonight.html', 'ecmo-lab.html', 'vent-lab.html'] },
     { label: 'About', href: onHome ? '#about' : 'index.html#about' }
+  ];
+
+  // Subspecialty banks. Add one here and it shows in the menu everywhere. soon: true = greyed out, not clickable.
+  var SUBS = [
+    { label: 'Pulmonary Medicine', href: 'subspecialty.html#pulmonary', note: 'Coming in 2028' },
+    { label: 'Critical Care Medicine', href: 'subspecialty.html#critical-care', note: 'Coming in 2028' },
+    { label: 'More specialties', soon: true, note: 'Coming soon' }
   ];
 
   var css = [
@@ -31,6 +39,19 @@
     '#bs-nav .bsn-links a{color:#33465f;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}',
     '#bs-nav .bsn-links a:hover{color:#0d7070}',
     '#bs-nav .bsn-links a[aria-current=page]{color:#0b2545;font-weight:600;border-bottom-color:#0d7070}',
+    '#bs-nav .bsn-sub{position:relative}',
+    '#bs-nav .bsn-subbtn{display:inline-flex;align-items:center;gap:6px;background:none;border:0;border-bottom:2px solid transparent;padding:4px 0;font:inherit;color:#33465f;cursor:pointer}',
+    '#bs-nav .bsn-subbtn:hover,#bs-nav .bsn-subbtn[aria-expanded=true]{color:#0d7070}',
+    '#bs-nav .bsn-subbtn[aria-current=page]{color:#0b2545;font-weight:600;border-bottom-color:#0d7070}',
+    '#bs-nav .bsn-subbtn i{font-style:normal;font-size:10px;color:#0d7070;transition:transform .15s}',
+    '#bs-nav .bsn-subbtn[aria-expanded=true] i{transform:rotate(180deg)}',
+    '#bs-nav .bsn-submenu{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 12px);z-index:70;min-width:330px;background:#fff;border:1px solid #dce3ea;border-radius:14px;box-shadow:0 14px 34px rgba(11,37,69,.16);padding:6px;display:flex;flex-direction:column;white-space:nowrap}',
+    '#bs-nav .bsn-submenu[hidden]{display:none}',
+    '#bs-nav .bsn-subhead{font-size:11px;font-weight:700;letter-spacing:.08em;color:#52627a;padding:8px 12px 6px}',
+    '#bs-nav .bsn-links .bsn-submenu a,#bs-nav .bsn-subsoon{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 12px;border-radius:10px;border:0;font-size:14.5px;font-weight:600;color:#0b2545;text-decoration:none}',
+    '#bs-nav .bsn-links .bsn-submenu a:hover{background:#f5f9fd;color:#0b2545}',
+    '#bs-nav .bsn-submenu small{font-size:11.5px;font-weight:600;color:#0d7070;background:#e2f3f1;border-radius:999px;padding:3px 9px;white-space:nowrap}',
+    '#bs-nav .bsn-subsoon{color:#8a97a8;cursor:default}#bs-nav .bsn-subsoon small{color:#8a97a8;background:#eef2f6}',
     '#bs-nav .bsn-right{display:flex;align-items:center;gap:10px;flex:none}',
     '#bs-nav .bsn-login{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:#0b2545;color:#fff;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap}',
     '#bs-nav .bsn-login:hover{background:#123563;color:#fff}',
@@ -61,6 +82,9 @@
       '#bs-nav.open .bsn-links{display:flex;position:absolute;top:100%;left:0;right:0;margin:0;background:#fff;flex-direction:column;align-items:stretch;gap:0;padding:6px 20px 16px;border-bottom:1px solid #dce3ea;box-shadow:0 18px 30px rgba(11,37,69,.12)}' +
       '#bs-nav.open .bsn-links a{display:block;padding:13px 0;font-size:16.5px;border-bottom:1px solid #dce3ea}' +
       '#bs-nav.open .bsn-links a[aria-current=page]{border-bottom-color:#dce3ea;color:#0d7070}' +
+      '#bs-nav.open .bsn-sub{border-bottom:1px solid #dce3ea}#bs-nav.open .bsn-subbtn{width:100%;justify-content:space-between;padding:13px 0;font-size:16.5px;border:0}' +
+      '#bs-nav.open .bsn-submenu{position:static;transform:none;box-shadow:none;border:0;padding:0 0 8px 12px;min-width:0}' +
+      '#bs-nav.open .bsn-links .bsn-submenu a,#bs-nav.open .bsn-subsoon{display:flex;padding:10px 0;font-size:15.5px;border-bottom:0}#bs-nav.open .bsn-subhead{display:none}' +
       '#bs-nav .acct-btn{width:44px;height:44px;padding:0;justify-content:center;border-radius:50%;font:700 16px "Plus Jakarta Sans",Inter,sans-serif;color:#0d7070;background:#e2f3f1;border-color:#b9d9d6}' +
       '#bs-nav .acct-txt,#bs-nav .acct-caret{display:none}#bs-nav .acct-ini{display:inline}}',
     '@media (max-width:640px){#bs-nav .bsn-word{font-size:18px}#bs-nav .bsn-logo svg{height:40px;width:40px}#bs-nav .bsn-logo{gap:10px}#bs-nav .acct-menu{position:fixed;left:16px;right:16px;top:auto;min-width:0}}',
@@ -74,6 +98,14 @@
   function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
   var links = LINKS.map(function (l) {
     var cur = l.match && l.match.indexOf(file) !== -1;
+    if (l.menu) {
+      return '<div class="bsn-sub"><button class="bsn-subbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="bsn-submenu"' + (cur ? ' aria-current="page"' : '') + '>' + l.label + ' <i aria-hidden="true">&#9662;</i></button>' +
+        '<div class="bsn-submenu" id="bsn-submenu" hidden><div class="bsn-subhead">ADD-ON QUESTION BANKS</div>' +
+        SUBS.map(function (x) {
+          return x.soon ? '<span class="bsn-subsoon" aria-disabled="true">' + x.label + ' <small>' + x.note + '</small></span>'
+                        : '<a href="' + x.href + '">' + x.label + ' <small>' + x.note + '</small></a>';
+        }).join('') + '</div></div>';
+    }
     return '<a href="' + l.href + '"' + (cur ? ' aria-current="page"' : '') + '>' + l.label + '</a>';
   }).join('');
   var logo = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="#fff" stroke="#0B2545" stroke-width="7"/><path fill="#0B2545" d="M35.326,27.0 H51.38 A11.5,11.5 0 0 1 51.38,50 H43.008 V73.0 H35.326 Q34.59,73.0 34.59,72.264 V27.736 Q34.59,27.0 35.326,27.0 Z"/><path fill="#0D7070" d="M43.008,50 H53.91 A11.5,11.5 0 0 1 53.91,73.0 H43.008 Z"/></svg>';
@@ -112,9 +144,16 @@
   fit(true);
   window.addEventListener('resize', fit);
   window.addEventListener('load', function () { fit(true); });
+  var subBtn = nav.querySelector('.bsn-subbtn'), subMenu = nav.querySelector('.bsn-submenu');
+  function subOpen(o) { if (!subBtn) return; subMenu.hidden = !o; subBtn.setAttribute('aria-expanded', String(o)); }
+  if (subBtn) {
+    subBtn.addEventListener('click', function () { subOpen(subMenu.hidden); });
+    document.addEventListener('mousedown', function (e) { if (!subBtn.parentNode.contains(e.target)) subOpen(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') subOpen(false); });
+  }
   var tog = nav.querySelector('.bsn-toggle');
   var login = nav.querySelector('.bsn-login');
-  function setOpen(o) { nav.classList.toggle('open', o); tog.setAttribute('aria-expanded', String(o)); tog.setAttribute('aria-label', o ? 'Close menu' : 'Open menu'); }
+  function setOpen(o) { nav.classList.toggle('open', o); tog.setAttribute('aria-expanded', String(o)); tog.setAttribute('aria-label', o ? 'Close menu' : 'Open menu'); if (!o) subOpen(false); }
   tog.addEventListener('click', function () { setOpen(!nav.classList.contains('open')); });
   nav.querySelectorAll('.bsn-links a').forEach(function (a) { a.addEventListener('click', function () { setOpen(false); }); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
@@ -143,6 +182,7 @@
       '<span class="acct-txt">' + (last ? 'Welcome, Dr. ' + esc(last) : 'Welcome') + '</span><span class="acct-ini" aria-hidden="true">' + esc(ini) + '</span><span class="acct-caret" aria-hidden="true">&#9662;</span></button>' +
       '<div class="acct-menu" role="menu" hidden><div class="acct-who">' + (last ? '<span class="acct-name">Dr. ' + esc(last) + '</span>' : '') + esc(u.email || '') + '</div>' +
       '<a role="menuitem" class="acct-item" href="qbank.html"><b>Question Bank</b><small>Go to your questions</small></a>' +
+      '<a role="menuitem" class="acct-item" href="subspecialty.html#code"><b>Early access code</b><small>Unlock a subspecialty bank</small></a>' +
       '<a role="menuitem" class="acct-item" href="qbank.html?account=profile"><b>Profile info</b><small>Name, mailing list, delete account</small></a>' +
       '<a role="menuitem" class="acct-item" href="qbank.html?account=password"><b>Change password</b></a>' +
       '<a role="menuitem" class="acct-item" href="qbank.html?account=billing"><b>Manage billing</b><small>Purchases, receipts and cards</small></a>' +

@@ -177,6 +177,11 @@ main.page{padding:28px 0 60px}
 /* home */
 .hello{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .hello h1{font-size:clamp(26px,4vw,34px)}
+.banks{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;padding:4px;background:var(--sky2,#f5f9fd);border:1px solid var(--line,#dce3ea);border-radius:999px;width:max-content;max-width:100%}
+.banks button{border:0;background:none;border-radius:999px;padding:8px 14px;font:600 14px Inter,system-ui,sans-serif;color:var(--ink2,#33465f);cursor:pointer}
+.banks button[aria-pressed=true]{background:var(--navy,#0b2545);color:#fff}
+.banks button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+body.dark .banks{background:transparent}body.dark .banks button{color:#c9d5e2}body.dark .banks button[aria-pressed=true]{background:var(--teal);color:#fff}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .stat b{display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:28px;font-weight:800;line-height:1.1}
@@ -1679,10 +1684,26 @@ function showLocked() {
 // ───────────────────────── home ─────────────────────────
 var choose = { count: 20, mode: "learning", timed: false, pool: "unused", subjects: [] };
 
+// Question banks (Internal Medicine plus any unlocked subspecialty banks). qb_my_banks returns
+// [{bank, name, active}] for this account; the switcher shows only when more than one is unlocked.
+var BANK_WANT = (location.search.match(/[?&]bank=([a-z]{2,10})/) || [])[1] || null;
+async function bankSwitch(key) {
+  try { await rpc("qb_set_bank", { p_bank: key }); } catch (e) { toast(friendly(e)); return; }
+  showHome();
+}
+function bankBar(banks) {
+  if (!banks || banks.length < 2) return null;
+  return h("div", { class: "banks", role: "group", "aria-label": "Question bank" }, banks.map(function (b) {
+    return h("button", { type: "button", "aria-pressed": String(!!b.active), onclick: function () { if (!b.active) bankSwitch(b.bank); } }, b.name);
+  }));
+}
 async function showHome() {
   if (SAMPLE) return showSampleHome();
   stopClock(); P = null;
   screen([header(), h("div", { class: "spin" })]);
+  if (BANK_WANT) { var bw = BANK_WANT; BANK_WANT = null; try { history.replaceState(null, "", location.pathname); } catch (e) {} await rpcQuiet("qb_set_bank", { p_bank: bw }); }
+  S.banks = await rpcQuiet("qb_my_banks");
+  var curBank = (S.banks || []).filter(function (b) { return b.active; })[0];
   try { S.ov = await rpc("qb_overview"); } catch (e) { if (!/no_access|not_signed_in/.test(e.message || "")) homeError(e); return; }
   S.me = S.ov.me;
   var confRows = await confPullAll();
@@ -1704,7 +1725,7 @@ async function showHome() {
 
   screen([header(), h("main", { class: "wrap page" }, h("div", { class: "stack" }, [
     h("div", { class: "hello" }, [
-      h("div", null, [h("div", { class: "subjtag" }, "Question Bank"), h("h1", null, "Build a question set")]),
+      h("div", null, [bankBar(S.banks), h("div", { class: "subjtag" }, curBank && curBank.bank !== "im" ? curBank.name + " question bank" : "Question Bank"), h("h1", null, "Build a question set")]),
       h("div", { class: "note" }, ov.total + " questions across " + subs.length + " subjects")
     ]),
     stats,

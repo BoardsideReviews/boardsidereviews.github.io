@@ -187,7 +187,8 @@ async function boot(){
     <section class="col" id="col-q" aria-labelledby="h-q">
       <div class="colhead"><span class="eyebrow">QUESTION BANK</span><h2 id="h-q">Question editor</h2><p>Edit questions, explanations, pearls, references and images. Changes go live when you confirm.</p></div>
       <div class="card">
-        <div class="row l"><a class="btn teal" href="admin-questions.html">Open the editor</a><a class="btn ghost" href="admin-questions.html?new=1">+ New question</a></div>
+        <div class="row"><span class="muted small" style="font-weight:600">Question bank</span><div class="seg2" role="group" aria-label="Question bank" id="qbanks"><button data-qbank="im" aria-pressed="true">Internal Medicine</button><button data-qbank="pulm" aria-pressed="false">Pulmonary</button><button data-qbank="ccm" aria-pressed="false">Critical Care</button></div></div>
+        <div class="row l"><a class="btn teal" href="admin-questions.html" id="qopen">Open the editor</a><a class="btn ghost" href="admin-questions.html?new=1">+ New question</a></div>
         <form id="qfind" class="row l" style="flex-wrap:nowrap"><input type="search" id="qq" placeholder="Find an ID (Pulm-1-09) or QID (849)" aria-label="Find a question"><button class="btn">Go</button></form>
         <div class="stats" id="qstats"><div class="stat"><b>…</b><span>Loading</span></div></div>
       </div>
@@ -224,6 +225,23 @@ async function boot(){
         <div id="pnew" hidden></div>
       </div>
       <div class="card"><div class="row"><h3>Your codes</h3><span class="muted small" id="pcount"></span></div><div id="plist"><p class="muted small" style="margin:0">Loading…</p></div></div>
+      <div class="card" id="ecard">
+        <div class="row"><h3>Early access codes</h3><span class="pill" style="background:#e2f3f1;color:#0d7070">SUBSPECIALTY BANKS</span></div>
+        <p class="howto" style="margin:0">A code unlocks one subspecialty bank on the account that enters it, on the “Coming in 2028” page. These codes are free and separate from the promo codes above.</p>
+        <form id="ef" class="stack" autocomplete="off" style="display:flex;flex-direction:column;gap:10px">
+          <div class="row l" style="flex-wrap:wrap">
+            <label class="fld" style="flex:1 1 140px">Code<input id="ecode" maxlength="30" placeholder="PULM-EARLY" style="text-transform:uppercase"></label>
+            <label class="fld" style="flex:1 1 140px">Unlocks<select id="ebank"><option value="pulm">Pulmonary</option><option value="ccm">Critical Care</option></select></label>
+          </div>
+          <div class="row l" style="flex-wrap:wrap">
+            <label class="fld" style="flex:1 1 110px">Max uses<input id="emax" type="number" min="1" max="100000" placeholder="No limit"></label>
+            <label class="fld" style="flex:1 1 150px">Expires (optional)<input id="eend" type="date"></label>
+          </div>
+          <label class="fld">Note (only you see this)<input id="enote" maxlength="120" placeholder="e.g. me, co-fellows"></label>
+          <div class="row l"><button class="btn">Create code</button></div>
+        </form>
+        <div id="elist"><p class="muted small" style="margin:0">Loading…</p></div>
+      </div>
     </section>
     <!-- 4. PERSONAL (owner only; contents come from the locked database, never from this file) -->
     ${me===OWNER?`<section class="col wide" id="col-x" aria-labelledby="h-x">
@@ -248,7 +266,10 @@ async function boot(){
     try{await BLB.rpc("admin_add_blocked_word",{p_word:v,p_anywhere:$("#wany").checked});$("#w").value="";toast("Blocked “"+v+"”");await loadPlayers()}catch(x){toast(BLB.friendly(x))}});
   drawNewForm();
   if(me===OWNER)loadPersonal();
-  loadQuestions();loadCodes();loadPlayers();
+  document.querySelectorAll("#qbanks [data-qbank]").forEach(b=>b.addEventListener("click",()=>pickQBank(b.dataset.qbank,true)));
+  $("#ef").addEventListener("submit",saveECode);
+  await pickQBank("im",false);
+  loadQuestions();loadCodes();loadECodes();loadPlayers();
   try{accounts=await BLB.rpc("admin_accounts")}catch(e){accounts=null}
   drawAccounts();
 }
@@ -260,6 +281,40 @@ function setTab(t){
 }
 
 // ───────── 1. Question editor summary ─────────
+// ───────── Question banks (IM + subspecialty). The editor and these stats follow the bank picked here. ─────────
+const BANKS={im:"Internal Medicine",pulm:"Pulmonary",ccm:"Critical Care"};
+let qBank="im";
+async function pickQBank(b,reload){
+  if(!BANKS[b])b="im";
+  try{await BLB.rpc("qb_set_bank",{p_bank:b})}catch(x){if(b!=="im"){toast("Subspecialty banks need the database update first.");return}}
+  qBank=b;
+  document.querySelectorAll("#qbanks [data-qbank]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.qbank===b)));
+  $("#qopen").href="admin-questions.html?bank="+b;
+  if(reload)loadQuestions();
+}
+// ───────── Early access codes (subspecialty banks) ─────────
+let ecodes=null;
+async function loadECodes(){
+  try{ecodes=await BLB.rpc("admin_bank_codes")||[]}catch(x){ecodes=null;$("#elist").innerHTML=`<p class="muted small" style="margin:0">${/does not exist|Could not find/.test(x.message||"")?"Waiting for the database update.":esc(BLB.friendly(x))}</p>`;return}
+  drawECodes();
+}
+function drawECodes(){
+  if(!ecodes)return;
+  $("#elist").innerHTML=ecodes.length?`<table><thead><tr><th>Code</th><th>Unlocks</th><th>Used</th><th>Expires</th><th></th></tr></thead><tbody>${ecodes.map(c=>`<tr>
+    <td><b style="font-family:'JetBrains Mono',monospace">${esc(c.code)}</b>${c.open?"":` <span class="pill p-ban">PAUSED</span>`}${c.note?`<div class="muted small">${esc(c.note)}</div>`:""}</td>
+    <td>${esc(BANKS[c.bank]||c.bank)}</td><td>${c.uses}${c.max_uses?" / "+c.max_uses:""}</td><td>${c.ends_on?esc(c.ends_on):"—"}</td>
+    <td style="white-space:nowrap"><button class="btn ghost sm" data-epause="${esc(c.code)}" data-v="${c.open?0:1}">${c.open?"Pause":"Resume"}</button>${c.uses?"":` <button class="btn ghost sm" data-edel="${esc(c.code)}">Delete</button>`}</td></tr>
+    ${c.members&&c.members.length?`<tr><td colspan="5" class="muted small">Used by: ${c.members.map(esc).join(", ")}</td></tr>`:""}`).join("")}</tbody></table>`
+    :`<p class="muted small" style="margin:0">No early access codes yet.</p>`;
+}
+async function saveECode(e){
+  e.preventDefault();
+  const code=$("#ecode").value.trim().toUpperCase();
+  if(!/^[A-Z0-9-]{3,30}$/.test(code)){toast("Codes use 3–30 letters, numbers or dashes, no spaces.");return}
+  const args={p_code:code,p_bank:$("#ebank").value,p_max:$("#emax").value?+$("#emax").value:null,p_ends_on:$("#eend").value||null,p_note:$("#enote").value.trim(),p_open:true};
+  try{ecodes=await BLB.rpc("admin_bank_code_save",args);$("#ef").reset();toast(code+" is ready to share.");drawECodes()}
+  catch(x){toast(/duplicate|exists/.test(x.message||"")?"That code already exists.":BLB.friendly(x))}
+}
 async function loadQuestions(){
   try{[qIndex,rcIndex]=await Promise.all([BLB.rpc("admin_q_index"),BLB.rpc("admin_rc_index").catch(()=>[])])}
   catch(x){$("#qstats").innerHTML=`<p class="muted small" style="margin:0">${esc(BLB.friendly(x))}</p>`;return}
@@ -502,6 +557,9 @@ document.addEventListener("click",async e=>{
     try{codes=await BLB.rpc("admin_promo_save",{p_code:c.code,p_name:c.name,p_note:c.note||"",p_max:c.max_uses,p_ends_on:c.ends_on,p_open:!c.open,p_averages:c.averages,p_new:false,p_price6_cents:c.price6_cents??null,p_price12_cents:c.price12_cents??null});toast(c.open?c.code+" paused: no new sign-ups.":c.code+" is accepting sign-ups again.");drawCodes()}catch(x){toast(promoMsg(x));t.disabled=false}return}
   if(d.pdel){document.getElementById("pconf-"+d.pdel).innerHTML=`<div class="confirm"><span>Delete <b>${esc(d.pdel)}</b>? No one has used it yet.</span><div class="row l"><button class="btn danger sm" data-pdelgo="${esc(d.pdel)}">Delete code</button><button class="btn ghost sm" data-pno="${esc(d.pdel)}">Cancel</button></div></div>`;return}
   if(d.pno){document.getElementById("pconf-"+d.pno).innerHTML="";return}
+  if(d.epause){t.disabled=true;const c=ecodes.find(x=>x.code===d.epause);
+    try{ecodes=await BLB.rpc("admin_bank_code_save",{p_code:c.code,p_bank:c.bank,p_max:c.max_uses,p_ends_on:c.ends_on,p_note:c.note||"",p_open:d.v==="1"});drawECodes()}catch(x){toast(BLB.friendly(x));t.disabled=false}return}
+  if(d.edel){t.disabled=true;try{ecodes=await BLB.rpc("admin_bank_code_delete",{p_code:d.edel});toast("Deleted "+d.edel+".");drawECodes()}catch(x){toast(BLB.friendly(x));t.disabled=false}return}
   if(d.pdelgo){t.disabled=true;try{codes=await BLB.rpc("admin_promo_delete",{p_code:d.pdelgo});toast("Deleted "+d.pdelgo+".");drawCodes()}catch(x){toast(promoMsg(x));t.disabled=false}return}
   if(d.pban){
     if(d.v==="1"&&!d.sure){const box=document.getElementById("pconf-"+d.pban);
