@@ -13,10 +13,9 @@
     { label: 'Home', href: onHome ? '#top' : 'index.html', match: ['index.html', ''] },
     { label: 'Free Material', href: onHome ? '#free' : 'index.html#free' },
     { label: 'Question Bank', href: 'qbank.html' },
-    { label: 'Subspecialties', menu: true, match: ['subspecialty.html'] },
     { label: 'Pricing', href: 'pricing.html', match: ['pricing.html'] },
-    { label: 'Games', href: 'games.html', match: ['games.html', 'leaderboard.html', 'abg-blitz.html', 'bug-drug.html', 'bundle-branch.html', 'fact-or-fiction.html', 'copay.html', 'crossword.html', 'endemic.html', 'hemodynamic-roulette.html', 'night-float.html', 'rhythm-rush.html', 'titrate-tonight.html', 'ecmo-lab.html', 'vent-lab.html'] },
-    { label: 'About', href: onHome ? '#about' : 'index.html#about' }
+    { label: 'Subspecialties', menu: true, match: ['subspecialty.html'] },
+    { label: 'Games', href: 'games.html', match: ['games.html', 'leaderboard.html', 'abg-blitz.html', 'bug-drug.html', 'bundle-branch.html', 'fact-or-fiction.html', 'copay.html', 'crossword.html', 'endemic.html', 'hemodynamic-roulette.html', 'night-float.html', 'rhythm-rush.html', 'titrate-tonight.html', 'ecmo-lab.html', 'vent-lab.html'] }
   ];
 
   // Subspecialty banks. Add one here and it shows in the menu everywhere. soon: true = greyed out, not clickable.
