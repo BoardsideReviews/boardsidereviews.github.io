@@ -306,7 +306,7 @@ async function importBank(file){
   inp.disabled=true;let done=0,batch=[],size=0,res=null;
   const send=async()=>{res=await BLB.rpc("admin_bank_import",{p_bank:qBank,p_rows:batch});done+=batch.length;st.textContent=`Imported ${done} of ${d.rows.length}…`;batch=[];size=0};
   try{
-    for(const r of d.rows){const n=JSON.stringify(r).length;if(batch.length&&size+n>1500000)await send();batch.push(r);size+=n}
+    for(const r of d.rows){const n=JSON.stringify(r).length;if(batch.length&&size+n>700000)await send();batch.push(r);size+=n}
     if(batch.length)await send();
     st.textContent=`Done: ${done} questions imported. ${BANKS[qBank]} now has ${res&&res.total} questions.`;toast("Import finished.");loadQuestions();
   }catch(x){st.textContent=`Stopped after ${done} questions: ${x.message||x}. Run it again to finish (it's safe to repeat).`;toast(BLB.friendly?BLB.friendly(x):String(x))}
