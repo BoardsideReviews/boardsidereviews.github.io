@@ -1099,7 +1099,7 @@ async function postScore(){
   if(!S||!S.over||(S.lb&&(S.lb.busy||S.lb.done)))return;
   S.lb={busy:true};render();
   try{
-    const name=await BLB.dialog({title:"Post your score",intro:"We'll email you a 6-digit code to verify it's you. No password needed."});
+    const name=await BLB.dialog({title:"Post your score",intro:"We'll email you an 8-digit code to verify it's you. No password needed."});
     if(!name){S.lb={};render();return}
     await BLB.submit("night-float",LBV(),S.pct,100);
     let rank=null;

@@ -314,7 +314,7 @@ async function paintBoard(){
 async function postScore(){
   var b = $('#postBtn'), score = G.score; b.disabled = true; b.textContent = 'Posting…';
   try {
-    var name = await BLB.dialog({ title: 'Post your score', intro: "We'll email you a 6-digit code to verify it's you. No password needed." });
+    var name = await BLB.dialog({ title: 'Post your score', intro: "We'll email you an 8-digit code to verify it's you. No password needed." });
     if (!name) { b.disabled = false; b.textContent = 'Post my score'; return; }
     await BLB.submit(GAME, VARIANT, score, score);
     var rk = null; try { var rows = await BLB.boardPoints(GAME, VARIANT, null, 200); var me = rows.filter(function(r){ return r.is_me; })[0]; rk = me ? me.rank : null; } catch(e){}

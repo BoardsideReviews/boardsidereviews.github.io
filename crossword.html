@@ -557,7 +557,7 @@ async function paintBoard(){
 async function postTime(){
   var b = $('#postBtn'); b.disabled = true; b.textContent = 'Posting…';
   try {
-    var name = await BLB.dialog({ title: 'Post your time', intro: "We'll email you a 6-digit code to verify it's you. No password needed." });
+    var name = await BLB.dialog({ title: 'Post your time', intro: "We'll email you an 8-digit code to verify it's you. No password needed." });
     if (!name) { b.disabled = false; b.textContent = 'Post my time'; return; }
     await BLB.submit(GAME, DATE, S.solveTime, S.solveTime);
     S.posted = true; save();

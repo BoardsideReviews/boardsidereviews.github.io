@@ -107,7 +107,7 @@
 
   // ── Sign-in dialog ──
   // Games: sign in with a Boardside Reviews account (email + password) or create one
-  // (name, email, password, mailing-list choice, then a 6-digit code to verify the email).
+  // (name, email, password, mailing-list choice, then an 8-digit code to verify the email).
   // These are the same accounts as the question bank. Admin pages keep the email-code sign-in.
   // game-gate.js opens this dialog too (createTitle / signInTitle / playIntro set its wording).
   var css = '\
@@ -213,7 +213,7 @@
           '<div class="blb-err" aria-live="polite"></div>' +
           '<button class="blb-btn teal wide" type="submit">Create free account</button>' +
           '<button class="blb-link" type="button" data-x>Not now</button>' +
-          '<p class="blb-fine">We\'ll email a 6-digit code to verify your address. Only your display name is shown publicly.</p></form>';
+          '<p class="blb-fine">We\'ll email an 8-digit code to verify your address. Only your display name is shown publicly.</p></form>';
         card.querySelector("[data-go=in]").onclick = function () { stepSignIn(card.querySelector("#blb-e").value.trim()); };
         var p1 = card.querySelector("#blb-p1"), p2 = card.querySelector("#blb-p2"), list = card.querySelector(".blb-rules");
         function draw() { list.innerHTML = pwRules(p1.value, p2.value).map(function (r) { return '<li class="' + (r.ok ? "ok" : "") + '">' + r.t + '</li>'; }).join(""); }
@@ -271,7 +271,7 @@
       // ── email code (forgot password, older code-only accounts, admin pages) ──
       function stepCodeLogin(prefill) {
         card.innerHTML = '<h2 id="blb-title">' + (admin ? esc(opts.title || "Sign in") : "Sign in with an email code") + '</h2>' +
-          '<p>' + (admin ? esc(opts.intro || "We'll email you a 6-digit code.") : "Enter your account email. We'll send a 6-digit code. If you forgot your password, you can set a new one after.") + '</p>' +
+          '<p>' + (admin ? esc(opts.intro || "We'll email you an 8-digit code.") : "Enter your account email. We'll send an 8-digit code. If you forgot your password, you can set a new one after.") + '</p>' +
           '<form novalidate><label>Email<input id="blb-e" type="email" autocomplete="email"></label>' +
           '<div class="blb-err" aria-live="polite"></div>' +
           '<div class="blb-row"><button class="blb-btn" type="submit">Email me a code</button>' +
@@ -293,7 +293,7 @@
 
       function stepCode(o) {
         card.innerHTML = '<h2 id="blb-title">' + esc(o.title) + '</h2>' +
-          '<p>Enter the 6-digit code sent to <b></b>. It can take a minute; check spam too.</p>' +
+          '<p>Enter the 8-digit code sent to <b></b>. It can take a minute; check spam too.</p>' +
           '<form novalidate><label>Code<input id="blb-code" class="blb-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>' +
           '<div class="blb-err" aria-live="polite"></div><div class="blb-row"><button class="blb-btn" type="submit">Verify</button>' +
           '<button class="blb-link" type="button" data-back>Go back</button></div></form>';
@@ -302,7 +302,7 @@
         var inp = card.querySelector("#blb-code"); inp.focus();
         wire(async function (f, er, b) {
           var v = inp.value.replace(/\D/g, "");
-          if (v.length < 6) { er.textContent = "Enter the full code from the email."; return; }
+          if (v.length < 8) { er.textContent = "Enter the full code from the email."; return; }
           busy(b, true, "Checking…");
           try { await verify(email, v); await o.done(); }
           catch (x) { er.textContent = authFriendly(x); busy(b, false, "Verify"); }

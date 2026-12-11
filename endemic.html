@@ -405,7 +405,7 @@ async function postScore(){
   const b = $("#lbsubmit"), note = $("#postNote");
   b.disabled = true; b.textContent = "Posting…"; note.textContent = "";
   try{
-    const name = await BLB.dialog({ title: "Post your score", intro: "We'll email you a 6-digit code to verify it's you. No password needed." });
+    const name = await BLB.dialog({ title: "Post your score", intro: "We'll email you an 8-digit code to verify it's you. No password needed." });
     if (!name){ b.disabled = false; b.textContent = "Post my score"; return; }
     await BLB.submit(GAME, KEY, S.score, CONFIG.max);
     store.set("en:posted:" + KEY, true);

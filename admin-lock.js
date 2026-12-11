@@ -49,13 +49,13 @@
       }
       async function send() { var r = await BLB.client.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false } }); if (r.error) throw r.error; }
       function askCode() {
-        var f = frame('<span>Enter the 6-digit code sent to <b>' + esc(email) + '</b>.</span>' +
+        var f = frame('<span>Enter the 8-digit code sent to <b>' + esc(email) + '</b>.</span>' +
           '<label class="fld">Code<input type="text" name="c" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>' +
           '<div class="row l"><button class="btn teal">Unlock</button><button type="button" class="linkbtn" data-again style="font-size:14px">Send a new code</button></div>');
         f.elements.c.focus();
         f.querySelector("[data-again]").onclick = async function () { err(""); try { await send(); err("New code sent."); } catch (x) { err(say(x)); } };
         f.onsubmit = async function (ev) {
-          ev.preventDefault(); err(""); var v = f.elements.c.value.replace(/\D/g, ""), b = f.querySelector("button"); if (v.length < 6) return err("Enter the full code from the email."); b.disabled = true;
+          ev.preventDefault(); err(""); var v = f.elements.c.value.replace(/\D/g, ""), b = f.querySelector("button"); if (v.length < 8) return err("Enter the full code from the email."); b.disabled = true;
           try { await BLB.verify(email, v); await BLB.rpc("admin_gate_finish"); fin(); }
           catch (x) { if (/password_needed/.test((x && x.message) || "")) return askPassword(say(x)); err(say(x)); b.disabled = false; }
         };

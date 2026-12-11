@@ -2367,7 +2367,7 @@ function finish() {
     var pb = $('#postBtn', box);
     if (pb) pb.addEventListener('click', function () {
       pb.disabled = true; pb.textContent = 'POSTING…';
-      BLB.dialog({ title: 'Post your score', intro: "We'll email you a 6-digit code to verify it's you. No password needed." }).then(function (name) {
+      BLB.dialog({ title: 'Post your score', intro: "We'll email you an 8-digit code to verify it's you. No password needed." }).then(function (name) {
         if (!name) { pb.disabled = false; pb.textContent = 'POST SCORE'; return; }
         return BLB.submit(LB_GAME, LB_VARIANT, G.score, G.score).then(function () {
           return BLB.boardPoints(LB_GAME, LB_VARIANT, null, 200).then(function (rows) { var me = rows.find(function (r) { return r.is_me; }); return me ? me.rank : null; }, function () { return null; });

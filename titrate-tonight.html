@@ -787,7 +787,7 @@ function paintPost(){
   pb.innerHTML='<button class="btn" id="lbSave">Post my score</button><p class="muted">Sign in with your email once. Only your display name is shown.</p>';
   const b=$('#lbSave');
   b.onclick=async()=>{ b.disabled=true; b.textContent='Posting…';
-    try{ const name=await BLB.dialog({title:'Post your score',intro:"We'll email you a 6-digit code to verify it's you. No password needed."});
+    try{ const name=await BLB.dialog({title:'Post your score',intro:"We'll email you an 8-digit code to verify it's you. No password needed."});
       if(!name){ b.disabled=false; b.textContent='Post my score'; return; }
       const pts=Math.min(G.score,100000); await BLB.submit(LB_GAME,LB_VARIANT,pts,pts);
       let rk=null; try{ const rows=await BLB.boardPoints(LB_GAME,LB_VARIANT,null,200); const me=rows.find(r=>r.is_me); rk=me?me.rank:null; }catch(e){}

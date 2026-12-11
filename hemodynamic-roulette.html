@@ -654,7 +654,7 @@ function showEnd(){
     if(pb) pb.addEventListener('click',async()=>{
       pb.disabled=true; pb.textContent='POSTING…';
       try{
-        const name=await BLB.dialog({title:'Post your score',intro:"We'll email you a 6-digit code to verify it's you. No password needed."});
+        const name=await BLB.dialog({title:'Post your score',intro:"We'll email you an 8-digit code to verify it's you. No password needed."});
         if(!name){pb.disabled=false;pb.textContent='POST SCORE';return;}
         await BLB.submit(LB_GAME,LB_VARIANT,S.score,S.score);
         let rk=null; try{const rows=await BLB.boardPoints(LB_GAME,LB_VARIANT,null,200);const me=rows.find(r=>r.is_me);rk=me?me.rank:null;}catch(e){}

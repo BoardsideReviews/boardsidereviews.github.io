@@ -484,7 +484,7 @@ async function doSave(){
 }
 document.addEventListener("click",async ev=>{
   const b=ev.target.closest("button");if(!b)return;
-  if(b.dataset.a==="in"){await BLB.dialog({title:"Admin sign-in",intro:"Enter your admin email. We'll send a 6-digit code."});boot();return}
+  if(b.dataset.a==="in"){await BLB.dialog({title:"Admin sign-in",intro:"Enter your admin email. We'll send an 8-digit code."});boot();return}
   if(b.hasAttribute("data-more")){shown+=20;await loadMore();return}
   const sec=b.closest(".q"),id=sec&&sec.dataset.id,r=id&&rows.find(x=>x.id===id);
   if(b.hasAttribute("data-new")){if(editing){toast("Save or cancel the question you're editing first.");return}await startNew();return}

@@ -1318,7 +1318,7 @@ function showProfile() {
 function showChangePassword() {
   var err = h("div", { class: "err", "aria-live": "polite" });
   var pws = pwFields();
-  var code = h("input", { type: "text", inputmode: "numeric", autocomplete: "one-time-code", maxlength: "10", placeholder: "6-digit code" });
+  var code = h("input", { type: "text", inputmode: "numeric", autocomplete: "one-time-code", maxlength: "10", placeholder: "8-digit code" });
   var codeWrap = h("label", { class: "field", hidden: "" }, ["Code we just emailed you", code]);
   var btn = h("button", { class: "btn teal", type: "submit" }, "Save new password");
   var form = h("form", { novalidate: true, class: "acct-sec" }, [h("p", { class: "muted", style: "margin:0" }, "Choose a new password for " + S.email + ".")].concat(pws.nodes).concat([codeWrap, err, btn]));
@@ -1379,7 +1379,7 @@ async function signOut() { stopClock(); imgCacheClear(); await sb.auth.signOut()
 // ───────────────────────── sign-in ─────────────────────────
 // ───────────────────────── sign-in, account creation, password reset ─────────────────────────
 // Passwords: at least 8 characters, with at least one letter and one number.
-// New accounts and password resets are confirmed with a 6-digit email code, so only the
+// New accounts and password resets are confirmed with an 8-digit email code, so only the
 // owner of an email can create or take over its account.
 var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function pwRules(pw, pw2) {
@@ -1462,7 +1462,7 @@ function showSignup(prefill) {
   var btn = h("button", { class: "btn teal", type: "submit" }, "Create free account");
   var form = h("form", { class: "card", novalidate: true }, [
     h("h1", null, "Create your free account"),
-    h("p", null, notesTxt("Unlock all 80 free questions and the 15-page Boardside Notes Cardiology sample.", "Unlock all 80 free questions.") + " We'll email you a 6-digit code to verify your address. Already bought Boardside Reviews? Use the email you bought it with."),
+    h("p", null, notesTxt("Unlock all 80 free questions and the 15-page Boardside Notes Cardiology sample.", "Unlock all 80 free questions.") + " We'll email you an 8-digit code to verify your address. Already bought Boardside Reviews? Use the email you bought it with."),
     h("div", { class: "row2" }, [h("label", { class: "field" }, ["First name", first]), h("label", { class: "field" }, ["Last name", last])]),
     h("label", { class: "field" }, ["Email", email])
   ].concat(pws.nodes).concat([
@@ -1517,7 +1517,7 @@ function showForgot(prefill) {
   var btn = h("button", { class: "btn teal", type: "submit" }, "Email me a reset code");
   var form = h("form", { class: "card", novalidate: true }, [
     h("h1", null, "Reset your password"),
-    h("p", null, "Enter your account email. We'll send a 6-digit code, then you can choose a new password."),
+    h("p", null, "Enter your account email. We'll send an 8-digit code, then you can choose a new password."),
     h("label", { class: "field" }, ["Email", email]), err, btn,
     h("button", { class: "link", type: "button", onclick: function () { showLogin(email.value.trim()); } }, "Back to sign in")
   ]);
@@ -1630,7 +1630,7 @@ function showCodeLogin(prefill) {
   var btn = h("button", { class: "btn teal", type: "submit" }, "Email me a code");
   var form = h("form", { class: "card", novalidate: true }, [
     h("h1", null, "Sign in with an email code"),
-    h("p", null, "Enter your account email. We'll send a 6-digit code."),
+    h("p", null, "Enter your account email. We'll send an 8-digit code."),
     h("label", { class: "field" }, ["Email", input]), err, btn,
     h("button", { class: "link", type: "button", onclick: function () { showLogin(input.value.trim()); } }, "Sign in with a password instead")
   ]);
@@ -1654,14 +1654,14 @@ function showCode(email, o) {
   var btn = h("button", { class: "btn teal", type: "submit" }, "Verify");
   var form = h("form", { class: "card", novalidate: true }, [
     h("h1", null, o.title || "Check your email"),
-    h("p", null, ["Enter the 6-digit code sent to ", h("b", null, email), ". It can take a minute, so check spam too."]),
+    h("p", null, ["Enter the 8-digit code sent to ", h("b", null, email), ". It can take a minute, so check spam too."]),
     h("label", { class: "field" }, ["Code", input]), err, btn,
     h("button", { class: "link", type: "button", onclick: function () { (o.back || function () { showLogin(email); })(); } }, "Go back")
   ]);
   form.onsubmit = async function (e) {
     e.preventDefault(); err.textContent = "";
     var v = input.value.replace(/\D/g, "");
-    if (v.length < 6) { err.textContent = "Enter the full code from the email."; return; }
+    if (v.length < 8) { err.textContent = "Enter the full code from the email."; return; }
     btn.disabled = true; btn.textContent = "Checking…";
     var r = await sb.auth.verifyOtp({ email: email, token: v, type: "email" });
     if (r.error) { err.textContent = authFriendly(r.error); btn.disabled = false; btn.textContent = "Verify"; return; }
