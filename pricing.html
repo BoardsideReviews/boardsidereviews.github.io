@@ -68,6 +68,11 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:2
 .prog p{margin:0;font-size:17px;line-height:27px;color:#d6deea}
 .prog .li{display:flex;gap:10px;font-size:15px;line-height:22px}
 .prog .li svg{flex:none;margin-top:2px}
+.pmail{display:flex;gap:12px;align-items:flex-start;padding:18px 20px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+.pmail svg{flex:none;margin-top:3px}
+.prog .pmail p{font-size:15.5px;line-height:24px;color:#fff}
+.pmail a{color:var(--teal-bright);font-weight:600;word-break:break-all}
+.pmail a:hover{color:#fff}
 .pbox{background:#fff;color:var(--navy);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:6px}
 .pbox .k{font-size:15px;font-weight:600;color:var(--muted)}
 .pbox .v{font-size:40px;line-height:44px;font-weight:800;letter-spacing:-.02em}
@@ -228,14 +233,14 @@ footer .links a{color:var(--ink2);text-decoration:none}
 <div style="display:flex;flex-direction:column;gap:16px">
 <div class="label" style="color:var(--teal-bright)">Residency programs · 5+ residents</div>
 <h2 class="disp">The lowest price is for programs.</h2>
-<p>Buy for 5 or more residents and every seat gets our best rate. One Stripe invoice to the program, no calls, no contracts.</p>
+<p>Buy for 5 or more residents and every seat gets our best rate. The program pays one invoice for all of its seats. No calls, no contracts.</p>
 </div>
 <div style="display:flex;flex-direction:column;gap:16px">
 <div class="grid2" style="gap:16px">
 <div class="pbox"><span class="k">6 months</span><span class="v disp">$49.99</span><span class="u">per resident</span></div>
 <div class="pbox"><span class="k">12 months</span><span class="v disp">$59.99</span><span class="u">per resident</span></div>
 </div>
-<a class="btn btn-white" href="mailto:partners@boardsidereviews.com?subject=Residency%20program%20pricing%20(January%202027%20launch)">Ask about your program</a>
+<div class="pmail"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3cc4b4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><p>Email <a href="mailto:partners@boardsidereviews.com">partners@boardsidereviews.com</a> with your program name and the number of residents. We send one invoice for every seat, and once it's paid, your residents get their access code.</p></div>
 </div>
 </div>
 </section>
