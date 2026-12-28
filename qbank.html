@@ -178,11 +178,11 @@ main.page{padding:28px 0 60px}
 .hello{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .hello h1{font-size:clamp(26px,4vw,34px)}
 .figread{border-left:3px solid var(--teal);padding:2px 0 2px 14px;margin:4px 0 14px}.figread h3{margin:0 0 6px}.figread p{margin:0 0 6px}
-.banks{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;padding:4px;background:var(--sky2,#f5f9fd);border:1px solid var(--line,#dce3ea);border-radius:999px;width:max-content;max-width:100%}
-.banks button{border:0;background:none;border-radius:999px;padding:8px 14px;font:600 14px Inter,system-ui,sans-serif;color:var(--ink2,#33465f);cursor:pointer}
-.banks button[aria-pressed=true]{background:var(--navy,#0b2545);color:#fff}
-.banks button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-body.dark .banks{background:transparent}body.dark .banks button{color:#c9d5e2}body.dark .banks button[aria-pressed=true]{background:var(--teal);color:#fff}
+.banks{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.banks label{font:600 13px Inter,system-ui,sans-serif;color:var(--ink2,#33465f)}
+.banks select{font:600 15px Inter,system-ui,sans-serif;color:var(--navy,#0b2545);padding:9px 38px 9px 14px;border:1px solid var(--line,#dce3ea);border-radius:12px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2352627a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;-webkit-appearance:none;appearance:none;cursor:pointer;min-width:220px;max-width:100%}
+.banks select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+body.dark .banks label{color:#c9d5e2}body.dark .banks select{background-color:#13263f;color:#fff;border-color:#2b3f5c}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .stat b{display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:28px;font-weight:800;line-height:1.1}
@@ -1686,7 +1686,7 @@ function showLocked() {
 var choose = { count: 20, mode: "learning", timed: false, pool: "unused", subjects: [] };
 
 // Question banks (Internal Medicine plus any unlocked subspecialty banks). qb_my_banks returns
-// [{bank, name, active}] for this account; the switcher shows only when more than one is unlocked.
+// [{bank, name, active}] for this account; the drop-down shows only when more than one is unlocked.
 var BANK_WANT = (location.search.match(/[?&]bank=([a-z]{2,10})/) || [])[1] || null;
 async function bankSwitch(key) {
   try { await rpc("qb_set_bank", { p_bank: key }); } catch (e) { toast(friendly(e)); return; }
@@ -1694,9 +1694,10 @@ async function bankSwitch(key) {
 }
 function bankBar(banks) {
   if (!banks || banks.length < 2) return null;
-  return h("div", { class: "banks", role: "group", "aria-label": "Question bank" }, banks.map(function (b) {
-    return h("button", { type: "button", "aria-pressed": String(!!b.active), onclick: function () { if (!b.active) bankSwitch(b.bank); } }, b.name);
+  var sel = h("select", { id: "bankpick", onchange: function () { bankSwitch(sel.value); } }, banks.map(function (b) {
+    return h("option", { value: b.bank, selected: !!b.active }, b.name);
   }));
+  return h("div", { class: "banks" }, [h("label", { for: "bankpick" }, "Question bank"), sel]);
 }
 async function showHome() {
   if (SAMPLE) return showSampleHome();

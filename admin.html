@@ -114,6 +114,8 @@ details>summary::-webkit-details-marker{display:none}
 .code .facts{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
 .code .facts b{color:var(--navy);font-weight:600}
 .code .acts{display:flex;flex-wrap:wrap;gap:6px}
+.bankpick{font-family:inherit;font-weight:600;font-size:15px;color:var(--navy);padding:9px 38px 9px 14px;border:1px solid #c9d5e2;border-radius:12px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2352627a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;-webkit-appearance:none;appearance:none;cursor:pointer;min-width:220px;max-width:100%}
+.bankpick:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .fld select{font:inherit;font-weight:400;font-size:15px;padding:9px 34px 9px 11px;border:1px solid #c9d5e2;border-radius:10px;color:var(--navy);width:100%;-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2352627a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;line-height:1.25}
 [hidden]{display:none!important}
 .ptype{display:inline-grid;grid-template-columns:1fr 1fr;gap:3px;background:#e6edf4;border-radius:11px;padding:3px;max-width:280px}
@@ -187,7 +189,7 @@ async function boot(){
     <section class="col" id="col-q" aria-labelledby="h-q">
       <div class="colhead"><span class="eyebrow">QUESTION BANK</span><h2 id="h-q">Question editor</h2><p>Edit questions, explanations, pearls, references and images. Changes go live when you confirm.</p></div>
       <div class="card">
-        <div class="row"><span class="muted small" style="font-weight:600">Question bank</span><div class="seg2" role="group" aria-label="Question bank" id="qbanks"><button data-qbank="im" aria-pressed="true">Internal Medicine</button><button data-qbank="pulm" aria-pressed="false">Pulmonary</button><button data-qbank="ccm" aria-pressed="false">Critical Care</button><button data-qbank="card" aria-pressed="false">Cardiology</button></div></div>
+        <div class="row"><label class="muted small" style="font-weight:600" for="qbanks">Question bank</label><select id="qbanks" class="bankpick"><option value="im" selected>Internal Medicine</option><option value="pulm">Pulmonary</option><option value="ccm">Critical Care</option><option value="card">Cardiology</option></select></div>
         <div class="row l"><a class="btn teal" href="admin-questions.html" id="qopen">Open the editor</a><a class="btn ghost" href="admin-questions.html?new=1" id="qnew">+ New question</a></div>
         <div class="row l" id="qimp" hidden><label class="btn ghost" style="cursor:pointer">Import a bank package<input type="file" accept=".json,application/json" id="qimpf" hidden></label><span class="muted small" id="qimps">Owner only. Adds or updates this bank's questions.</span></div>
         <form id="qfind" class="row l" style="flex-wrap:nowrap"><input type="search" id="qq" placeholder="Find an ID (Pulm-1-09) or QID (849)" aria-label="Find a question"><button class="btn">Go</button></form>
@@ -267,7 +269,7 @@ async function boot(){
     try{await BLB.rpc("admin_add_blocked_word",{p_word:v,p_anywhere:$("#wany").checked});$("#w").value="";toast("Blocked “"+v+"”");await loadPlayers()}catch(x){toast(BLB.friendly(x))}});
   drawNewForm();
   if(me===OWNER)loadPersonal();
-  document.querySelectorAll("#qbanks [data-qbank]").forEach(b=>b.addEventListener("click",()=>pickQBank(b.dataset.qbank,true)));
+  $("#qbanks").addEventListener("change",e=>pickQBank(e.target.value,true));
   $("#qimpf").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)importBank(f)});
   $("#ef").addEventListener("submit",saveECode);
   await pickQBank("im",false);
@@ -288,9 +290,9 @@ const BANKS={im:"Internal Medicine",pulm:"Pulmonary",ccm:"Critical Care",card:"C
 let qBank="im";
 async function pickQBank(b,reload){
   if(!BANKS[b])b="im";
-  try{await BLB.rpc("qb_set_bank",{p_bank:b})}catch(x){if(b!=="im"){toast("Subspecialty banks need the database update first.");return}}
+  try{await BLB.rpc("qb_set_bank",{p_bank:b})}catch(x){if(b!=="im"){$("#qbanks").value=qBank;toast("Subspecialty banks need the database update first.");return}}
   qBank=b;
-  document.querySelectorAll("#qbanks [data-qbank]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.qbank===b)));
+  $("#qbanks").value=b;
   $("#qopen").href="admin-questions.html?bank="+b;
   $("#qnew").href="admin-questions.html?new=1&bank="+b;
   $("#qimp").hidden=!(me===OWNER&&b!=="im");
