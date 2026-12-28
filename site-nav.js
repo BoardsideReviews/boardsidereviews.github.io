@@ -22,6 +22,7 @@
   var SUBS = [
     { label: 'Pulmonary Medicine', href: 'subspecialty.html#pulmonary', note: 'Coming in 2028' },
     { label: 'Critical Care Medicine', href: 'subspecialty.html#critical-care', note: 'Coming in 2028' },
+    { label: 'Cardiovascular Disease', href: 'subspecialty.html#cardiology', note: 'Coming in 2028' },
     { label: 'More specialties', soon: true, note: 'Coming soon' }
   ];
 

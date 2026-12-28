@@ -187,7 +187,7 @@ async function boot(){
     <section class="col" id="col-q" aria-labelledby="h-q">
       <div class="colhead"><span class="eyebrow">QUESTION BANK</span><h2 id="h-q">Question editor</h2><p>Edit questions, explanations, pearls, references and images. Changes go live when you confirm.</p></div>
       <div class="card">
-        <div class="row"><span class="muted small" style="font-weight:600">Question bank</span><div class="seg2" role="group" aria-label="Question bank" id="qbanks"><button data-qbank="im" aria-pressed="true">Internal Medicine</button><button data-qbank="pulm" aria-pressed="false">Pulmonary</button><button data-qbank="ccm" aria-pressed="false">Critical Care</button></div></div>
+        <div class="row"><span class="muted small" style="font-weight:600">Question bank</span><div class="seg2" role="group" aria-label="Question bank" id="qbanks"><button data-qbank="im" aria-pressed="true">Internal Medicine</button><button data-qbank="pulm" aria-pressed="false">Pulmonary</button><button data-qbank="ccm" aria-pressed="false">Critical Care</button><button data-qbank="card" aria-pressed="false">Cardiology</button></div></div>
         <div class="row l"><a class="btn teal" href="admin-questions.html" id="qopen">Open the editor</a><a class="btn ghost" href="admin-questions.html?new=1" id="qnew">+ New question</a></div>
         <div class="row l" id="qimp" hidden><label class="btn ghost" style="cursor:pointer">Import a bank package<input type="file" accept=".json,application/json" id="qimpf" hidden></label><span class="muted small" id="qimps">Owner only. Adds or updates this bank's questions.</span></div>
         <form id="qfind" class="row l" style="flex-wrap:nowrap"><input type="search" id="qq" placeholder="Find an ID (Pulm-1-09) or QID (849)" aria-label="Find a question"><button class="btn">Go</button></form>
@@ -232,7 +232,7 @@ async function boot(){
         <form id="ef" class="stack" autocomplete="off" style="display:flex;flex-direction:column;gap:10px">
           <div class="row l" style="flex-wrap:wrap">
             <label class="fld" style="flex:1 1 140px">Code<input id="ecode" maxlength="30" placeholder="PULM-EARLY" style="text-transform:uppercase"></label>
-            <label class="fld" style="flex:1 1 140px">Unlocks<select id="ebank"><option value="pulm">Pulmonary</option><option value="ccm">Critical Care</option></select></label>
+            <label class="fld" style="flex:1 1 140px">Unlocks<select id="ebank"><option value="pulm">Pulmonary</option><option value="ccm">Critical Care</option><option value="card">Cardiology</option></select></label>
           </div>
           <div class="row l" style="flex-wrap:wrap">
             <label class="fld" style="flex:1 1 110px">Max uses<input id="emax" type="number" min="1" max="100000" placeholder="No limit"></label>
@@ -284,7 +284,7 @@ function setTab(t){
 
 // ───────── 1. Question editor summary ─────────
 // ───────── Question banks (IM + subspecialty). The editor and these stats follow the bank picked here. ─────────
-const BANKS={im:"Internal Medicine",pulm:"Pulmonary",ccm:"Critical Care"};
+const BANKS={im:"Internal Medicine",pulm:"Pulmonary",ccm:"Critical Care",card:"Cardiology"};
 let qBank="im";
 async function pickQBank(b,reload){
   if(!BANKS[b])b="im";

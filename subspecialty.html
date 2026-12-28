@@ -92,9 +92,12 @@ footer .links a{color:var(--ink2);text-decoration:none}
       list:["Obstructive and interstitial lung disease, pulmonary vascular disease, neoplasia, infection, pleura and sleep","CT images, histopathology and summary tables in the questions","Every answer choice explained, with a teaching pearl and references"]},
     "critical-care":{key:"ccm",name:"Critical Care Medicine",when:"Coming in 2028",exam:"ABIM Critical Care Medicine exam",
       text:"Board-style questions for critical care fellows and the ABIM Critical Care Medicine certification exam.",
-      list:["Shock, respiratory failure, mechanical ventilation and ECMO","Sepsis, toxicology, neurocritical care and ICU procedures","Every answer choice explained, with a teaching pearl and references"]}
+      list:["Shock, respiratory failure, mechanical ventilation and ECMO","Sepsis, toxicology, neurocritical care and ICU procedures","Every answer choice explained, with a teaching pearl and references"]},
+    "cardiology":{key:"card",name:"Cardiovascular Disease",when:"Coming in 2028",exam:"ABIM Cardiovascular Disease exam",
+      text:"Board-style questions for cardiology fellows and the ABIM Cardiovascular Disease certification exam, written across the exam blueprint.",
+      list:["Arrhythmias, coronary disease, heart failure and cardiomyopathy, valves, pericardium, congenital and vascular disease","ECGs, imaging findings, hemodynamics and summary tables in the questions","Every answer choice explained, with a teaching pearl and references"]}
   };
-  var ORDER=["pulmonary","critical-care"];
+  var ORDER=["pulmonary","critical-care","cardiology"];
   function esc(t){var d=document.createElement("div");d.textContent=t==null?"":String(t);return d.innerHTML}
   function cur(){var h=location.hash.slice(1);return BANKS[h]?h:"pulmonary"}
   var tabs=document.getElementById("tabs"),info=document.getElementById("info"),body=document.getElementById("code-body");

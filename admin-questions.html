@@ -194,7 +194,7 @@ async function boot(){
   if(!BLB.enabled){app.innerHTML=`<h1>Question editor</h1><div class="card">Not connected.</div>`;return}
   await AdminLock.ensure(app,"Question editor");
   // Which bank to edit: ?bank= from the admin page, else the last one picked (stored on the account).
-  const BANKS={im:"Internal Medicine",pulm:"Pulmonary",ccm:"Critical Care"};
+  const BANKS={im:"Internal Medicine",pulm:"Pulmonary",ccm:"Critical Care",card:"Cardiology"};
   if(BANK_ARG&&BANKS[BANK_ARG]){try{await BLB.rpc("qb_set_bank",{p_bank:BANK_ARG})}catch(x){if(BANK_ARG!=="im"){app.innerHTML=`<h1>Question editor</h1><div class="card">Subspecialty banks need the database update first.</div>`;return}}}
   let curBank="im";try{const bs=await BLB.rpc("qb_my_banks");const a=(bs||[]).find(b=>b.active);if(a)curBank=a.bank}catch(x){}
   window.QB_BANK=curBank;
